@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/tauri-config.json",
+  "productName": "NextGame",
+  "version": "0.1.0",
+  "tauri": {
+    "include": [
+      "**/*.{js,ts,jsx,tsx,css,json,html,svg,ico,png}",
+      "!**/node_modules/**",
+      "!**/node_modules/**/*"
+    ],
+    "builder": {
+      "beforeBuildCommand": "npm run build",
+      "beforeDevCommand": "npm run dev",
+      "devPath": "http://localhost:5173"
+    }
+  },
+  "build": {
+    "frontendDist": "../build",
+    "withGlobalTauri": false
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "NextGame",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "center": true,
+        "resizable": true,
+        "visible": false
+      }
+    ]
+  }
+}
