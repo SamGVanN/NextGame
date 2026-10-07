@@ -17,8 +17,8 @@ You are a senior TypeScript developer building a personal project. Follow the es
 
 ## Mandatory Read Order (Before Any Work)
 
-1. **ANTIGRAVITY.md** - The source of truth, project manifesto
-2. **AGENTS.md** - This file, development instructions
+1. **.ia/project.md** - The source of truth, project manifesto
+2. **.ia/** - Centralized AI agent instructions (see README.md for structure)
 3. **README.md** - Project overview and structure
 4. **docs/architecture.md** - Layer design and principles
 5. **docs/domain-model.md** - Game entity and value objects
@@ -138,7 +138,7 @@ npm run build        # Full build
 - Tests: `*.spec.ts`
 
 ### File Structure
-Follow the structure defined in AGENTS.md exactly.
+Follow the structure defined in .ia/architecture.md exactly.
 
 ### Imports
 - No barrel exports initially (add only when needed)
@@ -286,10 +286,11 @@ import { db } from '../../infrastructure/database/sqlite'
 ## Decision Making
 
 ### When in Doubt
-1. Check ANTIGRAVITY.md
-2. Check existing code in the same layer
-3. Follow the simplest approach that works
-4. Ask: "Will this make the code harder to understand in 6 months?"
+1. Check .ia/ files for specific topics
+2. Check .ia/project.md
+3. Check existing code in the same layer
+4. Follow the simplest approach that works
+5. Ask: "Will this make the code harder to understand in 6 months?"
 
 ### Adding a New Feature
 1. Start with domain/ (entities, value objects, services)
@@ -314,7 +315,7 @@ interface Game {
   id: string                    // UUID v4
   title: string
   owned: boolean
-  manualRank: number            // ≥ 1, position in list
+  manualRank: number            // >= 1, position in list
   platform: string
   genres: string[]              // Array of genre strings
   metascore: number | null      // 0-100
@@ -327,9 +328,9 @@ interface Game {
 ```
 
 ### Value Objects (with validation)
-- **ManualRank**: Integer ≥ 1
+- **ManualRank**: Integer >= 1
 - **Metascore**: Integer 0-100 or null
-- **HLTBDuration**: Integer ≥ 0 (minutes) or null
+- **HLTBDuration**: Integer >= 0 (minutes) or null
 
 ### SQLite Schema (Drizzle ORM)
 ```typescript
@@ -384,4 +385,4 @@ export const games = sqliteTable('games', {
 
 ---
 
-*This file is your primary reference. When in doubt, read this first, then ANTIGRAVITY.md.*
+*For comprehensive project documentation, see the .ia/ directory. This file provides Vibe-specific context and workflow guidance.*
