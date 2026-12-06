@@ -10,6 +10,7 @@ Utilise ce skill quand une dépendance change de version (upgrade/downgrade/ajou
 ## Contexte du repo
 
 - Frontend/outil: Node + npm (`package.json`, `package-lock.json`), SvelteKit/Svelte 5, Vite, Vitest, TypeScript.
+- Frontend buildé avec `@sveltejs/adapter-static` : pas de serveur Node en production ; les avis serveur SvelteKit ne sont pas embarqués dans l'app Tauri.
 - Desktop: Tauri v2 (`src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`).
 - Côté Rust: crates dans `src-tauri/Cargo.toml` (tauri, plugins, serde, etc.).
 
@@ -20,6 +21,7 @@ Utilise ce skill quand une dépendance change de version (upgrade/downgrade/ajou
      - `git diff -- package.json package-lock.json src-tauri/Cargo.toml src-tauri/Cargo.lock`
      - Lis les fichiers concernés.
    - Pour chaque package modifié, note: écosystème (npm/crate), version avant/après, type (runtime/dev/build), et où il est utilisé.
+   - Relève un baseline avant modification : `npm audit --json` et `npm audit --omit=dev --json` (avant le `npm install`, ou dans une copie temporaire) pour distinguer les vulnérabilités préexistantes des nouvelles.
 
 2. **Cartographier l'usage dans le code**
    - Cherche les imports/usages réels pour évaluer la surface impactée:
@@ -47,13 +49,37 @@ Utilise ce skill quand une dépendance change de version (upgrade/downgrade/ajou
      - `cd src-tauri && cargo check` (si le changement touche Rust/Tauri)
    - Ne lance pas de serveur de dev long en arrière-plan sauf demande explicite. Signale les vérifications non exécutées.
 
-6. **Rapport de compatibilité**
+6. **Auditer les vulnérabilités npm (obligatoire si `package.json`/`package-lock.json` change)**
+   - Ne te contente pas du résumé affiché par `npm install`. Sépare toujours production et dev :
+     - `npm audit --json`
+     - `npm audit --omit=dev --json`
+     - `npm audit fix --dry-run` (simulation uniquement, n'applique rien)
+   - Pour chaque vulnérabilité, note :
+     - la sévérité (`critical`/`high`/`moderate`/`low`) ;
+     - **prod vs dev** : une faille dans `dependencies` est embarquée ; une faille dans `devDependencies` ne l'est pas ;
+     - **directe vs transitive** : `npm ls <pkg>` pour retrouver le chemin ;
+     - **réellement importée** : `rg -n "from ['\"]<pkg>|require\(['\"]<pkg>" src` ;
+     - **exposition** : runtime Tauri, dev server, CLI de migration, ou code serveur SvelteKit (non embarqué avec `adapter-static`).
+   - Règles de décision :
+     - `high`/`critical` en **production** et **utilisé** → bloquant, corriger avant de merger.
+     - `high` en production mais **non utilisé** → corriger maintenant si le coût est faible (souvent avant que le code n'en dépende).
+     - `high` en **dev/tooling** → corriger ou documenter ; ce n'est pas livré aux utilisateurs.
+     - Avis **serveur SvelteKit** avec `adapter-static` → non exploitable dans l'app packagée ; peut être différé avec justification écrite.
+     - `npm audit fix` ne corrige que le semver-compatible : vérifier les `high` **restants**, pas seulement le total.
+     - `npm audit fix --force` est interdit sans validation explicite : il peut cascader des majeures (ex. SvelteKit 3 → Vite 8 + TypeScript 6/7 + plugin 7 + adapter 4).
+     - Si un `--force` semble nécessaire, faire des bumps ciblés et simuler dans un dossier temporaire avant de toucher au repo.
+   - Dans le rapport, donne toujours le total **prod** et le total **dev** séparément, les `high` restants avec la raison, et les commandes exactes exécutées.
+
+7. **Rapport de compatibilité**
    - Donne un verdict par dépendance: **compatible**, **compatible avec adaptations**, ou **incompatible**.
    - Inclus: preuves (commandes/résultats), breaking changes pertinents, fichiers/usages impactés, adaptations requises, et version recommandée.
+   - Sépare toujours le bilan d'audit **production** (`--omit=dev`) du bilan **dev/tooling**.
+   - Liste les `high`/`critical` restants avec la raison et la décision (corrigé, reporté, risque accepté).
    - Si risque/incertitude: propose la version la plus sûre (généralement dernier patch/minor compatible) et les étapes de migration.
 
 ## Notes
 
-- Préfère les versions qui respectent les contraintes existantes du projet (Node >=20, Tauri v2).
+- Préfère les versions qui respectent les contraintes existantes du projet (Node >=22.12, voir `package.json` → `engines`, Tauri v2).
 - Ne change pas de dépendances non liées. Ne masque pas un conflit avec `--force`/`--legacy-peer-deps` sans l'indiquer explicitement.
+- Ne traite jamais un total `npm audit` brut comme un verdict : sépare prod/dev, vérifie l'usage réel et l'exposition (runtime vs dev server vs serveur SvelteKit).
 - Si une mise à jour touche le cœur (Svelte/Vite/Tauri/SQLite/Drizzle), traite-la comme changement à risque et valide le build complet.
