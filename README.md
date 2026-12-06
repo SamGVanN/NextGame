@@ -100,7 +100,7 @@ docs/                 # Documentation du projet
 
 ## Démarrage rapide
 
-> ⚠️ Prérequis : Node.js 20+, Rust stable, `cargo` installé
+> ⚠️ Prérequis : Node.js 22.12+, Rust stable, `cargo` installé
 
 ```bash
 # Installer les dépendances

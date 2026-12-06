@@ -73,7 +73,7 @@ The project is divided into 9 detailed phases that must be completed in order.
 
 | Tool | Minimum | Needed for |
 |------|---------|------------|
-| Node.js | 20 | SvelteKit, Vite, Vitest |
+| Node.js | 22.12 | SvelteKit, Vite, Vitest |
 | npm | 10 | Installing dependencies, running scripts |
 | Rust (stable) + cargo | latest stable | Tauri desktop shell |
 | Tauri system dependencies | — | WebView, GTK, linker (desktop build only) |
@@ -119,7 +119,7 @@ rustup default stable
 ### Verify the toolchain
 
 ```bash
-node -v          # v20 or newer
+node -v          # v22.12 or newer
 npm -v           # v10 or newer
 rustc --version
 cargo --version
