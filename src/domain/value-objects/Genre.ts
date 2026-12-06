@@ -25,4 +25,5 @@ function createGenre(value: string): Genre {
   return value as Genre;
 }
 
-export { Genre, createGenre };
+export { createGenre };
+export type { Genre };

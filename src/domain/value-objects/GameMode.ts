@@ -25,4 +25,5 @@ function createGameMode(value: string): GameMode {
   return value as GameMode;
 }
 
-export { GameMode, createGameMode };
+export { createGameMode };
+export type { GameMode };

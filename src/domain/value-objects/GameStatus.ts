@@ -25,4 +25,5 @@ function createGameStatus(value: string): GameStatus {
   return value as GameStatus;
 }
 
-export { GameStatus, createGameStatus };
+export { createGameStatus };
+export type { GameStatus };

@@ -19,4 +19,4 @@ interface GameMetadata {
   source: 'rawg' | 'igdb' | 'hltb';
 }
 
-export { GameMetadata };
+export type { GameMetadata };

@@ -3,7 +3,7 @@
  * Defines the interface for game data persistence
  */
 
-import { Game } from '../entities/Game';
+import type { Game } from '../entities/Game';
 
 /**
  * Interface for game data persistence operations
@@ -58,4 +58,4 @@ interface GameRepository {
   deleteAll(): Promise<void>;
 }
 
-export { GameRepository };
+export type { GameRepository };

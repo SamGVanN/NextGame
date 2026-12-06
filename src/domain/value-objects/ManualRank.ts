@@ -22,4 +22,5 @@ function createManualRank(value: number): ManualRank {
   return value as ManualRank;
 }
 
-export { ManualRank, createManualRank };
+export { createManualRank };
+export type { ManualRank };

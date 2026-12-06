@@ -14,4 +14,4 @@ interface HLTBData {
   source: 'hltb';
 }
 
-export { HLTBData };
+export type { HLTBData };

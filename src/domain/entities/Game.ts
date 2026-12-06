@@ -3,11 +3,11 @@
  * Represents a video game in the system
  */
 
-import { ManualRank } from '../value-objects/ManualRank';
-import { Metascore } from '../value-objects/Metascore';
-import { Platform } from '../value-objects/Platform';
-import { Genre } from '../value-objects/Genre';
-import { HLTB } from '../value-objects/HLTB';
+import type { ManualRank } from '../value-objects/ManualRank';
+import type { Metascore } from '../value-objects/Metascore';
+import type { Platform } from '../value-objects/Platform';
+import type { Genre } from '../value-objects/Genre';
+import type { HLTB } from '../value-objects/HLTB';
 import { ValidationError } from '../errors/ValidationError';
 
 /**
@@ -69,4 +69,5 @@ function createGame(params: {
   };
 }
 
-export { Game, createGame };
+export { createGame };
+export type { Game };

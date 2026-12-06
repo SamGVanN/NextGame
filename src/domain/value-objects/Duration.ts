@@ -28,4 +28,5 @@ function createDuration(value: { main?: number; completionist?: number; all?: nu
   return value;
 }
 
-export { Duration, createDuration };
+export { createDuration };
+export type { Duration };

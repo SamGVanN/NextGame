@@ -23,4 +23,5 @@ function createHLTB(value: number | null): HLTB | null {
   return value as HLTB;
 }
 
-export { HLTB, createHLTB };
+export { createHLTB };
+export type { HLTB };

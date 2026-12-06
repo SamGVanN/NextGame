@@ -3,8 +3,8 @@
  * Provides functionality to rank games based on manual rank and ownership status
  */
 
-import { Game } from '../entities/Game';
-import { RankedGame } from '../types/RankedGame';
+import type { Game } from '../entities/Game';
+import type { RankedGame } from '../types/RankedGame';
 
 /**
  * Ranks games based on manual rank and ownership status

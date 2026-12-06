@@ -3,7 +3,7 @@
  * Represents a list of games separated by ownership status
  */
 
-import { Game } from '../entities/Game';
+import type { Game } from '../entities/Game';
 
 /**
  * Type representing games separated by ownership status
@@ -14,4 +14,4 @@ interface GameList {
   unowned: Game[];
 }
 
-export { GameList };
+export type { GameList };

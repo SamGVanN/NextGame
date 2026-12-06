@@ -23,4 +23,5 @@ function createMetascore(value: number | null): Metascore | null {
   return value as Metascore;
 }
 
-export { Metascore, createMetascore };
+export { createMetascore };
+export type { Metascore };

@@ -3,7 +3,7 @@
  * Defines the interface for backup and export functionality
  */
 
-import { Game } from '../entities/Game';
+import type { Game } from '../entities/Game';
 
 /**
  * Interface for backup and export operations
@@ -31,4 +31,4 @@ interface BackupService {
   listBackups(): Promise<string[]>;
 }
 
-export { BackupService };
+export type { BackupService };

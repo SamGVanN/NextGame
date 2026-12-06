@@ -25,4 +25,5 @@ function createPlatform(value: string): Platform {
   return value as Platform;
 }
 
-export { Platform, createPlatform };
+export { createPlatform };
+export type { Platform };

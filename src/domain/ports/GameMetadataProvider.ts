@@ -3,7 +3,7 @@
  * Defines the interface for game metadata providers
  */
 
-import { GameMetadata } from '../types/GameMetadata';
+import type { GameMetadata } from '../types/GameMetadata';
 
 /**
  * Interface for game metadata provider operations
@@ -30,4 +30,4 @@ interface GameMetadataProvider {
   getById(externalId: string): Promise<GameMetadata | null>;
 }
 
-export { GameMetadataProvider };
+export type { GameMetadataProvider };

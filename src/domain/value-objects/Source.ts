@@ -25,4 +25,5 @@ function createSource(value: string): Source {
   return value as Source;
 }
 
-export { Source, createSource };
+export { createSource };
+export type { Source };

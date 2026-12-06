@@ -3,7 +3,7 @@
  * Defines the interface for HowLongToBeat API provider
  */
 
-import { HLTBData } from '../types/HLTBData';
+import type { HLTBData } from '../types/HLTBData';
 
 /**
  * Interface for HowLongToBeat provider operations
@@ -18,4 +18,4 @@ interface HLTBProvider {
   search(title: string): Promise<HLTBData[]>;
 }
 
-export { HLTBProvider };
+export type { HLTBProvider };

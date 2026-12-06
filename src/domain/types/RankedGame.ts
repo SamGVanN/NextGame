@@ -3,7 +3,7 @@
  * Represents a game with its calculated ranking information
  */
 
-import { Game } from '../entities/Game';
+import type { Game } from '../entities/Game';
 
 /**
  * Type representing a game with its ranking information
@@ -15,4 +15,4 @@ interface RankedGame {
   position: number;       // Position in the ranking (1-based)
 }
 
-export { RankedGame };
+export type { RankedGame };
