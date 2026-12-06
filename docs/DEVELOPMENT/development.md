@@ -71,37 +71,149 @@ The project is divided into 9 detailed phases that must be completed in order.
 
 ### Prerequisites
 
-Verify these are installed **before starting any work**:
+| Tool | Minimum | Needed for |
+|------|---------|------------|
+| Node.js | 20 | SvelteKit, Vite, Vitest |
+| npm | 10 | Installing dependencies, running scripts |
+| Rust (stable) + cargo | latest stable | Tauri desktop shell |
+| Tauri system dependencies | — | WebView, GTK, linker (desktop build only) |
 
-- Node.js 20+ 
-- Rust stable + cargo
-- npm
+Node.js and npm are declared in `package.json` (`engines`). The frontend, type checking, and tests work **without Rust**; Rust is only required to launch or build the desktop application.
 
-### Setup Commands
+#### Linux — Fedora
 
 ```bash
-# First time setup (when project is bootstrapped):
-npm install
+sudo dnf install webkit2gtk4.1-devel gtk3-devel \
+  libappindicator-gtk3-devel librsvg2-devel openssl-devel \
+  curl wget file
+sudo dnf group install "c-development"
+```
 
-# Start development server:
+#### Linux — Debian / Ubuntu
+
+```bash
+sudo apt update
+sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file \
+  libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+```
+
+#### macOS
+
+```bash
+xcode-select --install
+```
+
+#### Windows
+
+- **Microsoft C++ Build Tools**, with the "Desktop development with C++" workload.
+- **WebView2 runtime** (already included in Windows 10 1803+ and Windows 11).
+
+### Install Rust
+
+```bash
+curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh
+source "$HOME/.cargo/env"   # or restart the terminal
+rustup default stable
+```
+
+### Verify the toolchain
+
+```bash
+node -v          # v20 or newer
+npm -v           # v10 or newer
+rustc --version
+cargo --version
+npx tauri info   # reports missing Tauri system dependencies
+```
+
+`npx tauri info` is the fastest way to diagnose a Tauri environment: it lists the detected Node/Rust versions, WebKit/GTK libraries, and the active configuration.
+
+### First-time setup
+
+```bash
+npm install
+```
+
+### Launch in development
+
+```bash
 npm run tauri dev
 ```
 
-### Verification Commands
+This starts the Vite dev server on <http://localhost:5173> (via `beforeDevCommand`) and opens the NextGame desktop window. Frontend changes are hot-reloaded; Rust changes trigger a rebuild.
+
+To work on the UI without the desktop shell (no Tauri APIs):
 
 ```bash
-# Must pass before any commit
-npm run typecheck
-npm run test
+npm run dev
+```
 
-# Use during development
-npm run test:watch   # Watch mode
+### Quality checks
+
+```bash
+npm run typecheck    # tsc --noEmit
+npm run test         # vitest run
+npm run check        # typecheck + tests
+npm run test:watch   # watch mode
 npm run test:ui      # Vitest UI
+```
 
-# Full build
-npm run build
+These must pass before committing. They do not require Rust.
+
+### Build
+
+#### Frontend only
+
+```bash
+npm run build        # vite build -> build/
+```
+
+This produces the static assets that Tauri embeds. It is the quickest way to verify that the SvelteKit/TypeScript code compiles.
+
+#### Full desktop application
+
+```bash
 npm run tauri build
 ```
+
+Tauri runs `beforeBuildCommand` (`npm run build`) before compiling Rust, then bundles the application. The first Rust build downloads and compiles the whole dependency tree, so it can take several minutes.
+
+To verify that the Rust side compiles without producing installers (faster, and does not require packaging tools):
+
+```bash
+npm run tauri build -- --no-bundle
+```
+
+For a faster non-optimized build:
+
+```bash
+npm run tauri build -- --debug
+```
+
+#### Build outputs
+
+| Artifact | Location |
+|----------|----------|
+| Frontend assets | `build/` |
+| Raw binary | `src-tauri/target/release/nextgame` |
+| Linux packages | `src-tauri/target/release/bundle/deb/`, `rpm/`, `appimage/` |
+| macOS app | `src-tauri/target/release/bundle/macos/`, `dmg/` |
+| Windows installers | `src-tauri/target/release/bundle/msi/`, `nsis/` |
+
+> The desktop build embeds the frontend from `build.frontendDist` in `src-tauri/tauri.conf.json`. It must point to `../build`, matching `@sveltejs/adapter-static`.
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| `webkit2gtk-4.1: not installed` | Install the Linux dependencies for your distribution (see above). |
+| `rustc: not installed` or `cargo: command not found` | Install Rust with `rustup`, then run `source "$HOME/.cargo/env"` or restart the terminal. |
+| `failed to run 'cargo metadata'` | Cargo is not on `PATH`; fix the Rust installation first. |
+| `The frontendDist configuration is set to "../build" but this path doesn't exist` | Run `npm run build` first, or use `npm run tauri build` which runs it automatically. |
+| Build fails on a missing `src-tauri/icons/icon.png` | Tauri needs an icon set. Generate it with `npx tauri icon path/to/icon.png` (source must be at least 1024×1024). |
+| Bundling fails on a missing packaging tool (`rpmbuild`, `dpkg-deb`, `linuxdeploy`) | Verify compilation with `--no-bundle`, or limit the targets: `npm run tauri build -- --bundles deb`. |
+| Window is blank in production | Make sure `build.frontendDist` is correct and that `npm run build` completed successfully. |
+| `npm run tauri dev` opens a blank window | Check that Vite is listening on port 5173 and that `build.devUrl` matches it. |
 
 ---
 
