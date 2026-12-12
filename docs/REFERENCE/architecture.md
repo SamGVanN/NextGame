@@ -1,167 +1,104 @@
-# NextGame - Architecture
+# Architecture — NextGame
 
-## Architecture Overview
+## Où tourne le code
 
-NextGame uses a **Hexagonal/Onion architecture** (simplified) with clear layer separation.
+NextGame est une application Tauri 2. **Tout le code applicatif est en TypeScript et s'exécute
+dans la fenêtre (webview)** : domaine, use cases, accès aux données, appels d'API, interface.
+Il n'y a pas de Node.js dans l'application livrée.
 
-### Layer Structure
+Rust se limite à :
 
-```
-┌──────────────────────────────────────┐
-│           presentation/              │  SvelteKit + Svelte + Tailwind
-│   Components · Stores · Pages · DnD  │  Calls use cases, NEVER recalculates business logic
-└──────────────────┬───────────────────┘
-                   │ calls
-┌──────────────────▼───────────────────┐
-│            application/              │  Use cases · DTOs · Orchestration
-│   CalculateRankingUseCase, etc.      │  Consumes domain ports, doesn't implement them
-└──────────────────┬───────────────────┘
-                   │ uses
-┌──────────────────▼───────────────────┐
-│              domain/                 │  Entities · Value Objects · Rules · Ports
-│  Game · ManualRank · Metascore         │  NEVER imports SQL, fetch, Svelte, Tauri
-│  ranking.service · GameRepository     │  Pure business logic, zero dependencies
-└──────────────────────────────────────┘
-                   ▲
-                   │ implements ports
-┌──────────────────┴───────────────────┐
-│           infrastructure/            │  SQLite · APIs · Tauri · Filesystem
-│  SQLiteGameRepository · RAWGProvider  │  Adapters that implement domain ports
-│  IGDBProvider · HLTBProvider          │
-└──────────────────────────────────────┘
-```
+- la fenêtre et son cycle de vie ;
+- l'enregistrement des plugins Tauri ;
+- l'embarquement des migrations SQL (plugin SQL).
 
----
+Cible : 90 % TypeScript, 10 % Rust. Aucune logique métier en Rust.
 
-## Dependency Rules
+### Plugins Tauri utilisés
 
-### ✅ Allowed Dependencies
+| Besoin | Plugin | Pourquoi |
+|---|---|---|
+| Base SQLite | `tauri-plugin-sql` (feature `sqlite`) | La webview n'a pas accès au disque ni aux modules natifs |
+| Appels RAWG, IGDB, HLTB | `tauri-plugin-http` | Évite les blocages CORS de la webview ; URLs autorisées dans `capabilities/` |
+| Fichiers de backup | `tauri-plugin-fs` | Lecture et écriture dans le dossier de données de l'app |
+| Choisir un fichier à importer ou exporter | `tauri-plugin-dialog` | Boîtes de dialogue natives |
+| Paramètres et clés d'API | `tauri-plugin-store` | Fichier JSON dans le dossier de données de l'app |
 
-| Layer | Can Import |
-|-------|------------|
-| **domain/** | Nothing (pure TypeScript) |
-| **application/** | domain/ |
-| **presentation/** | application/, domain/ |
-| **infrastructure/** | domain/, application/ |
+Chaque plugin n'est ajouté que dans la phase qui en a besoin, avec les permissions minimales
+dans `src-tauri/capabilities/default.json`.
 
-### ❌ Forbidden Dependencies
+### Accès à la base
 
-- **NEVER**: domain/ imports from any other layer
-- **NEVER**: Circular dependencies between layers
-- **NEVER**: presentation/ imports from infrastructure/
-- **NEVER**: application/ imports from presentation/ or infrastructure/
+Drizzle ORM avec le driver **`sqlite-proxy`** : Drizzle construit les requêtes en TypeScript,
+le plugin SQL les exécute. Les migrations sont générées par `drizzle-kit` puis embarquées dans
+Rust et appliquées par le plugin au démarrage.
+
+`better-sqlite3` n'est **jamais** utilisé par l'application : c'est un module natif Node, il ne
+peut pas tourner dans la webview. Il sert uniquement en dépendance de dev, pour exécuter les
+tests des repositories sur une base SQLite en mémoire derrière le même driver `sqlite-proxy`.
 
 ---
 
-## File Organization
+## Couches
 
 ```
 src/
-├── domain/                    # Phase 01 - Pure business logic
-│   ├── entities/              # Game.ts
-│   ├── value-objects/         # ManualRank.ts, Metascore.ts
-│   ├── services/              # ranking.service.ts
-│   ├── ports/                 # GameRepository.ts, GameMetadataProvider.ts
-│   └── types/                 # RankedGame.ts, GameList.ts
-├── application/               # Phase 03 - Use cases
-│   ├── use-cases/             # CalculateRankingUseCase.ts
-│   ├── dto/                   # GameDTO.ts
-│   └── services/              # Orchestration services
-├── infrastructure/            # Phases 02, 04, 05 - Adapters
-│   ├── database/
-│   │   ├── sqlite/
-│   │   │   └── schema.ts      # Drizzle schema
-│   │   ├── migrations/        # Drizzle migration files
-│   │   └── repositories/      # SQLiteGameRepository.ts
-│   ├── api/
-│   │   ├── rawg/
-│   │   │   └── RAWGProvider.ts
-│   │   ├── igdb/
-│   │   │   └── IGDBProvider.ts
-│   │   └── hltb/
-│   │       └── HLTBProvider.ts
-│   ├── tauri/                 # Tauri-specific integrations
-│   └── filesystem/            # Backup, export/import
-├── presentation/              # Phases 06, 07, 08 - UI
-│   ├── components/
-│   ├── stores/
-│   ├── pages/
-│   ├── dnd/
-│   └── styles/
-└── shared/                    # Shared utilities
-    ├── utils/
-    ├── constants/
-    └── types/
+├── domain/          Entités, value objects, règles, ports. Aucune dépendance.
+├── application/     Use cases, DTO, validation des entrées (Zod), ports techniques (paramètres).
+├── infrastructure/  Implémentations des ports : SQLite, API, fichiers, paramètres.
+├── presentation/    Composants Svelte, stores, styles.
+├── routes/          Routes SvelteKit (fines : elles assemblent des composants).
+└── composition-root.ts  Seul endroit qui instancie l'infrastructure et la branche aux use cases.
 ```
 
----
+### Dépendances autorisées
 
-## Rust & Tauri Usage
+| Couche | Peut importer |
+|---|---|
+| `domain/` | rien |
+| `application/` | `domain/` |
+| `infrastructure/` | `domain/`, `application/` |
+| `presentation/`, `routes/` | `application/`, `domain/`, `composition-root.ts` |
+| `composition-root.ts` | tout |
 
-Use Rust ONLY for:
-- Tauri shell (window lifecycle)
-- Native filesystem access if needed
-- Future performance optimizations
+Interdits : `presentation/` ou `routes/` qui importent `infrastructure/` directement, et toute
+dépendance circulaire.
 
-**Target: 90% TypeScript / 10% Rust for v1 and v2.**
-Do not move business logic to Rust prematurely.
+### Rôle de chaque couche
 
----
-
-## Technology Stack
-
-| Layer | Technology | Purpose |
-|-------|------------|---------|
-| Desktop Shell | Tauri | Native window, lifecycle |
-| Frontend | SvelteKit (SPA mode) | UI framework |
-| Styling | Tailwind CSS v4 | Utility-first CSS |
-| Language | TypeScript | Primary language (strict mode) |
-| Database | SQLite | Local persistence |
-| ORM | Drizzle ORM | Type-safe SQL, migrations |
-| Validation | Zod | Runtime validation |
-| Testing | Vitest | Unit & integration tests |
-| Drag & Drop | SortableJS | Simple, robust DnD |
-| Rust | Tauri only | 90% TS / 10% Rust target |
+- **domain** : la vérité métier ([domain-model.md](./domain-model.md),
+  [ranking-rules.md](./ranking-rules.md)). Testable sans mock.
+- **application** : un use case par action utilisateur (ajouter un jeu, réordonner, archiver
+  une plateforme…). Valide les entrées venues de l'interface avec Zod, appelle le domaine
+  (dont la renumérotation des rangs), persiste via les ports.
+- **infrastructure** : traduit entre le domaine et l'extérieur (lignes SQL, JSON d'API,
+  fichiers). Valide avec Zod tout ce qui vient de l'extérieur (réponses d'API, fichiers de
+  backup) avant de créer des objets du domaine.
+- **presentation** : affiche et déclenche des use cases. Ne calcule jamais le classement.
 
 ---
 
-## Key Ports (Interfaces)
+## SvelteKit
 
-These are the contracts between layers. Infrastructure implements them, domain and application consume them.
-
-### GameRepository
-```typescript
-interface GameRepository {
-  findAll(): Promise<Game[]>
-  findById(id: string): Promise<Game | null>
-  findByOwned(owned: boolean): Promise<Game[]>
-  save(game: Game): Promise<void>
-  saveAll(games: Game[]): Promise<void>
-  delete(id: string): Promise<void>
-  deleteAll(): Promise<void>
-}
-```
-
-### GameMetadataProvider
-```typescript
-interface GameMetadataProvider {
-  readonly name: string
-  search(title: string): Promise<GameMetadata[]>
-  getById(externalId: string): Promise<GameMetadata | null>
-}
-```
+- Application monopage (SPA) : `adapter-static` avec `fallback: 'index.html'`, et
+  `export const ssr = false` dans `src/routes/+layout.ts` (les API Tauri n'existent pas côté
+  serveur).
+- **Svelte 5** : runes (`$state`, `$derived`, `$props`), snippets, `onclick`. Pas de syntaxe
+  Svelte 4 (`export let`, `$:`, `on:click`, `createEventDispatcher`, `<slot />`).
+- Les composants vivent dans `src/presentation/components/`, importés via l'alias
+  `$presentation` (à déclarer dans `svelte.config.js` en phase 06).
 
 ---
 
-## Architecture Principles
+## Pile technique
 
-1. **Separation of Concerns**: Each layer has a single responsibility
-2. **Dependency Inversion**: High-level modules don't depend on low-level modules
-3. **Ports & Adapters**: Domain defines interfaces, infrastructure implements them
-4. **Pure Domain**: Business logic is framework-agnostic
-5. **Testability**: Easy to test each layer in isolation
-
----
-
-*See [ranking-rules.md](./ranking-rules.md) for the core business logic*
-*See [development.md](./development.md) for the implementation workflow*
+| Rôle | Outil |
+|---|---|
+| Fenêtre native | Tauri 2 |
+| Interface | SvelteKit (SPA) + Svelte 5 |
+| Style | Tailwind CSS v4 (configuration dans le CSS, pas de `tailwind.config.js`) |
+| Langage | TypeScript strict |
+| Base | SQLite via `tauri-plugin-sql`, Drizzle ORM (`sqlite-proxy`) |
+| Validation | Zod (application et infrastructure uniquement) |
+| Tests | Vitest |
+| Glisser-déposer | SortableJS |
