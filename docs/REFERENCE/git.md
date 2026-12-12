@@ -44,11 +44,13 @@ Exemples : `feat(domain): add PlayStatus value object`,
 
 ## Intégration
 
-- Une branche par phase. Avant de la fusionner :
-  1. `npm run check` passe ;
-  2. `npm run test:coverage` passe ;
-  3. le `LOG.md` de la phase est écrit et le tableau d'avancement mis à jour
-     (voir [docs/PRD/README.md](../PRD/README.md)).
+- Une branche par phase, `phase/XX-nom` : rien d'une phase n'est commité directement sur
+  `main`. La branche n'est fusionnée qu'une fois la
+  [définition de terminé](../PRD/README.md#définition-de-terminé) atteinte :
+  1. tous les critères d'acceptation du `PRD.md` sont cochés après vérification ;
+  2. `npm run check` passe ;
+  3. `npm run test:coverage` passe ;
+  4. le `LOG.md` de la phase est écrit et le tableau d'avancement indique ✅.
 - Fusion par pull request ou en local avec `git merge --no-ff`, pour garder la phase lisible
   dans l'historique.
 - Les branches fusionnées sont supprimées.

@@ -6,14 +6,15 @@ de route.
 
 ## Avancement
 
-> Ce tableau est le **seul** endroit où figure l'état des phases. Il est mis à jour à la fin de
-> chaque phase, dans le même commit que son `LOG.md`.
+> Ce tableau est le **seul** endroit où figure l'état des phases. Il passe à 🚧 au démarrage
+> d'une phase, est mis à jour à chaque fin de session de travail, et passe à ✅ à la fin de la
+> phase, dans le même commit que son `LOG.md`.
 
 | Phase | Sujet | État | Journal |
 |---|---|---|---|
 | 00 | [Bootstrap](./phase-00-bootstrap/PRD.md) | ✅ Terminée | [LOG](./phase-00-bootstrap/LOG.md) |
 | 01 | [Domaine](./phase-01-domain/PRD.md) | ✅ Terminée (révisée le 2026-12-12) | [LOG](./phase-01-domain/LOG.md) |
-| 02 | [Persistance](./phase-02-persistence/PRD.md) | ⏳ À faire | — |
+| 02 | [Persistance](./phase-02-persistence/PRD.md) | 🚧 En cours (branche `phase/02-persistence`) | — |
 | 03 | [Use cases](./phase-03-use-cases/PRD.md) | ⏳ À faire | — |
 | 04 | [Sauvegardes](./phase-04-backup/PRD.md) | ⏳ À faire | — |
 | 05 | [Métadonnées (API)](./phase-05-api-providers/PRD.md) | ⏳ À faire | — |
@@ -50,11 +51,39 @@ En pratique, on avance dans l'ordre numérique : c'est un projet mené seul.
 1. **Lire** : [AGENTS.md](../../AGENTS.md), [domain-model.md](../REFERENCE/domain-model.md), le
    `PRD.md` de la phase et le `LOG.md` des phases précédentes.
 2. **Planifier** : proposer un plan d'implémentation et le faire valider avant de coder.
-3. **Construire** sur une branche `phase/XX-nom` (voir [git.md](../REFERENCE/git.md)).
+3. **Construire** sur une branche `phase/XX-nom` (voir [git.md](../REFERENCE/git.md)). Rien de
+   la phase n'est commité directement sur `main`.
 4. **Vérifier** chaque critère d'acceptation du PRD, un par un, en exécutant réellement les
-   commandes. Un critère non vérifié reste non coché, avec la raison.
+   commandes. Un critère vérifié est **coché dans le `PRD.md`** tout de suite ; sa preuve
+   (commande, résultat) va dans le `LOG.md`. Un critère non vérifié reste non coché, et le
+   `LOG.md` dit pourquoi.
 5. **Journaliser** dans `LOG.md` (modèle ci-dessous) et mettre à jour le tableau d'avancement.
-6. **Fusionner** dans `main`.
+6. **Fusionner** dans `main` seulement quand la [définition de terminé](#définition-de-terminé)
+   est atteinte.
+
+### Définition de terminé
+
+Une phase est terminée, et sa branche peut être fusionnée, quand **tout** ceci est vrai :
+
+- chaque critère d'acceptation de son `PRD.md` est coché, après vérification réelle ;
+- un critère qui ne peut pas être tenu a été retiré ou modifié par une ligne de « Changements
+  de périmètre » validée par le propriétaire du projet : jamais laissé non coché ;
+- le `LOG.md` donne la preuve de chaque critère, les écarts et les suites ;
+- le tableau d'avancement indique ✅ ;
+- `npm run check` et `npm run test:coverage` passent sur la branche.
+
+Sinon la branche n'est pas fusionnée, même si le code semble prêt.
+
+### Fin de session de travail
+
+Une phase tient rarement en une session. Avant de s'arrêter, même au milieu de la phase :
+
+1. cocher dans le `PRD.md` les critères vérifiés pendant la session ;
+2. compléter le `LOG.md` : critères vérifiés et preuves, ce qui reste à faire, écarts ;
+3. mettre à jour l'état de la phase dans le tableau d'avancement (🚧 et ce qui reste) ;
+4. commiter sur la branche de la phase.
+
+La session suivante repart de ces trois fichiers.
 
 ### Règles contre la dérive
 
