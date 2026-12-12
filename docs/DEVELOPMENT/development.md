@@ -9,10 +9,12 @@ décrit dans [docs/PRD/README.md](../PRD/README.md).
 |---|---|---|
 | Node.js | 22.12 | SvelteKit, Vite, Vitest |
 | npm | 10 | Dépendances et scripts |
-| Rust (stable) + cargo | 1.77.2 | Fenêtre Tauri |
+| Rust (stable) + cargo | 1.94 | Fenêtre Tauri, plugin SQL |
 | Dépendances système Tauri | — | WebView, éditeur de liens (build desktop uniquement) |
 
-Node et npm sont déclarés dans `package.json` (`engines`). Le typecheck, les tests et le build
+Node et npm sont déclarés dans `package.json` (`engines`), Rust dans `src-tauri/Cargo.toml`
+(`rust-version`, imposé par `tauri-plugin-sql` et `sqlx`). Une installation plus ancienne se
+met à jour avec `rustup update stable`. Le typecheck, les tests et le build
 du frontend **fonctionnent sans Rust** ; Rust ne sert qu'à lancer ou construire l'application
 de bureau.
 
@@ -65,7 +67,7 @@ Sous Windows, utiliser `rustup-init.exe` (https://rustup.rs).
 ```bash
 node -v          # v22.12 ou plus
 npm -v           # v10 ou plus
-rustc --version
+rustc --version  # 1.94 ou plus
 cargo --version
 npx tauri info   # signale les dépendances système manquantes
 ```
@@ -163,6 +165,7 @@ npm run tauri build -- --debug
 | `linker 'link.exe' not found` (Windows) | Installer les C++ Build Tools (voir plus haut). |
 | `webkit2gtk-4.1: not installed` | Installer les dépendances Linux de votre distribution. |
 | `rustc: not installed` ou `cargo: command not found` | Installer Rust avec `rustup`, puis redémarrer le terminal. |
+| `rustc 1.xx is not supported by the following packages` | Rust trop ancien : `rustup update stable` (1.94 minimum). |
 | `failed to run 'cargo metadata'` | Cargo n'est pas dans le `PATH` : corriger l'installation de Rust. |
 | `The frontendDist configuration is set to "../build" but this path doesn't exist` | Lancer `npm run build`, ou `npm run tauri build` qui le fait. |
 | `Cannot find base config file "./.svelte-kit/tsconfig.json"` | Lancer `npm install` (ou `npx svelte-kit sync`). |

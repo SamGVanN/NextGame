@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
-    "better-sqlite3": "^11.0.0",
+    "@tauri-apps/plugin-sql": "^2.7.0",
     "drizzle-orm": "^0.45.4",
     "sortablejs": "^1.15.2",
     "zod": "^4.6.7"
@@ -33,6 +33,7 @@
     "@types/sortablejs": "^1.15.8",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
+    "better-sqlite3": "^11.10.0",
     "drizzle-kit": "^0.31.11",
     "svelte": "^5.0.0",
     "tailwindcss": "^4.0.0",
