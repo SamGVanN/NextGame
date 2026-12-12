@@ -10,9 +10,13 @@ import { ValidationError } from '../../../domain/errors/ValidationError';
 import { rank } from '../../domain/gameFactory';
 import { collection, createTestDependencies, storedGame, testId } from '../testDependencies';
 
-/** collection() plus an abandoned game titled to sort before the finished one */
+/** collection() plus abandoned games titled to sort before the finished one */
 function withAbandoned(): Game[] {
-  return [...collection(), storedGame(21, { title: 'Aardvark', status: 'abandoned', manualRank: null, owned: false })];
+  return [
+    ...collection(),
+    storedGame(21, { title: 'Aardvark', status: 'abandoned', manualRank: null, owned: false }),
+    storedGame(22, { title: 'Abzû', status: 'abandoned', manualRank: null }),
+  ];
 }
 
 /** A rankable game whose rank was lost behind the factories' back */
@@ -41,7 +45,7 @@ describe('getRanking', () => {
     const hidden = await makeGetRanking(deps)({ showFinished: false });
     const shown = await makeGetRanking(deps)({ showFinished: true });
     expect(shown.ranked).toEqual(hidden.ranked);
-    expect(shown.finished.map((game) => game.id)).toEqual([testId(21), testId(20)]);
+    expect(shown.finished.map((game) => game.id)).toEqual([testId(21), testId(22), testId(20)]);
   });
 
   it('returns an empty ranking for an empty collection', async () => {
@@ -63,7 +67,7 @@ describe('listGames', () => {
     const lists = await makeListGames(deps)();
     const ids = (games: readonly Game[]) => games.map((game) => game.id);
     expect(ids(lists.owned.ranked)).toEqual([testId(1), testId(2), testId(3)]);
-    expect(ids(lists.owned.unranked)).toEqual([testId(20)]);
+    expect(ids(lists.owned.unranked)).toEqual([testId(22), testId(20)]);
     expect(ids(lists.wishlist.ranked)).toEqual([testId(11), testId(12)]);
     expect(ids(lists.wishlist.unranked)).toEqual([testId(21)]);
   });
