@@ -29,7 +29,7 @@ Phase 01 (révisée) : le domaine et ses ports doivent correspondre à
 |---|---|
 | `platforms`, `sources`, `genres` | `id`, `label` (unique, insensible à la casse), `archived`, `sort_order` |
 | `games` | Champs de `Game` en snake_case. `platform_id` et `source_id` en clés étrangères. `game_modes` en JSON. Dates en texte ISO 8601. Booléens en entier 0/1 |
-| `game_genres` | `game_id`, `genre_id` (clés étrangères, clé primaire composée) |
+| `game_genres` | `game_id`, `genre_id` (clés étrangères, clé primaire composée), `position` (ordre des genres du jeu) |
 
 - Clés étrangères actives (`PRAGMA foreign_keys = ON`) sur chaque connexion.
 - Aucune suppression en cascade vers les listes : elles ne se suppriment pas.
@@ -75,4 +75,9 @@ Use cases, sauvegardes (phase 04), appels d'API, interface.
 
 ## Changements de périmètre
 
-Aucun.
+| Date | Changement | Raison |
+|---|---|---|
+| 2026-12-12 | Atomicité : commande Rust `run_batch` (option 3) retenue sans coder les essais 1 et 2 | Le code de `tauri-plugin-sql` 2.7.0 n'expose ni transaction ni lot, et chaque appel part sur une connexion du pool : les options 1 et 2 ne peuvent pas être fiables. La preuve est dans le LOG. Validé par le propriétaire du projet |
+| 2026-12-12 | Colonne `position` dans `game_genres` | Sans elle, l'ordre de `genreIds` n'est pas conservé et un jeu relu n'est pas identique. Validé par le propriétaire du projet |
+| 2026-12-12 | `src/composition-root.ts` minimal (repositories exposés sur `window.__nextgame` en développement seulement) et `src/routes/+layout.ts` (`ssr = false`) | Nécessaires au critère « jeu créé depuis la console ». La phase 06 les étend. Validé par le propriétaire du projet |
+| 2026-12-12 | Aucune contrainte `CHECK` en base | Le domaine fait foi et revérifie chaque ligne lue ; ne pas maintenir les règles à deux endroits. Validé par le propriétaire du projet |
