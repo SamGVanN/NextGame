@@ -40,6 +40,20 @@ Selon la tâche : [coding-standards.md](docs/REFERENCE/coding-standards.md),
 7. **Ne rien affirmer qui n'a pas été vérifié** : un critère d'acceptation n'est coché qu'après
    avoir exécuté la vérification ; les écarts vont dans le `LOG.md`.
 
+## Skills
+
+Les skills du projet sont dans `.claude/skills/<nom>/SKILL.md`, au format standard Agent
+Skills : Claude Code et OpenCode les chargent seuls. Un agent qui ne les charge pas lit le
+`SKILL.md` concerné et suit ses instructions quand la situation correspond :
+
+| Skill | Quand l'utiliser |
+|---|---|
+| [dependency-compatibility](.claude/skills/dependency-compatibility/SKILL.md) | Une dépendance npm ou Rust est ajoutée, mise à jour ou remplacée |
+| [update-developer-docs](.claude/skills/update-developer-docs/SKILL.md) | Les prérequis, versions d'outils ou commandes de build et de lancement changent |
+
+Un nouveau skill va dans `.claude/skills/<nom>/SKILL.md`, avec un `name` en kebab-case égal au
+nom du dossier, et s'ajoute à ce tableau.
+
 ## Avant chaque commit
 
 ```bash

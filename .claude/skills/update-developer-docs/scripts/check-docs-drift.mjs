@@ -4,7 +4,7 @@
  * and build configuration.
  *
  * Usage:
- *   node .opencode/skills/update-developer-docs/scripts/check-docs-drift.mjs [repo-root]
+ *   node .claude/skills/update-developer-docs/scripts/check-docs-drift.mjs [repo-root]
  *
  * Exits with code 1 when drift or missing build prerequisites are found.
  */
