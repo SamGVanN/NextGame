@@ -1,25 +1,26 @@
 /*
  * GameMode Value Object
- * Represents a game mode supported by a game
+ * A way of playing a game. A "PvP/PvE" game carries both `pvp` and `pve`.
  */
 
 import { ValidationError } from '../errors/ValidationError';
 
-/** Allowed values. The `GameMode` type is derived from this list, so both always match. */
-const GAME_MODES = [
-  'Solo',
-  'Multijoueur',
-  'Coop',
-  'PvP',
-  'PvE',
-  'PvP/PvE',
-] as const;
+/** Allowed codes. The `GameMode` type is derived from this list, so both always match. */
+const GAME_MODES = ['solo', 'coop', 'pvp', 'pve'] as const;
 
-/** Represents a game mode supported by a game */
+/** A way of playing a game */
 type GameMode = (typeof GAME_MODES)[number];
 
+/** Labels shown to the user */
+const GAME_MODE_LABELS: Readonly<Record<GameMode, string>> = {
+  solo: 'Solo',
+  coop: 'Coop',
+  pvp: 'PvP',
+  pve: 'PvE',
+};
+
 /**
- * Type guard: tells whether a string is a valid GameMode
+ * Type guard: tells whether a string is a valid GameMode code
  * @param value The value to check
  */
 function isGameMode(value: string): value is GameMode {
@@ -28,7 +29,7 @@ function isGameMode(value: string): value is GameMode {
 
 /**
  * Creates a GameMode from a string
- * @param value The raw value
+ * @param value The raw code
  * @returns The validated GameMode
  * @throws {ValidationError} If the value is not one of GAME_MODES
  */
@@ -39,5 +40,5 @@ function createGameMode(value: string): GameMode {
   return value;
 }
 
-export { GAME_MODES, createGameMode, isGameMode };
+export { GAME_MODES, GAME_MODE_LABELS, createGameMode, isGameMode };
 export type { GameMode };

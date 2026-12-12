@@ -22,7 +22,8 @@
 
 `npm run test:coverage` mesure la couverture de `src/domain/`.
 
-- `ranking.service.ts` : **100 %** obligatoire, imposé par un seuil dans `vitest.config.ts`.
+- `ranking.service.ts` et `rankOrder.service.ts` : **100 %** obligatoire, imposé par un seuil
+  dans `vitest.config.ts`.
 - Le reste du domaine : viser 100 %, chaque invariant de value object testé (valeurs limites,
   `NaN`, `Infinity`, décimales).
 - Quand une couche gagne du code, l'ajouter à `coverage.include` dans `vitest.config.ts`.

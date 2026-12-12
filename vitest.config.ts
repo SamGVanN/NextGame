@@ -15,6 +15,13 @@ export default defineConfig({
 					branches: 100,
 					functions: 100,
 					lines: 100
+				},
+				// Keeping the manual ranks contiguous carries the same weight as the ranking itself
+				'src/domain/services/rankOrder.service.ts': {
+					statements: 100,
+					branches: 100,
+					functions: 100,
+					lines: 100
 				}
 			}
 		}

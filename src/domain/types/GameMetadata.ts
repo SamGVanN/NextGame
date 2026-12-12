@@ -1,22 +1,25 @@
 /*
  * GameMetadata Type
- * Represents game metadata from external APIs
+ * Details of a game from a metadata API, for the fields an API may fill.
+ * Platforms, sources and genres are left out on purpose: they follow the user's own lists.
  */
 
+import type { Metascore } from '../value-objects/Metascore';
+
+/** Metadata APIs that can enrich a game */
+type MetadataProviderId = 'rawg' | 'igdb';
+
 /**
- * Type representing game metadata from external APIs
+ * Details of a game from a metadata API
  * @interface
  */
 interface GameMetadata {
+  provider: MetadataProviderId;
+  externalId: number;          // Stored in rawgId or igdbId, depending on the provider
   title: string;
-  platform?: string;
-  genres?: string[];
-  metascore?: number;
-  releaseYear?: number;
-  coverUrl?: string;
-  description?: string;
-  externalId?: string;    // ID from the API source
-  source: 'rawg' | 'igdb' | 'hltb';
+  metascore: Metascore | null;
+  coverUrl: string | null;
+  releaseDate: string | null;  // ISO YYYY-MM-DD
 }
 
-export type { GameMetadata };
+export type { GameMetadata, MetadataProviderId };

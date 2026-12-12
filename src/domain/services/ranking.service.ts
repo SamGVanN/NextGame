@@ -1,48 +1,36 @@
 /*
  * Ranking Service
- * Provides functionality to rank games based on manual rank and ownership status
+ * The only place where the ranking is computed (docs/REFERENCE/ranking-rules.md)
  */
 
-import type { Game } from '../entities/Game';
+import { isRankableGame, type Game } from '../entities/Game';
 import type { RankedGame } from '../types/RankedGame';
 
 /**
- * Ranks games based on manual rank and ownership status
+ * Ranks the rankable games of both lists (owned and wish list)
  *
- * The ranking algorithm is as follows:
- * 1. Calculate finalScore = manualRank * (owned ? 1 : 2)
- * 2. Sort by finalScore ascending
- * 3. For games with equal finalScore:
- *    a. Owned games come before unowned games
- *    b. Sort alphabetically by title
+ * 1. Finished and abandoned games are left out.
+ * 2. finalScore = manualRank * (owned ? 1 : 2), lowest first.
+ * 3. Equal scores: owned games first, then alphabetical title.
  *
- * @param games The list of games to rank
- * @returns Ranked games sorted by final score
+ * Pure function: the input is never modified.
+ *
+ * @param games The games to rank
+ * @returns Rankable games sorted by final score, with their 1-based position
+ * @throws {ValidationError} If a rankable game has no manual rank (corrupted data)
  */
-function rankGames(games: Game[]): RankedGame[] {
-  // Calculate final score for each game
-  const rankedGames: RankedGame[] = games.map(game => ({
-    game,
-    finalScore: game.manualRank * (game.owned ? 1 : 2),
-    position: 0, // Will be set after sorting
-  }));
-
-  // Sort by finalScore ascending, then by owned (true first), then by title
-  rankedGames.sort((a, b) => {
-    if (a.finalScore !== b.finalScore) {
-      return a.finalScore - b.finalScore;
-    }
-    if (a.game.owned !== b.game.owned) {
-      return a.game.owned ? -1 : 1;
-    }
-    return a.game.title.localeCompare(b.game.title);
-  });
-
-  // Set position (1-based index)
-  return rankedGames.map((rankedGame, index) => ({
-    ...rankedGame,
-    position: index + 1,
-  }));
+function rankGames(games: readonly Game[]): RankedGame[] {
+  return games
+    .filter(isRankableGame)
+    .map((game) => ({ game, finalScore: game.manualRank * (game.owned ? 1 : 2) }))
+    // A single comparator: chaining two sort() calls would let the second undo the first
+    .sort(
+      (a, b) =>
+        a.finalScore - b.finalScore ||
+        Number(b.game.owned) - Number(a.game.owned) ||
+        a.game.title.localeCompare(b.game.title)
+    )
+    .map((entry, index) => ({ ...entry, position: index + 1 }));
 }
 
 export { rankGames };
