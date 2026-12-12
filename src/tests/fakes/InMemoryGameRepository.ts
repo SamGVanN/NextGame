@@ -8,7 +8,7 @@ import type { Game } from '../../domain/entities/Game';
 import type { GameRepository } from '../../domain/ports/GameRepository';
 
 /** Write methods that failNext() can make fail */
-type GameWrite = 'save' | 'saveAll' | 'delete' | 'replaceAll';
+type GameWrite = 'save' | 'saveAll' | 'delete';
 
 /**
  * GameRepository kept in memory. Games are copied in and out, so a use case cannot change the
@@ -63,8 +63,11 @@ class InMemoryGameRepository implements GameRepository {
     this.games.delete(id);
   }
 
-  async replaceAll(games: readonly Game[]): Promise<void> {
-    this.throwIfFailing('replaceAll');
+  /**
+   * Replaces every stored game, outside the port: used by InMemoryDataSnapshotRepository
+   * @param games The new content
+   */
+  reset(games: readonly Game[]): void {
     this.games.clear();
     for (const game of games) this.games.set(game.id, structuredClone(game));
   }

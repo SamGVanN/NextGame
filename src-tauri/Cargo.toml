@@ -18,6 +18,8 @@ serde_json = "1"
 tauri-plugin-sql = { version = "2.7", features = ["sqlite"] }
 # Same sqlx as tauri-plugin-sql: run_batch opens a transaction on the plugin's own pool
 sqlx = { version = "0.9", default-features = false, features = ["sqlite"] }
+tauri-plugin-fs = "2.8"
+tauri-plugin-dialog = "2.9"
 
 [features]
 # This feature is used for production builds or when a dev server is not specified.

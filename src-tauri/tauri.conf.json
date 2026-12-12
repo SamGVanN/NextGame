@@ -6,6 +6,8 @@
   "app": {
     "windows": [
       {
+        "label": "main",
+        "create": false,
         "title": "NextGame",
         "width": 1200,
         "height": 800,

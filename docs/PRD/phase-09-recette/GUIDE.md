@@ -1,0 +1,101 @@
+# Guide de recette — NextGame
+
+Joué par le propriétaire du projet en phase 09, sur l'application installée sauf mention
+contraire. Pour chaque scénario, noter dans le `LOG.md` de la phase 09 : conforme, ou
+l'anomalie constatée (ce qui a été fait, ce qui était attendu, ce qui s'est passé).
+
+## Avant de commencer
+
+- **Mettre les données réelles à l'abri** : fermer NextGame et copier le dossier
+  `%APPDATA%\com.nextgame.app` en entier. Le remettre en place à la fin si un scénario l'a
+  modifié sans le prévoir.
+- Chemins utiles (Windows) : base `%APPDATA%\com.nextgame.app\nextgame.db`, sauvegardes
+  `%APPDATA%\com.nextgame.app\backups\`.
+- Les scénarios marqués **[dev]** se jouent dans `npm run tauri dev` avec une modification
+  temporaire du code, jamais commitée.
+
+## Phase 04 — Sauvegardes
+
+L'interface des sauvegardes arrive en phase 08 : ces scénarios passent par la page
+« Paramètres », section « Données ».
+
+### R04-1 Premier lancement
+
+1. Renommer le dossier `%APPDATA%\com.nextgame.app` (pour simuler une installation neuve).
+2. Lancer NextGame.
+
+Attendu : la fenêtre s'ouvre ; `nextgame.db` est créée ; le dossier `backups\` ne contient
+aucune copie `pre-migration_…`. Remettre ensuite le dossier d'origine.
+
+### R04-2 Export vers un dossier quelconque
+
+1. Exporter, et choisir un dossier hors de `%APPDATA%` (par exemple le Bureau).
+
+Attendu : le fichier est créé ; il commence par `"format": "nextgame-backup"`, contient les
+trois listes (entrées archivées comprises) et tous les jeux, et aucune clé d'API.
+
+### R04-3 Import d'un export
+
+1. Modifier un jeu, puis importer le fichier de R04-2 (confirmer l'avertissement).
+
+Attendu : la modification a disparu (les données sont celles de l'export) ; une sauvegarde
+`auto_<date>.json` est apparue dans la liste des sauvegardes, avec le bon nombre de jeux.
+
+### R04-4 Import d'un fichier invalide
+
+1. Copier le fichier de R04-2, le casser (supprimer une accolade), et l'importer.
+2. Recommencer avec un fichier où `"version": 1` devient `"version": 2`.
+
+Attendu : chaque import est refusé avec un message qui dit le problème ; aucune donnée ne
+change ; aucune sauvegarde automatique n'est créée.
+
+### R04-5 Restauration d'une sauvegarde automatique
+
+1. Restaurer la sauvegarde créée en R04-3.
+
+Attendu : les données d'avant l'import reviennent (la modification de R04-3) ; une nouvelle
+sauvegarde automatique est créée.
+
+### R04-6 Copie avant migration [dev]
+
+Sur une **copie** des données (voir « Avant de commencer ») : sqlx enregistre chaque migration
+appliquée, et une migration de test laissée dans la vraie base bloquerait la vraie migration
+de même numéro.
+
+1. Ajouter une migration de test (par exemple `CREATE TABLE recette_test (id INTEGER);`) à la
+   fin de `src-tauri/src/migrations.rs`, avec le numéro suivant.
+2. Lancer `npm run tauri dev`.
+
+Attendu : avant l'ouverture de la fenêtre, `backups\pre-migration_<date>_v<N>.db` apparaît,
+où `N` est la version d'avant ; cette copie ne contient pas la table `recette_test`, la base
+la contient ; au lancement suivant, aucune nouvelle copie.
+
+Ensuite : retirer la migration de test, remettre les données d'origine.
+
+### R04-7 Échec de la copie avant migration [dev]
+
+1. Même préparation que R04-6, mais remplacer le dossier `backups\` par un **fichier** nommé
+   `backups`.
+2. Lancer `npm run tauri dev`.
+
+Attendu : une boîte de dialogue « NextGame n'a pas pu copier sa base de données… » donne la
+cause ; aucune fenêtre de l'application ne s'ouvre ; la fermer quitte l'application ; la base
+n'a pas reçu la migration de test.
+
+Ensuite : supprimer le fichier `backups`, retirer la migration, remettre les données d'origine.
+
+## Phase 05 — Métadonnées (API)
+
+À compléter par la phase 05.
+
+## Phase 06 — Fondations UI
+
+À compléter par la phase 06.
+
+## Phase 07 — Vues principales
+
+À compléter par la phase 07.
+
+## Phase 08 — Paramètres
+
+À compléter par la phase 08.

@@ -19,6 +19,8 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-fs": "^2.8.0",
     "@tauri-apps/plugin-sql": "^2.7.0",
     "drizzle-orm": "^0.45.4",
     "sortablejs": "^1.15.2",

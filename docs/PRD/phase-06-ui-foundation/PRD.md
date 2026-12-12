@@ -44,7 +44,8 @@ Listes, classement et formulaires (07), paramètres (08), thème sombre.
 
 ## Critères d'acceptation
 
-- [ ] `npm run tauri dev` ouvre l'application et la navigation fonctionne entre les trois pages.
+- [ ] Un scénario « ouverture de l'application et navigation entre les trois pages » est
+  ajouté à la section Phase 06 du [guide de recette](../phase-09-recette/GUIDE.md).
 - [ ] Aucun fichier de `src/presentation/` ou `src/routes/` n'importe `infrastructure/`
   (sauf `composition-root.ts`).
 - [ ] Une erreur simulée dans un use case s'affiche dans un toast.
@@ -54,4 +55,6 @@ Listes, classement et formulaires (07), paramètres (08), thème sombre.
 
 ## Changements de périmètre
 
-Aucun.
+| Date | Changement | Raison |
+|---|---|---|
+| 2026-12-12 | Critère « `npm run tauri dev` ouvre l'application et la navigation fonctionne » remplacé par un scénario ajouté au guide de recette de la phase 09 | Le propriétaire fait le moins d'essais manuels possible avant la fin de la phase 08 : ils sont regroupés dans la recette de la phase 09, sur l'application finale. Validé par le propriétaire du projet |

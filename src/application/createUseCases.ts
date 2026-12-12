@@ -10,12 +10,16 @@ import { makeAddGame } from './use-cases/addGame.useCase';
 import { makeAddReferenceItem } from './use-cases/addReferenceItem.useCase';
 import { makeArchiveReferenceItem, makeUnarchiveReferenceItem } from './use-cases/archiveReferenceItem.useCase';
 import { makeDeleteGame } from './use-cases/deleteGame.useCase';
+import { makeExportBackup } from './use-cases/exportBackup.useCase';
 import { makeGetRanking } from './use-cases/getRanking.useCase';
+import { makeImportBackup } from './use-cases/importBackup.useCase';
+import { makeListAutoBackups } from './use-cases/listAutoBackups.useCase';
 import { makeListGames } from './use-cases/listGames.useCase';
 import { makeListReferenceItems } from './use-cases/listReferenceItems.useCase';
 import { makeMoveGame } from './use-cases/moveGame.useCase';
 import { makeRenameReferenceItem } from './use-cases/renameReferenceItem.useCase';
 import { makeReorderReferenceItems } from './use-cases/reorderReferenceItems.useCase';
+import { makeRestoreAutoBackup } from './use-cases/restoreAutoBackup.useCase';
 import { makeSetOwned } from './use-cases/setOwned.useCase';
 import { makeSetStatus } from './use-cases/setStatus.useCase';
 import { makeUpdateGame } from './use-cases/updateGame.useCase';
@@ -44,6 +48,11 @@ function createUseCases(deps: UseCaseDependencies) {
     archiveReferenceItem: makeArchiveReferenceItem(deps),
     unarchiveReferenceItem: makeUnarchiveReferenceItem(deps),
     reorderReferenceItems: makeReorderReferenceItems(deps),
+    // Backups: import and restore replace the whole library, after an automatic backup
+    exportBackup: makeExportBackup(deps),
+    importBackup: makeImportBackup(deps),
+    listAutoBackups: makeListAutoBackups(deps),
+    restoreAutoBackup: makeRestoreAutoBackup(deps),
   };
 }
 

@@ -40,13 +40,6 @@ interface GameRepository {
    * @param id The game id
    */
   delete(id: string): Promise<void>;
-
-  /**
-   * Replaces every game atomically by the given ones (backup import and restore):
-   * on failure, the previous games are kept
-   * @param games The new content of the collection
-   */
-  replaceAll(games: readonly Game[]): Promise<void>;
 }
 
 export type { GameRepository };

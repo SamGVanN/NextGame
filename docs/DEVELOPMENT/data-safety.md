@@ -45,6 +45,7 @@ Les sauvegardes contiennent des données personnelles : elles ne sont jamais com
   les jeux y font référence par identifiant.
 - Les objets suivent [domain-model.md](../REFERENCE/domain-model.md). Dates en ISO 8601.
 - Nom des sauvegardes automatiques : `auto_YYYY-MM-DDTHH-mm-ss.json` (heure locale).
+- Les clés d'API et les paramètres ne sont jamais dans une sauvegarde.
 
 ### Versions
 
@@ -67,11 +68,28 @@ Les sauvegardes contiennent des données personnelles : elles ne sont jamais com
 Créées avant :
 
 - chaque import ou restauration ;
-- chaque application de migration de schéma : copie du fichier `nextgame.db` faite côté Rust,
+- chaque application de migration de schéma : copie de `nextgame.db` faite côté Rust,
   avant que le plugin SQL n'ouvre la base.
 
-Rotation : les 30 sauvegardes automatiques les plus récentes sont gardées. Les exports manuels
-ne sont jamais supprimés par l'application.
+Rotation : les 30 sauvegardes automatiques les plus récentes sont gardées. Elle ne touche que
+les fichiers dont le nom suit exactement `auto_YYYY-MM-DDTHH-mm-ss.json`. Les exports manuels
+ne sont jamais supprimés par l'application, même rangés dans `backups/`.
+
+### Copie avant migration
+
+- Au démarrage, avant de créer la fenêtre (`"create": false` dans `tauri.conf.json`), Rust
+  compare la plus haute migration appliquée (`_sqlx_migrations`) à la dernière embarquée. S'il
+  en manque, la base est copiée avec `VACUUM INTO` (copie cohérente, même après un crash).
+- Nom : `pre-migration_YYYY-MM-DDTHH-mm-ss_vN.db` dans `<appDataDir>/backups/`, où `N` est la
+  version de la base copiée. Ces copies ne sont ni listées ni supprimées par l'application.
+- Si la copie échoue, une boîte de dialogue donne la cause et l'application se ferme **sans
+  ouvrir la base**, qui reste intacte.
+- Pas de base (premier lancement) ou base à jour : aucune copie.
+
+Restaurer une copie à la main : fermer NextGame, mettre de côté `nextgame.db`, copier
+`pre-migration_….db` à sa place sous le nom `nextgame.db` (dossier en tête de ce document),
+puis relancer. Une version de NextGame qui attend des migrations plus récentes les appliquera
+de nouveau, après une nouvelle copie.
 
 ## Opérations multi-lignes
 

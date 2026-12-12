@@ -10,7 +10,10 @@ Rust se limite à :
 
 - la fenêtre et son cycle de vie ;
 - l'enregistrement des plugins Tauri ;
-- l'embarquement des migrations SQL (plugin SQL).
+- l'embarquement des migrations SQL (plugin SQL) ;
+- la copie de la base avant l'application de migrations en attente
+  (`src-tauri/src/pre_migration_backup.rs`, voir
+  [data-safety.md](../DEVELOPMENT/data-safety.md#sauvegardes-automatiques)).
 
 Cible : 90 % TypeScript, 10 % Rust. Aucune logique métier en Rust.
 

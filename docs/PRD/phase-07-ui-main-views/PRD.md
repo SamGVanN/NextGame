@@ -56,9 +56,12 @@ glisser-déposer entre les deux listes, virtualisation des longues listes.
 - [ ] L'enrichissement ne remplace jamais un champ rempli sans que sa case soit cochée.
 - [ ] Une valeur archivée reste affichée sur les jeux qui l'utilisent et n'est plus proposée
   pour les autres.
-- [ ] Vérifié à la main dans `npm run tauri dev` avec une vingtaine de jeux.
+- [ ] Les vérifications à la main (avec une vingtaine de jeux) sont ajoutées à la section
+  Phase 07 du [guide de recette](../phase-09-recette/GUIDE.md).
 - [ ] `npm run check` passe.
 
 ## Changements de périmètre
 
-Aucun.
+| Date | Changement | Raison |
+|---|---|---|
+| 2026-12-12 | Critère « vérifié à la main dans `npm run tauri dev` » remplacé par des scénarios ajoutés au guide de recette de la phase 09 | Le propriétaire fait le moins d'essais manuels possible avant la fin de la phase 08 : ils sont regroupés dans la recette de la phase 09, sur l'application finale. Validé par le propriétaire du projet |

@@ -7,6 +7,9 @@ import type { CreateGameParams, Game } from '../../domain/entities/Game';
 import { createReferenceItem, type ReferenceItem } from '../../domain/entities/ReferenceItem';
 import type { UseCaseDependencies } from '../../application/dependencies';
 import { GENRE_ACTION, GENRE_RPG, PLATFORM_PC, SOURCE_STEAM, makeGame, rank } from '../domain/gameFactory';
+import { InMemoryBackupFile } from '../fakes/InMemoryBackupFile';
+import { InMemoryBackupStorage } from '../fakes/InMemoryBackupStorage';
+import { InMemoryDataSnapshotRepository } from '../fakes/InMemoryDataSnapshotRepository';
 import { InMemoryGameRepository } from '../fakes/InMemoryGameRepository';
 import { InMemoryReferenceListRepository } from '../fakes/InMemoryReferenceListRepository';
 
@@ -81,6 +84,9 @@ interface TestDependencies extends UseCaseDependencies {
   platforms: InMemoryReferenceListRepository;
   sources: InMemoryReferenceListRepository;
   genres: InMemoryReferenceListRepository;
+  snapshots: InMemoryDataSnapshotRepository;
+  backups: InMemoryBackupStorage;
+  backupFile: InMemoryBackupFile;
 }
 
 /**
@@ -90,7 +96,7 @@ interface TestDependencies extends UseCaseDependencies {
  */
 function createTestDependencies(games: readonly Game[] = []): TestDependencies {
   let calls = 0;
-  return {
+  const repositories = {
     games: new InMemoryGameRepository(games),
     platforms: new InMemoryReferenceListRepository([
       entry(PLATFORM_PC, 'PC', 0),
@@ -106,7 +112,14 @@ function createTestDependencies(games: readonly Game[] = []): TestDependencies {
       entry(GENRE_ACTION, 'Action', 1),
       entry(GENRE_ARCHIVED, 'Zombies', 2, true),
     ]),
-    now: () => NOW,
+  };
+  const now = () => NOW;
+  return {
+    ...repositories,
+    snapshots: new InMemoryDataSnapshotRepository(repositories),
+    backups: new InMemoryBackupStorage(now),
+    backupFile: new InMemoryBackupFile(),
+    now,
     newId: () => generatedId(++calls),
   };
 }

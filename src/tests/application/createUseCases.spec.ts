@@ -8,20 +8,24 @@ import { PLATFORM_PC } from '../domain/gameFactory';
 import { createTestDependencies, generatedId } from './testDependencies';
 
 describe('createUseCases', () => {
-  it('returns the use cases of the PRD, and none that deletes a list entry', () => {
+  it('returns the use cases of the PRDs, and none that deletes a list entry', () => {
     const names = Object.keys(createUseCases(createTestDependencies())).sort();
     expect(names).toEqual([
       'addGame',
       'addReferenceItem',
       'archiveReferenceItem',
       'deleteGame',
+      'exportBackup',
       'filterGames',
       'getRanking',
+      'importBackup',
+      'listAutoBackups',
       'listGames',
       'listReferenceItems',
       'moveGame',
       'renameReferenceItem',
       'reorderReferenceItems',
+      'restoreAutoBackup',
       'setOwned',
       'setStatus',
       'unarchiveReferenceItem',

@@ -50,11 +50,13 @@ genres venant des API.
 - [ ] `applyMetadata` ne modifie aucun champ déjà rempli qui n'est pas coché (test dédié).
 - [ ] Le jeton IGDB expiré est renouvelé automatiquement (test avec horloge simulée).
 - [ ] Sans clé configurée, `searchMetadata` renvoie une erreur qui dit quoi configurer.
-- [ ] Dans `npm run tauri dev`, une recherche RAWG réelle depuis la console de la webview
-  aboutit (pas de blocage CORS).
+- [ ] Un scénario « recherche RAWG réelle, sans blocage CORS » est ajouté à la section
+  Phase 05 du [guide de recette](../phase-09-recette/GUIDE.md).
 - [ ] Les clés n'apparaissent dans aucun log.
 - [ ] `npm run check` passe.
 
 ## Changements de périmètre
 
-Aucun.
+| Date | Changement | Raison |
+|---|---|---|
+| 2026-12-12 | Critère « recherche RAWG réelle dans `npm run tauri dev` » remplacé par un scénario ajouté au guide de recette de la phase 09 | Le propriétaire fait le moins d'essais manuels possible avant la fin de la phase 08 : ils sont regroupés dans la recette de la phase 09, sur l'application finale. Validé par le propriétaire du projet |

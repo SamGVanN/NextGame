@@ -56,6 +56,15 @@ class InMemoryReferenceListRepository implements ReferenceListRepository {
   }
 
   /**
+   * Replaces every stored entry, outside the port: used by InMemoryDataSnapshotRepository
+   * @param items The new content
+   */
+  reset(items: readonly ReferenceItem[]): void {
+    this.items.clear();
+    for (const item of items) this.items.set(item.id, { ...item });
+  }
+
+  /**
    * Throws the error planned by failNext() for this method, once
    */
   private throwIfFailing(method: ReferenceWrite): void {

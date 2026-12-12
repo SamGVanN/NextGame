@@ -109,6 +109,26 @@ function genreIdsByGame(rows: readonly GameGenreRow[]): Map<string, string[]> {
 }
 
 /**
+ * Statement that inserts the genres of a game with their position, if it has any
+ */
+function genreStatements(db: AppDatabase, game: Game): BatchItem<'sqlite'>[] {
+  if (game.genreIds.length === 0) return [];
+  return [
+    db.insert(gameGenres).values(game.genreIds.map((genreId, position) => ({ gameId: game.id, genreId, position }))),
+  ];
+}
+
+/**
+ * Statements that insert a game and its genres into tables that do not hold it yet
+ * (replacement of the whole library)
+ * @param db The database
+ * @param game The game to insert
+ */
+function insertGameStatements(db: AppDatabase, game: Game): BatchItem<'sqlite'>[] {
+  return [db.insert(games).values(toRow(game)), ...genreStatements(db, game)];
+}
+
+/**
  * GameRepository on SQLite
  */
 class SqliteGameRepository implements GameRepository {
@@ -146,21 +166,6 @@ class SqliteGameRepository implements GameRepository {
     await this.db.delete(games).where(eq(games.id, id));
   }
 
-  async replaceAll(newGames: readonly Game[]): Promise<void> {
-    await runAtomically(this.db, [
-      this.db.delete(gameGenres),
-      this.db.delete(games),
-      ...newGames.flatMap((game) => this.insertStatements(game)),
-    ]);
-  }
-
-  /**
-   * Statements that insert a game and its genres into empty tables
-   */
-  private insertStatements(game: Game): BatchItem<'sqlite'>[] {
-    return [this.db.insert(games).values(toRow(game)), ...this.genreStatements(game)];
-  }
-
   /**
    * Statements that insert or update a game and replace its genres.
    * An UPDATE, not INSERT OR REPLACE: a replace deletes the row and would cascade to game_genres.
@@ -170,21 +175,9 @@ class SqliteGameRepository implements GameRepository {
     return [
       this.db.insert(games).values(row).onConflictDoUpdate({ target: games.id, set: row }),
       this.db.delete(gameGenres).where(eq(gameGenres.gameId, game.id)),
-      ...this.genreStatements(game),
-    ];
-  }
-
-  /**
-   * Statement that inserts the genres of a game with their position, if it has any
-   */
-  private genreStatements(game: Game): BatchItem<'sqlite'>[] {
-    if (game.genreIds.length === 0) return [];
-    return [
-      this.db
-        .insert(gameGenres)
-        .values(game.genreIds.map((genreId, position) => ({ gameId: game.id, genreId, position }))),
+      ...genreStatements(this.db, game),
     ];
   }
 }
 
-export { SqliteGameRepository };
+export { SqliteGameRepository, insertGameStatements };
