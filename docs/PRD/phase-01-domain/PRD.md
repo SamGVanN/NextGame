@@ -58,13 +58,13 @@ Persistance, use cases, appels d'API, interface. Aucune dépendance externe, Zod
 
 ## Critères d'acceptation
 
-- [ ] `src/domain/` n'importe rien en dehors de `src/domain/` (vérifiable par recherche).
-- [ ] `createGame()` refuse chaque violation d'invariant listée dans domain-model.md (un test par règle).
-- [ ] `rankGames()` respecte ranking-rules.md, ignore les jeux terminés ou abandonnés, et
+- [x] `src/domain/` n'importe rien en dehors de `src/domain/` (vérifiable par recherche).
+- [x] `createGame()` refuse chaque violation d'invariant listée dans domain-model.md (un test par règle).
+- [x] `rankGames()` respecte ranking-rules.md, ignore les jeux terminés ou abandonnés, et
   `npm run test:coverage` passe (100 % sur `ranking.service.ts` et `rankOrder.service.ts`).
-- [ ] Après chaque opération de renumérotation, les rangs de chaque liste valent 1..N sans trou.
-- [ ] Aucune fonction de suppression n'existe pour les `ReferenceItem`.
-- [ ] `npm run check` passe.
+- [x] Après chaque opération de renumérotation, les rangs de chaque liste valent 1..N sans trou.
+- [x] Aucune fonction de suppression n'existe pour les `ReferenceItem`.
+- [x] `npm run check` passe.
 
 ## Changements de périmètre
 

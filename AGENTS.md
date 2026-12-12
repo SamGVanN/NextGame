@@ -39,6 +39,13 @@ Selon la tâche : [coding-standards.md](docs/REFERENCE/coding-standards.md),
    s'archivent.
 7. **Ne rien affirmer qui n'a pas été vérifié** : un critère d'acceptation n'est coché qu'après
    avoir exécuté la vérification ; les écarts vont dans le `LOG.md`.
+8. **Une phase se développe sur sa branche `phase/XX-nom`** et n'est fusionnée dans `main`
+   qu'une fois sa définition de terminé atteinte : **tous** les critères d'acceptation de son
+   `PRD.md` sont cochés (voir [docs/PRD/README.md](docs/PRD/README.md#définition-de-terminé)).
+9. **Le `PRD.md` de la phase est tenu à jour** : chaque critère vérifié y est coché dès la
+   vérification, la preuve allant dans le `LOG.md`. À la fin de chaque session de travail,
+   même si la phase n'est pas finie, `PRD.md`, `LOG.md` et le tableau d'avancement sont mis à
+   jour et commités sur la branche de la phase.
 
 ## Skills
 
