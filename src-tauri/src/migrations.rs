@@ -24,3 +24,8 @@ pub fn all() -> Vec<Migration> {
         },
     ]
 }
+
+/// Highest migration version: a database below it has migrations pending.
+pub fn latest_version() -> i64 {
+    all().iter().map(|migration| migration.version).max().unwrap_or(0)
+}
