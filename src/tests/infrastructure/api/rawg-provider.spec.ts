@@ -47,34 +47,62 @@ describe('RawgProvider', () => {
         provider: 'rawg',
         externalId: 9767,
         title: 'Hollow Knight',
-        metascore: 87,
+        metascore: 88,
         coverUrl: 'https://media.rawg.io/media/games/4cf/4cfc6b7f1850590a4634b08bfab308ab.jpg',
-        releaseDate: '2017-02-24',
+        releaseDate: '2017-02-23',
         releaseState: null,
-        platformNames: ['PC', 'Nintendo Switch'],
+        platformNames: ['PC', 'Xbox One', 'PlayStation 4', 'Nintendo Switch', 'macOS', 'Linux'],
       },
       {
         provider: 'rawg',
-        externalId: 437059,
+        externalId: 292844,
         title: 'Hollow Knight: Silksong',
         metascore: null,
-        coverUrl: 'https://media.rawg.io/media/games/2d1/2d1c2a2e0e2b8a1f0c5b3c7d8e9f0a1b.jpg',
-        releaseDate: null,
-        releaseState: 'tba',
-        platformNames: ['PC'],
+        coverUrl: 'https://media.rawg.io/media/games/27c/27cd8b7dead05a870f8a514a9a1915ad.jpg',
+        releaseDate: '2025-09-04',
+        releaseState: null,
+        platformNames: ['PC', 'PlayStation 5', 'Xbox One', 'PlayStation 4', 'Xbox Series S/X', 'Nintendo Switch', 'macOS', 'Linux'],
       },
       {
         provider: 'rawg',
-        externalId: 360321,
-        title: 'Hollow Knight: Voidheart Edition',
+        externalId: 703361,
+        title: 'Hollow Knight-Scene Design',
         metascore: null,
-        coverUrl: null,
-        releaseDate: '2019-09-25',
+        coverUrl: 'https://media.rawg.io/media/screenshots/000/000eb16b1d4c99c7f9d215af989a333e.jpg',
+        releaseDate: '2021-12-01',
         releaseState: null,
-        platformNames: [],
+        platformNames: ['PC'],
       },
     ]);
     expect(logger.entries).toEqual([]);
+  });
+
+  it('proposes the TBA state for a game RAWG announces, and leaves out what RAWG does not know', async () => {
+    const { http, provider } = setup();
+    http.replyJson(
+      200,
+      searchWithFirstGame({ tba: true, released: null, background_image: null, metacritic: null, platforms: null })
+    );
+
+    expect((await provider.search('Hollow Knight'))[0]).toEqual({
+      provider: 'rawg',
+      externalId: 9767,
+      title: 'Hollow Knight',
+      metascore: null,
+      coverUrl: null,
+      releaseDate: null,
+      releaseState: 'tba',
+      platformNames: [],
+    });
+  });
+
+  it('accepts a game whose optional fields are absent', async () => {
+    const { http, provider } = setup();
+    http.replyJson(200, { results: [{ id: 1, name: 'Bare' }] });
+
+    expect(await provider.search('Bare')).toEqual([
+      { provider: 'rawg', externalId: 1, title: 'Bare', metascore: null, coverUrl: null, releaseDate: null, releaseState: null, platformNames: [] },
+    ]);
   });
 
   it('sends one GET with the key, the title and the page size, without redirection and with a timeout', async () => {

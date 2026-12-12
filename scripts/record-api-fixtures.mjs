@@ -6,6 +6,7 @@
  *   PowerShell:  $env:RAWG_API_KEY='…'; $env:IGDB_CLIENT_ID='…'; $env:IGDB_CLIENT_SECRET='…'
  *                node scripts/record-api-fixtures.mjs
  *
+ * An API whose keys are not given is skipped: its fixtures stay as they are.
  * The keys are read from the environment only. They are replaced by placeholders in what is
  * written (RAWG repeats its key in the `next` URL), and a file that would still hold one is not
  * written. The Twitch token is never recorded: its fixture is written by hand.
@@ -17,25 +18,25 @@ import { fileURLToPath } from 'node:url';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'tests', 'fixtures');
 const TITLE = 'Hollow Knight';
-const NOTHING = 'zzqx no such game 7f3k';
+// One meaningless word: RAWG answers fuzzy matches to a sentence, never an empty list
+const NOTHING = 'qxzvqxzvqxzvkwpj';
 
-const env = (name) => {
-  const value = process.env[name]?.trim();
-  if (!value) {
-    console.error(`Missing environment variable ${name}`);
-    process.exit(1);
-  }
-  return value;
-};
+const env = (name) => process.env[name]?.trim() || null;
 
 const rawgKey = env('RAWG_API_KEY');
 const igdbClientId = env('IGDB_CLIENT_ID');
 const igdbClientSecret = env('IGDB_CLIENT_SECRET');
-const secrets = new Map([
-  [rawgKey, 'RAWG_API_KEY'],
-  [igdbClientId, 'IGDB_CLIENT_ID'],
-  [igdbClientSecret, 'IGDB_CLIENT_SECRET'],
-]);
+const secrets = new Map(
+  [
+    [rawgKey, 'RAWG_API_KEY'],
+    [igdbClientId, 'IGDB_CLIENT_ID'],
+    [igdbClientSecret, 'IGDB_CLIENT_SECRET'],
+  ].filter(([secret]) => secret !== null)
+);
+if (secrets.size === 0) {
+  console.error('Give RAWG_API_KEY, or IGDB_CLIENT_ID and IGDB_CLIENT_SECRET, or all three');
+  process.exit(1);
+}
 
 /** Writes a fixture, secrets replaced by their placeholder; refuses if one is still there */
 function record(path, content) {
@@ -65,14 +66,24 @@ async function call(url, init = {}) {
   return { status: response.status, body };
 }
 
-// RAWG: a search, an empty search, a refused key
-const rawg = (key, search) =>
-  call(`https://api.rawg.io/api/games?${new URLSearchParams({ key, search, page_size: '3' })}`);
-const rawgSearch = await rawg(rawgKey, TITLE);
-if (rawgSearch.status !== 200) throw new Error(`RAWG answered ${rawgSearch.status}: check RAWG_API_KEY`);
-record('rawg/search.json', rawgSearch.body);
-record('rawg/search-empty.json', (await rawg(rawgKey, NOTHING)).body);
-record('rawg/invalid-key.json', await rawg('0123456789abcdef0123456789abcdef', TITLE));
+/** RAWG: a search, an empty search, a refused key */
+async function recordRawg() {
+  const rawg = (key, search) =>
+    call(`https://api.rawg.io/api/games?${new URLSearchParams({ key, search, page_size: '3' })}`);
+  const rawgSearch = await rawg(rawgKey, TITLE);
+  if (rawgSearch.status !== 200) throw new Error(`RAWG answered ${rawgSearch.status}: check RAWG_API_KEY`);
+  record('rawg/search.json', rawgSearch.body);
+  record('rawg/search-empty.json', (await rawg(rawgKey, NOTHING)).body);
+  record('rawg/invalid-key.json', await rawg('0123456789abcdef0123456789abcdef', TITLE));
+}
+
+if (rawgKey !== null) await recordRawg();
+else console.log('RAWG skipped: no RAWG_API_KEY');
+
+if (igdbClientId === null || igdbClientSecret === null) {
+  console.log('IGDB skipped: no IGDB_CLIENT_ID and IGDB_CLIENT_SECRET');
+  process.exit(0);
+}
 
 // Twitch: a refused secret. A real token is obtained but never written.
 const token = (clientSecret) =>

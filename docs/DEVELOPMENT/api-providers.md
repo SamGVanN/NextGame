@@ -40,7 +40,11 @@ Sans clé ni connexion, l'application reste entièrement utilisable : tout se sa
   réponses : le script d'enregistrement des fixtures la remplace.
 - Champs utilisés : `id`, `name`, `released`, `tba` (propose l'état de sortie `tba`),
   `background_image`, `metacritic`, et `platforms[].platform.name` pour l'affichage seulement.
-- Une réponse 401 ou 403 est une clé refusée.
+- Une réponse 401 ou 403 est une clé refusée (constaté : 401 « The API key is not found »).
+- La recherche est approximative : une phrase sans rapport renvoie quand même des jeux (essai
+  du 2026-12-12 : 46 806 résultats). `search_exact=true` peut répondre vide, mais classe moins
+  bien les vrais jeux (« witcher 3 » met « The Witcher 3: Wild Hunt » en 4ᵉ position) : il n'est
+  pas utilisé.
 - Les conditions d'utilisation de RAWG demandent de le citer comme source, avec un lien :
   à afficher dans l'interface (fiche du jeu ou page « À propos »).
 

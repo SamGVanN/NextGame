@@ -1,7 +1,7 @@
 # Phase 05 — Journal
 
-En cours depuis le 2026-12-12. Restent : enregistrer les vraies fixtures RAWG et IGDB, et
-décider du sort de HowLongToBeat (voir « Reste à faire »).
+En cours depuis le 2026-12-12. Restent : les vraies fixtures IGDB, et le sort de
+HowLongToBeat (voir « Reste à faire »).
 
 ## Résumé
 
@@ -24,9 +24,16 @@ complément manuel.
   - RAWG (`rawg-provider.spec.ts`, 21 tests) et IGDB (`igdb-provider.spec.ts`, 33 tests)
     couvrent les quatre cas : résultat normal, aucun résultat, réponse invalide, erreur HTTP.
     Ils couvrent aussi réseau absent et clé absente, avec `FakeHttp`.
-  - Mais les fixtures sont **provisoires**, écrites à la main d'après la documentation. Le
-    script `scripts/record-api-fixtures.mjs` doit être lancé par le propriétaire avec ses
-    clés (décision validée).
+  - Fixtures RAWG **réelles**, enregistrées le 2026-12-12 avec la clé du classeur Excel, à la
+    demande du propriétaire. La clé n'a jamais été affichée ni écrite dans le dépôt. Les
+    vérifications : le script remplace la clé et refuse un fichier qui en contient une ; une
+    recherche de la clé RAWG, de la clé RapidAPI du classeur et de leurs 8 premiers
+    caractères ne trouve rien dans les fichiers suivis ; les seules chaînes de 32 caractères
+    hexadécimaux sont des noms d'images `media.rawg.io`. Les copies du classeur ont ensuite été
+    supprimées.
+  - Fixtures IGDB encore **provisoires** : le classeur n'a pas d'identifiants Twitch. Le
+    script les enregistrera dès que `IGDB_CLIENT_ID` et `IGDB_CLIENT_SECRET` seront fournis ; il
+    saute une API dont les clés manquent.
   - HowLongToBeat n'est pas fait : voir « Reste à faire ».
 - [x] `applyMetadata` ne modifie aucun champ rempli non coché :
   - test « never changes a filled field that is not ticked: only the empty ones are filled »
@@ -85,12 +92,15 @@ complément manuel.
   de vérifier la clé et le jeton.
 - Une réponse HTTP 429 ou 5xx est classée `unexpected_response`.
 - Les messages restent en anglais (traduction en phase 06).
+- Fixture « aucun résultat » de RAWG : un seul mot absurde (`qxzvqxzvqxzvkwpj`), car une phrase
+  absurde renvoie quand même des jeux approchants.
+- La réponse « clé refusée » réelle de RAWG est un 401 « The API key is not found ».
 
 ## Reste à faire
 
-1. **Fixtures réelles** : lancer `scripts/record-api-fixtures.mjs` (commande dans
-   api-providers.md), puis adapter les valeurs attendues des tests et vérifier qu'aucune clé
-   n'est dans `src/tests/fixtures/`.
+1. **Fixtures IGDB réelles** : lancer `scripts/record-api-fixtures.mjs` avec les identifiants
+   Twitch (commande dans api-providers.md), adapter les valeurs attendues de
+   `igdb-provider.spec.ts`, vérifier qu'aucun secret n'est dans `src/tests/fixtures/`.
 2. **HowLongToBeat, décision du propriétaire** (prévue au PRD) :
    - la recherche interne du site est désormais protégée par un jeton anti-robots
      (`/api/search/site/init`, puis `POST /api/search/site` avec `x-auth-token`, constaté le
@@ -104,11 +114,11 @@ complément manuel.
 Lancées depuis `d:\SamPerso\Repos\NextGame` (PowerShell), sur la branche
 `phase/05-api-providers`.
 
-`npm run check` :
+`npm run check` (après les fixtures RAWG réelles) :
 
 ```
  Test Files  38 passed (38)
-      Tests  604 passed (604)
+      Tests  606 passed (606)
 ```
 
 `npm run test:coverage` (domaine, application et infrastructure) :
