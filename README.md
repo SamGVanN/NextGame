@@ -5,7 +5,7 @@
 Application de bureau **hors ligne**, **légère** et **multiplateforme** pour gérer et classer
 un backlog de jeux vidéo. Elle remplace un classeur Excel : deux listes (possédés, non
 possédés) classées à la main, un classement final calculé, des filtres, des métadonnées
-récupérées depuis RAWG, IGDB et HowLongToBeat.
+récupérées depuis RAWG et IGDB.
 
 ## Pile technique
 

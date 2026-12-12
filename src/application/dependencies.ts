@@ -1,14 +1,17 @@
 /*
  * Use case dependencies
- * What every use case receives: the ports, the clock and the id generator.
+ * What every use case receives: the ports (data, backups, settings, APIs), the clock and the id
+ * generator.
  * The composition root (phase 06) builds them; the tests pass in-memory fakes.
  */
 
 import type { BackupStorage } from '../domain/ports/BackupStorage';
 import type { DataSnapshotRepository } from '../domain/ports/DataSnapshotRepository';
+import type { GameMetadataProvider } from '../domain/ports/GameMetadataProvider';
 import type { GameRepository } from '../domain/ports/GameRepository';
 import type { ReferenceListRepository } from '../domain/ports/ReferenceListRepository';
 import type { BackupFile } from './ports/BackupFile';
+import type { SettingsRepository } from './ports/SettingsRepository';
 
 /** The three user-managed lists, named like their repositories below */
 const REFERENCE_LIST_NAMES = ['platforms', 'sources', 'genres'] as const;
@@ -30,6 +33,12 @@ interface UseCaseDependencies {
   backups: BackupStorage;
   /** Backup files chosen by the user */
   backupFile: BackupFile;
+  /** Access to the APIs */
+  settings: SettingsRepository;
+  /** RAWG: search and addition of games */
+  rawg: GameMetadataProvider;
+  /** IGDB: manual complement of a game */
+  igdb: GameMetadataProvider;
   /** Current date, written in createdAt and updatedAt */
   now: () => Date;
   /** New UUID v4, for a new game or list entry */

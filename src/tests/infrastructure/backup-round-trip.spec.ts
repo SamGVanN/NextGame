@@ -21,6 +21,8 @@ import { FsBackupStorage } from '../../infrastructure/filesystem/FsBackupStorage
 import { serializeBackup } from '../../infrastructure/backup/backupSchema';
 import { disk } from '../helpers/memoryDisk';
 import { fullLibrary } from '../helpers/library';
+import { FakeMetadataProvider } from '../fakes/FakeMetadataProvider';
+import { InMemorySettingsRepository } from '../fakes/InMemorySettingsRepository';
 import { createTestDriver } from './betterSqliteDriver';
 
 const NOW = new Date('2026-12-12T12:00:00.000Z');
@@ -42,6 +44,10 @@ function application(clock = { now: NOW }) {
     snapshots: new SqliteDataSnapshotRepository(db),
     backups: new FsBackupStorage(meta),
     backupFile: new FsBackupFile(meta),
+    // Not used by the backups
+    settings: new InMemorySettingsRepository(),
+    rawg: new FakeMetadataProvider('rawg'),
+    igdb: new FakeMetadataProvider('igdb'),
     now,
     newId: () => crypto.randomUUID(),
   };

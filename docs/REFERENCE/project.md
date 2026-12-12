@@ -27,7 +27,9 @@ même fonctionnement, mais dans une application de bureau fiable.
 - Filtres sur la source, le statut, l'état de sortie, la plateforme, le Metascore, le mode de
   jeu et le genre.
 - Listes de plateformes, sources et genres paramétrables (ajout, renommage, archivage).
-- Enrichissement des métadonnées : RAWG (principal), IGDB (optionnel), HowLongToBeat.
+- Enrichissement des métadonnées : RAWG (recherche et ajout des jeux), IGDB (complément
+  optionnel, à la demande). Les durées HowLongToBeat se saisissent à la main : le site n'a pas
+  d'API utilisable.
 - Sauvegardes JSON : export, import, sauvegardes automatiques avant les opérations à risque.
 
 Hors v1 : import du classeur Excel, synchronisation cloud, comptes, import automatique depuis

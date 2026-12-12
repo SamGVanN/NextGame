@@ -11,7 +11,9 @@ import { InMemoryBackupFile } from '../fakes/InMemoryBackupFile';
 import { InMemoryBackupStorage } from '../fakes/InMemoryBackupStorage';
 import { InMemoryDataSnapshotRepository } from '../fakes/InMemoryDataSnapshotRepository';
 import { InMemoryGameRepository } from '../fakes/InMemoryGameRepository';
+import { FakeMetadataProvider } from '../fakes/FakeMetadataProvider';
 import { InMemoryReferenceListRepository } from '../fakes/InMemoryReferenceListRepository';
+import { InMemorySettingsRepository } from '../fakes/InMemorySettingsRepository';
 
 /** Date returned by the clock of the tests */
 const NOW = new Date('2026-12-12T12:00:00Z');
@@ -87,6 +89,9 @@ interface TestDependencies extends UseCaseDependencies {
   snapshots: InMemoryDataSnapshotRepository;
   backups: InMemoryBackupStorage;
   backupFile: InMemoryBackupFile;
+  settings: InMemorySettingsRepository;
+  rawg: FakeMetadataProvider;
+  igdb: FakeMetadataProvider;
 }
 
 /**
@@ -119,6 +124,9 @@ function createTestDependencies(games: readonly Game[] = []): TestDependencies {
     snapshots: new InMemoryDataSnapshotRepository(repositories),
     backups: new InMemoryBackupStorage(now),
     backupFile: new InMemoryBackupFile(),
+    settings: new InMemorySettingsRepository(),
+    rawg: new FakeMetadataProvider('rawg'),
+    igdb: new FakeMetadataProvider('igdb'),
     now,
     newId: () => generatedId(++calls),
   };

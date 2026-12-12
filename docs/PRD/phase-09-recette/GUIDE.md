@@ -86,7 +86,55 @@ Ensuite : supprimer le fichier `backups`, retirer la migration, remettre les don
 
 ## Phase 05 — Métadonnées (API)
 
-À compléter par la phase 05.
+Les clés se saisissent dans la page « Paramètres », section « Accès aux API » (phase 08) ; la
+recherche et l'application des métadonnées passent par la fiche d'un jeu (phase 07). Il faut
+une clé RAWG (https://rawg.io/apidocs) et une application Twitch (https://dev.twitch.tv/console).
+
+### R05-1 Recherche RAWG réelle, sans blocage CORS
+
+1. Saisir la clé RAWG, puis « Tester ».
+2. Dans « Ajouter un jeu », rechercher « Hollow Knight ».
+
+Attendu : le test affiche que la clé est valide ; la recherche aboutit en quelques secondes,
+sans erreur CORS ni « url not allowed » dans la console (F12). « Hollow Knight » est le seul
+résultat de ce titre : il est retenu sans fenêtre de choix.
+
+3. Rechercher « Doom », puis « witcher 3 ».
+
+Attendu : une fenêtre liste les candidats (titre, date, jaquette, plateformes) ; rien n'est
+appliqué avant qu'on en choisisse un. « Doom » a plusieurs jeux de ce titre, « witcher 3 »
+aucun jeu de ce titre exact.
+
+### R05-2 Clé absente, clé invalide, pas de réseau
+
+1. Effacer la clé RAWG, enregistrer, lancer une recherche.
+2. Saisir une clé fausse, « Tester ».
+3. Remettre la bonne clé, couper le réseau (mode avion), « Tester ».
+
+Attendu : 1. un message demande de saisir une clé RAWG dans Paramètres ; 2. « clé invalide » ;
+3. « pas de réseau », distinct du cas 2. Dans les trois cas, la console (F12) ne contient
+jamais la clé.
+
+### R05-3 Application d'un candidat : seuls les champs vides
+
+1. Créer un jeu « Hollow Knight » à la main, avec un Metascore de 50 et sans jaquette.
+2. Rechercher ses métadonnées sur RAWG (« Hollow Knight » est retenu sans fenêtre), sans rien
+   cocher.
+3. Recommencer en cochant « Metascore ».
+
+Attendu : 2. la jaquette, la date et l'identifiant RAWG sont remplis, le Metascore reste 50 ;
+3. le Metascore prend la valeur de RAWG. Le titre n'est jamais modifié.
+
+### R05-4 Complément IGDB et renouvellement du jeton
+
+1. Saisir le Client ID et le Client Secret IGDB, « Tester ».
+2. Sur le jeu de R05-3, lancer le complément IGDB et choisir le bon résultat.
+3. Fermer NextGame, ouvrir `%APPDATA%\com.nextgame.app\settings.json`, changer la date
+   `expiresAt` du jeton en une date passée, enregistrer, relancer et refaire l'étape 2.
+
+Attendu : 1. accès valide ; 2. l'identifiant IGDB est rempli, rien de ce que RAWG a rempli ne
+change ; 3. la recherche marche, et `expiresAt` porte une nouvelle date (environ 60 jours plus
+tard). `settings.json` contient les clés en clair, comme l'annonce la page Paramètres.
 
 ## Phase 06 — Fondations UI
 

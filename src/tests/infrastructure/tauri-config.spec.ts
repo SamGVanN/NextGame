@@ -1,5 +1,6 @@
 /*
- * Tauri wiring tests: what the Rust side and its configuration must keep true for the backups.
+ * Tauri wiring tests: what the Rust side and its configuration must keep true for the backups
+ * and the metadata APIs.
  * They read the files: the behaviour itself is tested by `cargo test` and in the acceptance
  * guide of phase 09.
  */
@@ -42,18 +43,27 @@ describe('copy of the database before pending migrations', () => {
 });
 
 describe('capabilities', () => {
-  const permissions: (string | { identifier: string; allow?: { path: string }[] })[] = CAPABILITIES.permissions;
+  type Scoped = { identifier: string; allow?: ({ path: string } | { url: string })[] };
+  const permissions: (string | Scoped)[] = CAPABILITIES.permissions;
+  const scoped = (prefix: string) =>
+    permissions.filter((permission): permission is Scoped => typeof permission !== 'string' && permission.identifier.startsWith(prefix));
+  const named = (prefix: string) =>
+    permissions.filter((permission) => typeof permission === 'string' && permission.startsWith(prefix));
 
   it('apply to the main window', () => {
     expect(CAPABILITIES.windows).toEqual([CONFIG.app.windows[0].label]);
   });
 
+  it('grant scopes to the file system and HTTP only', () => {
+    const identifiers = permissions.flatMap((permission) => (typeof permission === 'string' ? [] : [permission.identifier]));
+    expect(identifiers).toEqual(['fs:scope', 'http:default']);
+  });
+
   it('open no folder of the disk but the backups folder', () => {
-    const scopes = permissions.filter((permission) => typeof permission !== 'string');
-    expect(scopes).toEqual([
+    expect(scoped('fs:')).toEqual([
       { identifier: 'fs:scope', allow: [{ path: '$APPDATA/backups' }, { path: '$APPDATA/backups/**' }] },
     ]);
-    expect(permissions.filter((permission) => typeof permission === 'string' && permission.startsWith('fs:'))).toEqual([
+    expect(named('fs:')).toEqual([
       'fs:allow-exists',
       'fs:allow-mkdir',
       'fs:allow-read-dir',
@@ -62,5 +72,28 @@ describe('capabilities', () => {
       'fs:allow-write-text-file',
       'fs:allow-remove',
     ]);
+  });
+
+  it('let HTTP requests reach the metadata APIs only', () => {
+    expect(scoped('http:')).toEqual([
+      {
+        identifier: 'http:default',
+        allow: [
+          { url: 'https://api.rawg.io/api/*' },
+          { url: 'https://id.twitch.tv/oauth2/token' },
+          { url: 'https://api.igdb.com/v4/*' },
+        ],
+      },
+    ]);
+    expect(named('http:')).toEqual([]);
+  });
+
+  it('let the settings store be loaded, read, written and saved, nothing more', () => {
+    expect(named('store:')).toEqual(['store:allow-load', 'store:allow-get', 'store:allow-set', 'store:allow-save']);
+  });
+
+  it('register the HTTP and store plugins', () => {
+    expect(MAIN_RS).toContain('.plugin(tauri_plugin_http::init())');
+    expect(MAIN_RS).toContain('.plugin(tauri_plugin_store::Builder::new().build())');
   });
 });
