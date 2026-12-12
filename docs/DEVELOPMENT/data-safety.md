@@ -44,7 +44,9 @@ Les sauvegardes contiennent des données personnelles : elles ne sont jamais com
 - `data` contient **toutes** les tables, listes paramétrables comprises (archivées incluses) :
   les jeux y font référence par identifiant.
 - Les objets suivent [domain-model.md](../REFERENCE/domain-model.md). Dates en ISO 8601.
-- Nom des sauvegardes automatiques : `auto_YYYY-MM-DDTHH-mm-ss.json` (heure locale).
+- Nom des sauvegardes automatiques : `auto_YYYY-MM-DDTHH-mm-ss.json` (heure locale). Une
+  sauvegarde n'est jamais écrasée : si le nom existe déjà (deux remplacements dans la même
+  seconde), l'écriture échoue et l'import ou la restauration s'arrête sans rien modifier.
 - Les clés d'API et les paramètres ne sont jamais dans une sauvegarde.
 
 ### Versions

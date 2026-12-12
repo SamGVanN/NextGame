@@ -13,7 +13,7 @@ import { ValidationError } from '../../domain/errors/ValidationError';
 import { parseBackup } from '../../infrastructure/backup/backupSchema';
 import { FsBackupFile } from '../../infrastructure/filesystem/FsBackupFile';
 import { FsBackupStorage } from '../../infrastructure/filesystem/FsBackupStorage';
-import { disk, mkdir, writeTextFile } from '../helpers/memoryDisk';
+import { disk, exists, mkdir, writeTextFile } from '../helpers/memoryDisk';
 import { fullLibrary } from '../helpers/library';
 
 const META = { appVersion: '0.1.0', now: () => new Date('2026-12-12T10:00:00.000Z') };
@@ -25,9 +25,31 @@ describe('FsBackupStorage', () => {
   it('writes a backup in the backups folder of <appDataDir>, creating the folder', async () => {
     await new FsBackupStorage(META).write('auto_2026-12-12T11-00-00.json', fullLibrary());
     expect(mkdir).toHaveBeenCalledWith('backups', { ...APP_DATA, recursive: true });
-    expect(writeTextFile).toHaveBeenCalledWith('backups/auto_2026-12-12T11-00-00.json', expect.any(String), APP_DATA);
+    expect(writeTextFile).toHaveBeenCalledWith('backups/auto_2026-12-12T11-00-00.json', expect.any(String), {
+      ...APP_DATA,
+      createNew: true,
+    });
     const content = JSON.parse(disk.files.get('<AppData>/backups/auto_2026-12-12T11-00-00.json')!.content);
     expect(content).toMatchObject({ appVersion: '0.1.0', exportedAt: '2026-12-12T10:00:00.000Z' });
+  });
+
+  it('never overwrites a backup', async () => {
+    const storage = new FsBackupStorage(META);
+    await storage.write('auto_2026-12-12T11-00-00.json', fullLibrary());
+    const content = disk.files.get('<AppData>/backups/auto_2026-12-12T11-00-00.json')!.content;
+    await expect(storage.write('auto_2026-12-12T11-00-00.json', { platforms: [], sources: [], genres: [], games: [] })).rejects.toThrow(
+      'Backup auto_2026-12-12T11-00-00.json already exists and is never overwritten: try again in a second'
+    );
+    expect(disk.files.get('<AppData>/backups/auto_2026-12-12T11-00-00.json')!.content).toBe(content);
+  });
+
+  it('still refuses to overwrite a backup created between the check and the write', async () => {
+    const storage = new FsBackupStorage(META);
+    await storage.write('auto_2026-12-12T11-00-00.json', fullLibrary());
+    const content = disk.files.get('<AppData>/backups/auto_2026-12-12T11-00-00.json')!.content;
+    exists.mockResolvedValueOnce(false);
+    await expect(storage.write('auto_2026-12-12T11-00-00.json', fullLibrary())).rejects.toThrow(/The file exists/);
+    expect(disk.files.get('<AppData>/backups/auto_2026-12-12T11-00-00.json')!.content).toBe(content);
   });
 
   it('reads back what it wrote', async () => {

@@ -51,6 +51,8 @@ class InMemoryBackupStorage implements BackupStorage {
 
   async write(name: string, snapshot: DataSnapshot): Promise<void> {
     this.throwIfFailing('write');
+    // Like the port requires: a backup is never overwritten
+    if (this.files.has(name)) throw new Error(`Backup ${name} already exists and is never overwritten`);
     const sizeBytes = JSON.stringify(snapshot).length;
     this.files.set(name, { entry: { name, createdAt: this.now(), sizeBytes }, content: structuredClone(snapshot) });
   }
