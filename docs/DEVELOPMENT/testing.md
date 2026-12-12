@@ -20,7 +20,7 @@
 
 ## Couverture
 
-`npm run test:coverage` mesure la couverture de `src/domain/`.
+`npm run test:coverage` mesure la couverture de `src/domain/`, `src/application/` et `src/infrastructure/`.
 
 - `ranking.service.ts` et `rankOrder.service.ts` : **100 %** obligatoire, imposé par un seuil
   dans `vitest.config.ts`.

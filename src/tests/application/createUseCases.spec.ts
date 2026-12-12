@@ -1,0 +1,41 @@
+/*
+ * createUseCases tests: every use case is bound to the same dependencies
+ */
+
+import { describe, it, expect } from 'vitest';
+import { createUseCases } from '../../application/createUseCases';
+import { PLATFORM_PC } from '../domain/gameFactory';
+import { createTestDependencies, generatedId } from './testDependencies';
+
+describe('createUseCases', () => {
+  it('returns the use cases of the PRD, and none that deletes a list entry', () => {
+    const names = Object.keys(createUseCases(createTestDependencies())).sort();
+    expect(names).toEqual([
+      'addGame',
+      'addReferenceItem',
+      'archiveReferenceItem',
+      'deleteGame',
+      'filterGames',
+      'getRanking',
+      'listGames',
+      'listReferenceItems',
+      'moveGame',
+      'renameReferenceItem',
+      'reorderReferenceItems',
+      'setOwned',
+      'setStatus',
+      'unarchiveReferenceItem',
+      'updateGame',
+    ]);
+  });
+
+  it('shares the repositories between use cases', async () => {
+    const useCases = createUseCases(createTestDependencies());
+    await useCases.addGame({
+      title: 'Hades', owned: true, platformId: PLATFORM_PC, status: 'todo', releaseState: 'released',
+    });
+    const ranking = useCases.filterGames(await useCases.getRanking({ showFinished: false }), { title: 'had' });
+    expect(ranking.ranked.map((entry) => [entry.game.id, entry.filteredPosition])).toEqual([[generatedId(1), 1]]);
+    expect((await useCases.listGames()).owned.ranked).toHaveLength(1);
+  });
+});

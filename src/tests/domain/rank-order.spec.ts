@@ -11,10 +11,11 @@ import {
   moveGame,
   removeGame,
 } from '../../domain/services/rankOrder.service';
-import { isRankableGame, type Game } from '../../domain/entities/Game';
+import type { Game } from '../../domain/entities/Game';
 import type { ManualRank } from '../../domain/value-objects/ManualRank';
 import { NotFoundError } from '../../domain/errors/NotFoundError';
 import { ValidationError } from '../../domain/errors/ValidationError';
+import { expectContiguous } from '../helpers/expectContiguous';
 import { SOURCE_STEAM, makeGame, rank } from './gameFactory';
 
 const BEFORE = new Date('2026-01-01T00:00:00Z');
@@ -54,20 +55,6 @@ function listOf(games: readonly Game[], owned: boolean): string[] {
     .filter((candidate) => candidate.owned === owned && candidate.manualRank !== null)
     .sort((a, b) => (a.manualRank ?? 0) - (b.manualRank ?? 0))
     .map((candidate) => candidate.id);
-}
-
-/** Checks the acceptance criterion: each list is ranked 1..N, unranked games have no rank */
-function expectContiguous(games: readonly Game[]): void {
-  for (const owned of [true, false]) {
-    const ranks = games
-      .filter((candidate) => candidate.owned === owned && isRankableGame(candidate))
-      .map((candidate) => candidate.manualRank)
-      .sort((a, b) => (a ?? 0) - (b ?? 0));
-    expect(ranks).toEqual(ranks.map((_, index) => index + 1));
-  }
-  for (const candidate of games.filter((other) => !isRankableGame(other))) {
-    expect(candidate.manualRank).toBeNull();
-  }
 }
 
 function byId(games: readonly Game[], n: number): Game {

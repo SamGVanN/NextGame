@@ -1,0 +1,53 @@
+/*
+ * createUseCases
+ * Binds every use case to its dependencies. The composition root (phase 06) calls it with the
+ * real repositories, the clock and crypto.randomUUID; the interface only sees what it returns.
+ */
+
+import type { UseCaseDependencies } from './dependencies';
+import { filterGames } from './services/filterGames.service';
+import { makeAddGame } from './use-cases/addGame.useCase';
+import { makeAddReferenceItem } from './use-cases/addReferenceItem.useCase';
+import { makeArchiveReferenceItem, makeUnarchiveReferenceItem } from './use-cases/archiveReferenceItem.useCase';
+import { makeDeleteGame } from './use-cases/deleteGame.useCase';
+import { makeGetRanking } from './use-cases/getRanking.useCase';
+import { makeListGames } from './use-cases/listGames.useCase';
+import { makeListReferenceItems } from './use-cases/listReferenceItems.useCase';
+import { makeMoveGame } from './use-cases/moveGame.useCase';
+import { makeRenameReferenceItem } from './use-cases/renameReferenceItem.useCase';
+import { makeReorderReferenceItems } from './use-cases/reorderReferenceItems.useCase';
+import { makeSetOwned } from './use-cases/setOwned.useCase';
+import { makeSetStatus } from './use-cases/setStatus.useCase';
+import { makeUpdateGame } from './use-cases/updateGame.useCase';
+
+/**
+ * Builds the use cases of the application
+ * @param deps Ports, clock and id generator
+ */
+function createUseCases(deps: UseCaseDependencies) {
+  return {
+    // Games
+    addGame: makeAddGame(deps),
+    updateGame: makeUpdateGame(deps),
+    deleteGame: makeDeleteGame(deps),
+    moveGame: makeMoveGame(deps),
+    setOwned: makeSetOwned(deps),
+    setStatus: makeSetStatus(deps),
+    getRanking: makeGetRanking(deps),
+    listGames: makeListGames(deps),
+    // Pure: filters the output of getRanking
+    filterGames,
+    // Platforms, sources, genres: no deletion, entries are archived
+    listReferenceItems: makeListReferenceItems(deps),
+    addReferenceItem: makeAddReferenceItem(deps),
+    renameReferenceItem: makeRenameReferenceItem(deps),
+    archiveReferenceItem: makeArchiveReferenceItem(deps),
+    unarchiveReferenceItem: makeUnarchiveReferenceItem(deps),
+    reorderReferenceItems: makeReorderReferenceItems(deps),
+  };
+}
+
+type UseCases = ReturnType<typeof createUseCases>;
+
+export { createUseCases };
+export type { UseCases };

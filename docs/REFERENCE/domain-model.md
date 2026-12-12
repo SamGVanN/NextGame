@@ -169,7 +169,7 @@ Le domaine définit les contrats ; l'infrastructure les implémente.
 | Port | Rôle | Phase d'implémentation |
 |---|---|---|
 | `GameRepository` | `findAll`, `findById`, `save`, `saveAll` (atomique), `delete`, `replaceAll` (atomique, pour import et restauration) | 02 |
-| `ReferenceListRepository` | Pour une liste donnée : `findAll({ includeArchived })`, `findById`, `save`. Pas de `delete` | 02 |
+| `ReferenceListRepository` | Pour une liste donnée : `findAll({ includeArchived })`, `findById`, `save`, `saveAll` (atomique, pour réordonner ; ajouté en phase 03). Pas de `delete` | 02 |
 | `GameMetadataProvider` | `search(title)` → candidats ; `getDetails(externalId)` → métadonnées. Implémenté par RAWG et IGDB | 05 |
 | `DurationProvider` | `search(title)` → candidats avec durées en minutes. Implémenté par HLTB | 05 |
 | `BackupStorage` | Écrire, lister, lire et supprimer des snapshots (la suppression sert à la rotation des sauvegardes automatiques) | 04 |
