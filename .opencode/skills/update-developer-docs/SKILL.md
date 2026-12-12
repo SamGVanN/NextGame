@@ -65,7 +65,7 @@ Never guess these values. Read them before editing the guide.
    Search before finishing:
 
    ```bash
-   grep -rnE "Node 20|npm 10|npm run build|tauri build|frontendDist|localhost:5173" README.md AGENTS.md docs .ia
+   grep -rnE "Node 20|npm 10|npm run build|tauri build|frontendDist|localhost:5173" README.md AGENTS.md docs
    ```
 
    Do not rewrite unrelated documentation; update only statements that are now
