@@ -9,6 +9,7 @@ import type { ReferenceListRepository } from '../../../domain/ports/ReferenceLis
 import type { AppDatabase } from '../connection';
 import type { genres, platforms, sources } from '../schema';
 import { convertRow } from './corruptedRow';
+import { runAtomically } from './runAtomically';
 
 /** The three list tables, which share the same columns */
 type ReferenceTable = typeof platforms | typeof sources | typeof genres;
@@ -43,8 +44,19 @@ class SqliteReferenceListRepository implements ReferenceListRepository {
   }
 
   async save(item: ReferenceItem): Promise<void> {
+    await this.upsert(item);
+  }
+
+  async saveAll(items: readonly ReferenceItem[]): Promise<void> {
+    await runAtomically(this.db, items.map((item) => this.upsert(item)));
+  }
+
+  /**
+   * Statement that inserts an entry or updates it in place
+   */
+  private upsert(item: ReferenceItem) {
     const row = { id: item.id, label: item.label, archived: item.archived, sortOrder: item.sortOrder };
-    await this.db.insert(this.table).values(row).onConflictDoUpdate({ target: this.table.id, set: row });
+    return this.db.insert(this.table).values(row).onConflictDoUpdate({ target: this.table.id, set: row });
   }
 
   /**

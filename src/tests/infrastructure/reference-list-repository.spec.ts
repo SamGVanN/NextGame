@@ -90,6 +90,35 @@ describe('save', () => {
   });
 });
 
+describe('saveAll', () => {
+  it('saves new and existing entries together', async () => {
+    const [pc] = await platformRepository.findAll({ includeArchived: true });
+    const steamDeck = createReferenceItem({ id: crypto.randomUUID(), label: 'Steam Deck', sortOrder: 10 });
+    await platformRepository.saveAll([steamDeck, { ...pc, sortOrder: 11 }]);
+    const found = await platformRepository.findAll({ includeArchived: true });
+    expect(found.map((item) => item.label)).toEqual(['Switch', 'PlayStation', 'Xbox', 'Steam Deck', 'PC']);
+  });
+
+  it('does nothing with an empty list', async () => {
+    await platformRepository.saveAll([]);
+    expect(await platformRepository.findAll({ includeArchived: true })).toHaveLength(4);
+  });
+
+  it('changes nothing when a statement fails in the middle', async () => {
+    const before = await platformRepository.findAll({ includeArchived: true });
+    const [pc, nintendoSwitch] = before;
+    // A reordering that swaps the first two entries, then a label already used by Xbox
+    const duplicate = createReferenceItem({ id: crypto.randomUUID(), label: 'XBOX', sortOrder: 9 });
+    const saving = platformRepository.saveAll([
+      { ...pc, sortOrder: nintendoSwitch.sortOrder },
+      { ...nintendoSwitch, sortOrder: pc.sortOrder },
+      duplicate,
+    ]);
+    await expect(saving).rejects.toThrow(/UNIQUE constraint failed: platforms.label/);
+    expect(await platformRepository.findAll({ includeArchived: true })).toEqual(before);
+  });
+});
+
 describe('no deletion', () => {
   it('has no method that deletes or removes an entry', () => {
     const methods = Object.getOwnPropertyNames(SqliteReferenceListRepository.prototype);

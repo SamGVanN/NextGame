@@ -30,6 +30,13 @@ interface ReferenceListRepository {
    * @param item The entry to save
    */
   save(item: ReferenceItem): Promise<void>;
+
+  /**
+   * Inserts or updates several entries atomically: all are saved or none is
+   * (a reordering touches several entries at once)
+   * @param items The entries to save
+   */
+  saveAll(items: readonly ReferenceItem[]): Promise<void>;
 }
 
 export type { ReferenceListRepository };
