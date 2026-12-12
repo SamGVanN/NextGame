@@ -5,25 +5,42 @@
 
 import { ValidationError } from '../errors/ValidationError';
 
-/**
- * Type representing a game source
- * @typedef {'Steam' | 'Battle.net' | 'Epic' | 'GOG' | 'Physical' | 'Xbox Store' | 'PlayStation Store' | 'Nintendo eShop' | 'Other'} Source
- */
-type Source = 'Steam' | 'Battle.net' | 'Epic' | 'GOG' | 'Physical' | 'Xbox Store' | 'PlayStation Store' | 'Nintendo eShop' | 'Other';
+/** Allowed values. The `Source` type is derived from this list, so both always match. */
+const SOURCES = [
+  'Steam',
+  'Battle.net',
+  'Epic',
+  'GOG',
+  'Physical',
+  'Xbox Store',
+  'PlayStation Store',
+  'Nintendo eShop',
+  'Other',
+] as const;
+
+/** Represents where a game was purchased/obtained from */
+type Source = (typeof SOURCES)[number];
 
 /**
- * Creates a new Source instance
- * @param value The source name
- * @returns Source instance
- * @throws {ValidationError} If source is not valid
+ * Type guard: tells whether a string is a valid Source
+ * @param value The value to check
  */
-function createSource(value: string): Source {
-  const validSources: Source[] = ['Steam', 'Battle.net', 'Epic', 'GOG', 'Physical', 'Xbox Store', 'PlayStation Store', 'Nintendo eShop'];
-  if (!validSources.includes(value as Source)) {
-    throw new ValidationError(`Invalid source: ${value}`);
-  }
-  return value as Source;
+function isSource(value: string): value is Source {
+  return SOURCES.some((allowed) => allowed === value);
 }
 
-export { createSource };
+/**
+ * Creates a Source from a string
+ * @param value The raw value
+ * @returns The validated Source
+ * @throws {ValidationError} If the value is not one of SOURCES
+ */
+function createSource(value: string): Source {
+  if (!isSource(value)) {
+    throw new ValidationError(`Invalid source: ${value}`);
+  }
+  return value;
+}
+
+export { SOURCES, createSource, isSource };
 export type { Source };

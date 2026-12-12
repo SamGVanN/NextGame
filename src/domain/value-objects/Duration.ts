@@ -16,16 +16,27 @@ interface Duration {
 }
 
 /**
+ * Checks one optional duration field
+ * @throws {ValidationError} If the value is defined and is not a non-negative integer
+ */
+function assertMinutes(label: string, value: number | undefined): void {
+  if (value === undefined) return;
+  if (!Number.isInteger(value) || value < 0) {
+    throw new ValidationError(`${label} duration must be a non-negative integer number of minutes, got ${value}`);
+  }
+}
+
+/**
  * Creates a new Duration instance
  * @param value The duration object
  * @returns Duration instance
- * @throws {ValidationError} If any duration value is negative
+ * @throws {ValidationError} If any duration value is not a non-negative integer (NaN and Infinity included)
  */
 function createDuration(value: { main?: number; completionist?: number; all?: number }): Duration {
-  if (value.main !== undefined && value.main < 0) throw new ValidationError("Main duration cannot be negative");
-  if (value.completionist !== undefined && value.completionist < 0) throw new ValidationError("Completionist duration cannot be negative");
-  if (value.all !== undefined && value.all < 0) throw new ValidationError("All duration cannot be negative");
-  return value;
+  assertMinutes('Main', value.main);
+  assertMinutes('Completionist', value.completionist);
+  assertMinutes('All', value.all);
+  return { ...value };
 }
 
 export { createDuration };

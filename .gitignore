@@ -35,8 +35,8 @@ coverage/
 tmp/
 temp/
 
-# NOTE: data/backups/*.json is NOT ignored
-# Users can choose to commit their backups or not
-# To ignore backups, add: data/backups/*.json
+# Rust build output (also matches src-tauri/target/)
 target/
+
+# Local backups contain personal data: never commit them
 data/backups/*.json

@@ -5,9 +5,10 @@
 
 import type { ManualRank } from '../value-objects/ManualRank';
 import type { Metascore } from '../value-objects/Metascore';
-import type { Platform } from '../value-objects/Platform';
-import type { Genre } from '../value-objects/Genre';
+import { isPlatform, type Platform } from '../value-objects/Platform';
+import { isGenre, type Genre } from '../value-objects/Genre';
 import type { HLTB } from '../value-objects/HLTB';
+import { MIN_MANUAL_RANK } from '../constants';
 import { ValidationError } from '../errors/ValidationError';
 
 /**
@@ -49,23 +50,33 @@ function createGame(params: {
   createdAt?: Date;
   updatedAt?: Date;
 }): Game {
-  // Validate parameters
-  if (!params.title) throw new ValidationError("Title is required");
-  if (params.manualRank < 1) throw new ValidationError("Manual rank must be ≥ 1");
-  
+  // Validate parameters. Branded values can still arrive unchecked from storage or a backup
+  // file, so the invariants are re-checked here rather than trusted from the types alone.
+  if (params.id.trim() === '') throw new ValidationError('Id is required');
+  const title = params.title.trim();
+  if (title === '') throw new ValidationError('Title is required');
+  if (!Number.isInteger(params.manualRank) || params.manualRank < MIN_MANUAL_RANK) {
+    throw new ValidationError(`Manual rank must be an integer ≥ ${MIN_MANUAL_RANK}`);
+  }
+  if (!isPlatform(params.platform)) throw new ValidationError(`Invalid platform: ${params.platform}`);
+  const invalidGenre = params.genres.find((genre) => !isGenre(genre));
+  if (invalidGenre !== undefined) throw new ValidationError(`Invalid genre: ${invalidGenre}`);
+
+  const now = new Date();
+  // `??` and not `||`: 0 is a valid metascore and a valid duration, it must not become null
   return {
     id: params.id,
-    title: params.title,
+    title,
     owned: params.owned,
     manualRank: params.manualRank,
     platform: params.platform,
-    genres: params.genres,
-    metascore: params.metascore || null,
-    hltbMain: params.hltbMain || null,
-    hltbCompletionist: params.hltbCompletionist || null,
-    notes: params.notes || "",
-    createdAt: params.createdAt || new Date(),
-    updatedAt: params.updatedAt || new Date(),
+    genres: [...params.genres],
+    metascore: params.metascore ?? null,
+    hltbMain: params.hltbMain ?? null,
+    hltbCompletionist: params.hltbCompletionist ?? null,
+    notes: params.notes ?? '',
+    createdAt: params.createdAt ?? now,
+    updatedAt: params.updatedAt ?? now,
   };
 }
 
