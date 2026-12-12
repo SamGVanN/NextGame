@@ -14,7 +14,18 @@ import { PLATFORMS, createPlatform, isPlatform } from '../../domain/value-object
 import { GENRES, createGenre } from '../../domain/value-objects/Genre';
 import { SOURCES, createSource } from '../../domain/value-objects/Source';
 import { GAME_STATUSES, createGameStatus } from '../../domain/value-objects/GameStatus';
-import { GAME_MODES, createGameMode } from '../../domain/value-objects/GameMode';
+import { GAME_MODES, GAME_MODE_LABELS, createGameMode } from '../../domain/value-objects/GameMode';
+import {
+  PLAY_STATUSES,
+  PLAY_STATUS_LABELS,
+  createPlayStatus,
+  isRankableStatus,
+} from '../../domain/value-objects/PlayStatus';
+import {
+  RELEASE_STATES,
+  RELEASE_STATE_LABELS,
+  createReleaseState,
+} from '../../domain/value-objects/ReleaseState';
 import { ValidationError } from '../../domain/errors/ValidationError';
 
 const NOT_FINITE = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY];
@@ -114,6 +125,8 @@ describe.each([
   { name: 'Source', values: SOURCES, create: createSource },
   { name: 'GameStatus', values: GAME_STATUSES, create: createGameStatus },
   { name: 'GameMode', values: GAME_MODES, create: createGameMode },
+  { name: 'PlayStatus', values: PLAY_STATUSES, create: createPlayStatus },
+  { name: 'ReleaseState', values: RELEASE_STATES, create: createReleaseState },
 ])('$name', ({ values, create }) => {
   it('accepts every allowed value', () => {
     for (const value of values) {
@@ -121,7 +134,7 @@ describe.each([
     }
   });
 
-  it.each(['', 'unknown', ' PC'])('rejects %j', (value) => {
+  it.each(['', 'unknown', ' PC', 'TODO', 'Solo'])('rejects %j', (value) => {
     expect(() => create(value)).toThrow(ValidationError);
   });
 });
@@ -136,5 +149,29 @@ describe('enumerations containing Other', () => {
   it('exposes a type guard', () => {
     expect(isPlatform('PC')).toBe(true);
     expect(isPlatform('pc')).toBe(false);
+  });
+});
+
+// Fixed enumerations store English codes and show French labels: every code needs a label
+describe.each([
+  { name: 'GameMode', values: GAME_MODES, labels: GAME_MODE_LABELS },
+  { name: 'PlayStatus', values: PLAY_STATUSES, labels: PLAY_STATUS_LABELS },
+  { name: 'ReleaseState', values: RELEASE_STATES, labels: RELEASE_STATE_LABELS },
+])('$name labels', ({ values, labels }) => {
+  it('has exactly one non-empty label per code', () => {
+    expect(Object.keys(labels).sort()).toEqual([...values].sort());
+    for (const label of Object.values(labels)) {
+      expect(label.trim()).not.toBe('');
+    }
+  });
+});
+
+describe('isRankableStatus', () => {
+  it.each(['todo', 'started', 'playing', 'later'] as const)('ranks %s games', (status) => {
+    expect(isRankableStatus(status)).toBe(true);
+  });
+
+  it.each(['finished', 'abandoned'] as const)('does not rank %s games', (status) => {
+    expect(isRankableStatus(status)).toBe(false);
   });
 });
