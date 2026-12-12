@@ -59,14 +59,29 @@ Autres faits relevés dans le code et utilisés :
   `%APPDATA%\com.nextgame.app\nextgame.db`, constaté le 2026-12-12.
 - [x] `npm run check` passe : 278 tests (sortie plus bas).
 
+## Essai dans l'application (2026-12-12)
+
+Fait par le propriétaire du projet dans la console de `npm run tauri dev`, avec les
+repositories exposés sur `window.__nextgame` :
+
+- un jeu « Essai persistance » enregistré avec `games.save` ;
+- `games.saveAll([jeu valide, jeu dont la plateforme n'existe pas])` refusé avec
+  `Statement 2 failed, nothing was saved: error returned from database: (code: 787) FOREIGN
+  KEY constraint failed` ;
+- lecture de `nextgame.db` en lecture seule juste après : la table `games` ne contient que
+  « Essai persistance » ; le jeu valide du lot refusé n'a pas été enregistré.
+
+Le lot est donc bien annulé en entier par `run_batch`, et les clés étrangères sont actives sur
+les connexions du plugin.
+
+Une première tentative a échoué (`window.__nextgame` indéfini) : l'extrait avait été collé
+avant la fin du chargement de la base, signalé par la ligne « NextGame (dev): repositories and
+factories available ».
+
 ## Reste à faire
 
-Essai dans la console de l'application (`npm run tauri dev`, puis Ctrl+Maj+I) :
-
-1. créer un jeu, redémarrer, vérifier qu'il est relu ;
-2. lancer un `saveAll` dont le second jeu référence une plateforme inexistante : il doit
-   échouer (« nothing was saved ») et le premier jeu ne doit pas être enregistré ;
-3. supprimer les jeux d'essai.
+Fermer l'application, la relancer, vérifier que « Essai persistance » est relu, puis supprimer
+les jeux d'essai.
 
 ## Écarts avec le PRD
 
