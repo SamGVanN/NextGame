@@ -1,130 +1,185 @@
 # Modèle de domaine — NextGame
 
-## Vue d'ensemble
+> **Ce fichier est la seule description du modèle de données.** PRD, guides et instructions
+> d'agents y renvoient au lieu de le recopier. Toute évolution du modèle commence ici.
+>
+> Origine : le classeur Excel « Gaming list.xlsm » que NextGame remplace. Les listes de valeurs
+> initiales ci-dessous reprennent celles de ce classeur.
 
-Le domaine représente la réalité métier de l'application : gérer et prioriser des jeux vidéo.
-
-Il est **indépendant** de toute technologie (pas de SQLite, pas de Tauri, pas de Svelte).
-
----
-
-## Entité principale : `Game`
-
-```ts
-interface Game {
-  id: string                  // UUID généré localement
-  title: string               // Nom du jeu
-  owned: boolean              // Possédé ou non
-  manualRank: number          // Classement attribué manuellement (1 = plus prioritaire)
-  platform: string            // Console / PC (ex: "PC", "PS5", "Switch")
-  genres: string[]            // Liste de genres (un jeu peut avoir plusieurs genres)
-  metascore: number | null    // Note Metacritic (0–100), peut être absente
-  hltbMain: number | null     // Durée main story en minutes (HLTB)
-  hltbCompletionist: number | null  // Durée completionist en minutes (HLTB)
-  notes: string               // Notes personnelles libres
-  createdAt: Date
-  updatedAt: Date
-}
-```
-
-> **Note sur les genres** : Un jeu peut appartenir à plusieurs genres (ex: "Simulation" + "Gestion", "Aventure" + "Horreur"). `genres` est un tableau pour permettre le filtrage individuel par genre.
+Le domaine est indépendant de toute technologie : pas de SQLite, de Tauri, de Svelte, de fetch,
+ni de bibliothèque externe (Zod compris). Voir [architecture.md](./architecture.md).
 
 ---
 
-## Value Objects
+## Entité `Game`
 
-Value objects représentent des concepts métier avec des règles de validation.
+| Champ | Type | Obligatoire | Règles |
+|---|---|---|---|
+| `id` | `string` | oui | UUID v4, non vide |
+| `title` | `string` | oui | Espaces de début et de fin retirés, non vide |
+| `owned` | `boolean` | oui | `true` = possédé, `false` = liste de souhaits |
+| `manualRank` | `ManualRank \| null` | oui | Entier ≥ 1. **`null` si et seulement si le jeu n'est pas classable** (voir [Statut et classement](#statut-et-classement)) |
+| `platformId` | `string` | oui | Référence une entrée de la liste **Plateformes** |
+| `sourceId` | `string \| null` | non | Référence une entrée de la liste **Sources**. Doit être `null` si `owned = false` |
+| `genreIds` | `string[]` | oui | Références vers la liste **Genres**, sans doublon. Peut être vide |
+| `gameModes` | `GameMode[]` | oui | Sans doublon. Peut être vide |
+| `status` | `PlayStatus` | oui | Progression du joueur |
+| `releaseState` | `ReleaseState` | oui | Disponibilité du jeu |
+| `metascore` | `Metascore \| null` | non | Entier 0–100 |
+| `hltbMain` | `Minutes \| null` | non | Durée « Main Story » |
+| `hltbMainExtra` | `Minutes \| null` | non | Durée « Main + Extra » |
+| `hltbCompletionist` | `Minutes \| null` | non | Durée « Completionist » |
+| `rating` | `PersonalRating \| null` | non | Note personnelle 0–10, par pas de 0,5 |
+| `timePlayed` | `Minutes \| null` | non | Temps réellement passé sur le jeu |
+| `notes` | `string` | oui | Texte libre, `''` par défaut |
+| `coverUrl` | `string \| null` | non | URL de la jaquette (RAWG ou IGDB) |
+| `releaseDate` | `string \| null` | non | Date ISO `YYYY-MM-DD` |
+| `rawgId` | `number \| null` | non | Identifiant RAWG, pour réinterroger l'API |
+| `igdbId` | `number \| null` | non | Identifiant IGDB |
+| `createdAt` | `Date` | oui | |
+| `updatedAt` | `Date` | oui | |
 
-### `ManualRank`
-
-```ts
-// Invariant : entier positif ≥ 1
-type ManualRank = number & { readonly __brand: 'ManualRank' }
-
-function createManualRank(value: number): ManualRank {
-  if (!Number.isInteger(value) || value < 1) {
-    throw new Error('ManualRank must be a positive integer >= 1')
-  }
-  return value as ManualRank
-}
-```
-
-### `Metascore`
-
-```ts
-// Invariant : entier entre 0 et 100 inclus, ou null (absent)
-type Metascore = number & { readonly __brand: 'Metascore' }
-```
-
-### `HLTBDuration`
-
-```ts
-// Invariant : entier positif en minutes, ou null (absent)
-type HLTBDuration = number & { readonly __brand: 'HLTBDuration' }
-```
-
----
-
-## Listes de jeux
-
-```ts
-interface GameList {
-  owned: Game[]       // Jeux possédés, ordonnés par manualRank
-  unowned: Game[]     // Jeux non possédés, ordonnés par manualRank
-}
-```
-
-Les deux listes sont indépendantes pour le tri manuel (drag & drop séparé).
+Les durées et le temps de jeu sont stockés **en minutes entières**. HLTB les donne en heures
+décimales : l'adaptateur convertit (`Math.round(heures * 60)`). Une durée HLTB de `0` signifie
+« inconnue » et devient `null`.
 
 ---
 
-## Schéma SQLite (via Drizzle ORM)
+## Value objects
 
-```sql
-CREATE TABLE games (
-  id                   TEXT PRIMARY KEY,
-  title                TEXT NOT NULL,
-  owned                INTEGER NOT NULL DEFAULT 0,   -- boolean: 0/1
-  manual_rank          INTEGER NOT NULL,
-  platform             TEXT NOT NULL DEFAULT '',
-  genres               TEXT NOT NULL DEFAULT '[]',   -- JSON array sérialisé
-  metascore            INTEGER,                      -- NULL si absent
-  hltb_main            INTEGER,                      -- NULL si absent (minutes)
-  hltb_completionist   INTEGER,                      -- NULL si absent (minutes)
-  notes                TEXT NOT NULL DEFAULT '',
-  created_at           TEXT NOT NULL,                -- ISO 8601
-  updated_at           TEXT NOT NULL                 -- ISO 8601
-);
-```
+Types « brandés » (`number & { readonly __brand: '...' }`) créés uniquement par une fonction
+`createXxx()` qui valide l'invariant et lève une `ValidationError` sinon. `NaN`, `Infinity` et
+les décimales non prévues sont toujours refusés.
 
-> `genres` est stocké en JSON sérialisé (`'["RPG","Action"]'`) pour rester simple sans table de jointure.
+| Value object | Invariant |
+|---|---|
+| `ManualRank` | Entier ≥ 1 |
+| `Metascore` | Entier entre 0 et 100 |
+| `Minutes` | Entier ≥ 0 (remplace `HLTB` et `Duration`) |
+| `PersonalRating` | Nombre entre 0 et 10, multiple de 0,5 |
 
 ---
 
-## Port : `GameRepository`
+## Énumérations fixes
 
-Interface que les repositories SQLite devront implémenter.
+Ces listes sont **fixes** : la logique de l'application dépend de leurs valeurs. Le code stocke
+un identifiant technique stable (anglais) ; l'interface affiche le libellé (français).
 
-```ts
-interface GameRepository {
-  findAll(): Promise<Game[]>
-  findById(id: string): Promise<Game | null>
-  findByOwned(owned: boolean): Promise<Game[]>
-  save(game: Game): Promise<void>
-  saveAll(games: Game[]): Promise<void>   // Pour les réordonnements en masse
-  delete(id: string): Promise<void>
-  deleteAll(): Promise<void>              // Pour les imports complets
-}
-```
+### `PlayStatus` — progression
+
+| Code | Libellé | Classable |
+|---|---|---|
+| `todo` | À faire | oui |
+| `started` | Commencé | oui |
+| `playing` | En train de jouer | oui |
+| `later` | Peut-être plus tard | oui |
+| `finished` | Terminé | **non** |
+| `abandoned` | Abandonné (DNF) | **non** |
+
+### `ReleaseState` — disponibilité
+
+| Code | Libellé |
+|---|---|
+| `released` | Sorti |
+| `early_access` | Early Access |
+| `demo` | Démo disponible |
+| `tba` | Pas encore sorti (TBA) |
+
+### `GameMode`
+
+| Code | Libellé |
+|---|---|
+| `solo` | Solo |
+| `coop` | Coop |
+| `pvp` | PvP |
+| `pve` | PvE |
+
+Un jeu « PvP/PvE » porte les deux modes `pvp` et `pve`.
 
 ---
 
-## Évolution prévue
+## Listes paramétrables : Plateformes, Sources, Genres
 
-| Champ | Statut | Notes |
-|-------|--------|-------|
-| `genres: string[]` | ✅ Actuel | Array JSON, filtrable |
-| `platform` | ✅ Actuel | Texte libre pour commencer |
-| `releaseYear` | 🔜 Futur | Ajouter via migration |
-| `coverImageUrl` | 🔜 Futur | Cache local d'images |
-| `externalIds` | 🔜 Futur | IGDB id, RAWG id, etc. |
+Ces trois listes sont gérées par l'utilisateur dans l'application.
+
+### Entité `ReferenceItem`
+
+Même forme pour les trois listes, chacune dans sa propre table (pour que les clés étrangères ne
+puissent pas mélanger une plateforme et un genre).
+
+| Champ | Type | Règles |
+|---|---|---|
+| `id` | `string` | UUID v4 |
+| `label` | `string` | Espaces retirés, non vide, **unique dans sa liste** sans tenir compte de la casse |
+| `archived` | `boolean` | `false` à la création |
+| `sortOrder` | `number` | Entier ≥ 0, ordre d'affichage |
+
+### Règles
+
+- **Ajouter** une valeur : toujours possible si le libellé est unique dans la liste.
+- **Renommer** : autorisé. Le nouveau libellé s'applique à tous les jeux qui l'utilisent.
+- **Archiver** : la valeur n'est plus proposée pour un nouveau choix, mais reste affichée et
+  valide sur les jeux qui l'utilisent déjà. Une valeur archivée peut être désarchivée.
+- **Supprimer : impossible.** Aucune opération de suppression n'existe, ni en domaine, ni en
+  base. Cela évite les références cassées et les champs vidés en cascade.
+
+### Valeurs initiales
+
+Insérées à la création de la base (phase 02). Ce sont les listes du classeur Excel.
+
+- **Plateformes** : PC, Switch, PlayStation, Xbox.
+- **Sources** : Amazon Games, Battle.net, Copie physique, EA, Epic Games, GOG, Origin, Steam,
+  Switch, Uplay.
+  « Non possédé » n'est pas une source (c'est `owned = false`), et « Démo disponible » est un
+  `ReleaseState`.
+- **Genres** : Action, Arcade, Aventure, Casse-tête, City builder, Course et Rally, Cyberpunk,
+  Enquête, Exploration, Extraction game, Fantasy, FPS, Gestion, Historique, Isométrique,
+  Médiéval, Metroidvania / Sidescroller, Monde ouvert, Plateforme, Plateforme 3D,
+  Postapocalyptique, Puzzle, RogueLike, RPG, RPG Japo, RTS, Simulateur, Souls Like, Stratégie,
+  Survie, Suspense / Horreur, Tour par tour, TPS, Zombies.
+
+---
+
+## Statut et classement
+
+- Un jeu est **classable** si son `status` est classable (voir `PlayStatus`).
+- Seuls les jeux classables ont un `manualRank` ; un jeu terminé ou abandonné a `manualRank = null`.
+- Dans chaque liste (possédés, non possédés), les `manualRank` des jeux classables sont
+  **contigus** : 1, 2, 3… sans trou ni doublon. Toute opération qui ajoute, retire ou déplace
+  un jeu renumérote la liste concernée. La renumérotation est une fonction pure du domaine
+  (`src/domain/services/`) ; les use cases l'appellent puis enregistrent le résultat.
+- Passer un jeu à `finished` ou `abandoned` lui retire son rang et renumérote sa liste.
+  Le repasser dans un statut classable le place **à la fin** de sa liste.
+- Changer `owned` déplace le jeu à la fin de l'autre liste et renumérote les deux.
+
+L'algorithme de classement est décrit dans [ranking-rules.md](./ranking-rules.md).
+
+---
+
+## Ports (interfaces du domaine)
+
+Le domaine définit les contrats ; l'infrastructure les implémente.
+
+| Port | Rôle | Phase d'implémentation |
+|---|---|---|
+| `GameRepository` | `findAll`, `findById`, `save`, `saveAll` (atomique), `delete`, `replaceAll` (atomique, pour import et restauration) | 02 |
+| `ReferenceListRepository` | Pour une liste donnée : `findAll({ includeArchived })`, `findById`, `save`. Pas de `delete` | 02 |
+| `GameMetadataProvider` | `search(title)` → candidats ; `getDetails(externalId)` → métadonnées. Implémenté par RAWG et IGDB | 05 |
+| `DurationProvider` | `search(title)` → candidats avec durées en minutes. Implémenté par HLTB | 05 |
+| `BackupStorage` | Écrire, lister et lire des snapshots | 04 |
+
+Les signatures exactes vivent dans `src/domain/ports/` : le code fait foi pour le détail.
+
+---
+
+## Règles d'enrichissement des métadonnées
+
+- L'utilisateur **choisit** le bon résultat parmi les candidats : aucun « premier résultat »
+  appliqué automatiquement (le classeur Excel le faisait et se trompait de jeu).
+- L'enrichissement ne remplit automatiquement que les champs **vides**. Une valeur existante
+  n'est remplacée que si l'utilisateur le demande explicitement, champ par champ (c'était la
+  règle « saisie manuelle prioritaire » du Metascore dans l'Excel).
+- Plateformes, sources et genres ne sont jamais remplis par une API : ils suivent la
+  taxonomie de l'utilisateur.
+
+Voir [api-providers.md](../DEVELOPMENT/api-providers.md).

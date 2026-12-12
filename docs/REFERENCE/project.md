@@ -1,89 +1,48 @@
-# NextGame - Project Overview
+# NextGame — Le projet
 
-## Project Purpose
+## Pourquoi
 
-**NextGame** is a lightweight, offline-first desktop application designed to help users manage and prioritize their video game backlog. It replaces an Excel XLSM workflow with a more maintainable, feature-rich solution.
+NextGame remplace un classeur Excel (« Gaming list.xlsm ») qui gérait un backlog de jeux vidéo :
+deux listes (possédés, non possédés) classées à la main, un classement final calculé, des
+filtres, des métadonnées récupérées par Power Query (Metascore via RAWG, durées via
+HowLongToBeat) et une liste des jeux terminés avec une note personnelle.
 
-### Project Goals
-- local-first
-- portable
-- cross-platform
-- lightweight
-- no auth
-- no cloud
+L'Excel était fragile (formules, requêtes locales, saisie libre incohérente). NextGame garde le
+même fonctionnement, mais dans une application de bureau fiable.
 
-### Core Value Proposition
-Personal game backlog management with automatic ranking based on custom business rules.
+## Objectifs
 
-### Key Features
-- Dual lists (owned/unowned games) with manual drag & drop ranking
-- Automatic final ranking calculation using weighted scores
-- Metadata enrichment via external APIs (IGDB, RAWG, HLTB)
-- SQLite persistence with Drizzle ORM
-- JSON export/import and automatic backups
-- 100% offline, no accounts, no telemetry
+- Local et hors ligne : pas de compte, pas de cloud, pas de télémétrie. Seuls les
+  enrichissements de métadonnées appellent Internet, à la demande.
+- Léger et multiplateforme (Tauri).
+- Facile à maintenir et à faire évoluer.
 
-### Technology Stack
-- Tauri
-- SvelteKit (SPA mode)
-- TypeScript
-- SQLite
-- Drizzle ORM
-- Zod
-- Vitest
-- Tailwind CSS v4
+## Fonctionnalités v1
 
----
+- Deux listes, possédés et non possédés, ordonnées par glisser-déposer.
+- Classement final automatique (voir [ranking-rules.md](./ranking-rules.md)).
+- Fiche de jeu : plateforme, source, genres, modes de jeu, statut de progression, état de
+  sortie, Metascore, trois durées HLTB, note personnelle, temps passé, notes.
+- Jeux terminés et abandonnés masqués du classement, affichables à la demande.
+- Filtres sur la source, le statut, l'état de sortie, la plateforme, le Metascore, le mode de
+  jeu et le genre.
+- Listes de plateformes, sources et genres paramétrables (ajout, renommage, archivage).
+- Enrichissement des métadonnées : RAWG (principal), IGDB (optionnel), HowLongToBeat.
+- Sauvegardes JSON : export, import, sauvegardes automatiques avant les opérations à risque.
 
-## Project Philosophy
+Hors v1 : import du classeur Excel, synchronisation cloud, comptes, import automatique depuis
+Steam ou autres boutiques, application mobile.
 
-> **"As simple as possible, but scalable enough."**
+## Philosophie
 
-This is a personal project. Prioritize:
-1. **Maintainability** — Can you understand it in 6 months?
-2. **Clarity** — Is the code easy to follow?
-3. **Incremental evolution** — Can you add features without rewriting?
-4. **Testable ranking logic** — The heart must be bulletproof
+> « Aussi simple que possible, mais prêt à évoluer. »
 
-**Not a place for:**
-- Pattern showcasing
-- Over-engineering
-- Enterprise architecture
-- Premature optimization
+C'est un projet personnel. Priorités : maintenabilité, clarté, évolution incrémentale, et un
+classement à l'épreuve des balles. Pas d'architecture d'entreprise ni d'optimisation prématurée.
 
----
+## Documents de référence
 
-## Core Business Rules
-
-### The Golden Rule
-**The ranking algorithm is the heart of the project.**
-It must ALWAYS be correct and thoroughly tested.
-
-### Business Domain
-- Users own games or want to own them
-- Games have a manual rank (position in user's list)
-- Final priority is calculated automatically
-- Metadata can be enriched from external sources
-- Data is persisted locally with automatic backups
-
-### Key Entities
-- **Game**: The main entity with title, owned status, manual rank, platform, genres, scores, etc.
-- **ManualRank**: Value object, integer >= 1
-- **Metascore**: Value object, integer 0-100 or null
-- **HLTBDuration**: Value object, integer >= 0 (minutes) or null
-
----
-
-## Why This Project Exists
-
-To solve a personal pain point: managing a growing video game backlog in a way that:
-- Is more maintainable than Excel
-- Provides automatic, consistent ranking
-- Works completely offline
-- Is easy to extend with new features
-- Follows clean architecture principles
-
----
-
-*See [architecture.md](./architecture.md) for the technical structure*
-*See [ranking-rules.md](./ranking-rules.md) for the algorithm details*
+- [domain-model.md](./domain-model.md) — le modèle de données, seule source.
+- [ranking-rules.md](./ranking-rules.md) — l'algorithme de classement.
+- [architecture.md](./architecture.md) — couches et exécution dans Tauri.
+- [coding-standards.md](./coding-standards.md) et [git.md](./git.md) — conventions.
