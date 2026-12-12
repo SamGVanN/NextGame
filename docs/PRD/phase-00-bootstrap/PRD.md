@@ -32,11 +32,11 @@ Logique métier, base de données, appels d'API, sauvegardes, composants réutil
 
 ## Critères d'acceptation
 
-- [ ] `npm install` réussit sur un clone neuf.
-- [ ] `npm run typecheck` et `npm run test` passent juste après `npm install`.
-- [ ] `npm run build` produit `build/`.
-- [ ] `npm run tauri dev` ouvre une fenêtre qui affiche « Work in Progress ».
-- [ ] `tsc --showConfig` affiche `"strict": true`.
+- [x] `npm install` réussit sur un clone neuf.
+- [x] `npm run typecheck` et `npm run test` passent juste après `npm install`.
+- [x] `npm run build` produit `build/`.
+- [x] `npm run tauri dev` ouvre une fenêtre qui affiche « Work in Progress ».
+- [x] `tsc --showConfig` affiche `"strict": true`.
 
 ## Changements de périmètre
 
