@@ -4,9 +4,12 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { eq, getTableName } from 'drizzle-orm';
+import { getTableConfig } from 'drizzle-orm/sqlite-core';
 import { createDatabase } from '../../infrastructure/database/connection';
-import { genres, platforms, sources } from '../../infrastructure/database/schema';
+import { gameGenres, games, genres, platforms, sources } from '../../infrastructure/database/schema';
+import { convertRow } from '../../infrastructure/database/repositories/corruptedRow';
+import { ValidationError } from '../../domain/errors/ValidationError';
 import type { SqlDriver } from '../../infrastructure/database/SqlDriver';
 import { createTestDriver, migrationFiles, readMigration } from './betterSqliteDriver';
 
@@ -72,6 +75,35 @@ describe('a new database', () => {
     const { sqlite } = createTestDriver();
     const insert = sqlite.prepare("INSERT INTO platforms (id, label, sort_order) VALUES ('x', 'pc', 9)");
     expect(() => insert.run()).toThrow(/UNIQUE/);
+  });
+});
+
+describe('schema', () => {
+  /** Foreign keys of a table as "column -> table (on delete)" */
+  function foreignKeys(table: typeof games | typeof gameGenres): string[] {
+    return getTableConfig(table).foreignKeys.map((foreignKey) => {
+      const reference = foreignKey.reference();
+      const column = reference.columns[0].name;
+      return `${column} -> ${getTableName(reference.foreignTable)} (${foreignKey.onDelete})`;
+    });
+  }
+
+  it('never cascades a deletion towards the user-managed lists', () => {
+    expect(foreignKeys(games)).toEqual(['platform_id -> platforms (restrict)', 'source_id -> sources (restrict)']);
+  });
+
+  it('removes the genre rows of a deleted game', () => {
+    expect(foreignKeys(gameGenres)).toEqual(['game_id -> games (cascade)', 'genre_id -> genres (restrict)']);
+  });
+});
+
+describe('convertRow', () => {
+  it('reports a non-Error failure too, with the table and the id', () => {
+    const failing = () => {
+      throw 'plain string';
+    };
+    expect(() => convertRow('games', 'g1', failing)).toThrow(ValidationError);
+    expect(() => convertRow('games', 'g1', failing)).toThrow('Corrupted row g1 in table games: plain string');
   });
 });
 
