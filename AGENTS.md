@@ -6,11 +6,6 @@
 NextGame est une application de bureau (Tauri 2 + SvelteKit + TypeScript) qui gère et classe un
 backlog de jeux vidéo. Elle remplace un classeur Excel. Projet personnel : simple avant tout.
 
-Un seul utilisateur, hors ligne la plupart du temps, une seule fenêtre : pas de code ni de
-garde-fou pour un cas qu'un humain seul ne peut pas provoquer (deux actions dans la même
-seconde, accès concurrents, sessions multiples). Les vraies protections des données
-(validation complète, sauvegarde avant remplacement, transactions) restent obligatoires.
-
 ## À lire avant de travailler
 
 1. [docs/PRD/README.md](docs/PRD/README.md) : le plan, l'avancement des phases, le déroulement
