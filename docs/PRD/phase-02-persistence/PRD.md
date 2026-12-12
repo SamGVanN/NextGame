@@ -1,259 +1,78 @@
-# PRD — Phase 02 : Persistence Layer
+# PRD — Phase 02 : Persistance
 
-## 📌 Résumé
+## Objectif
 
-Implémenter la couche **infrastructure/database** avec SQLite + Drizzle ORM pour la persistance des jeux. Créer le schéma de base de données, les migrations, et le repository concret qui implémente le port `GameRepository`.
+Enregistrer jeux et listes paramétrables dans SQLite, depuis la webview, via
+`tauri-plugin-sql` et Drizzle (`sqlite-proxy`). Voir [architecture.md](../../REFERENCE/architecture.md#accès-à-la-base).
 
----
+## Dépendances
 
-## 🎯 Contexte
+Phase 01 (révisée) : le domaine et ses ports doivent correspondre à
+[domain-model.md](../../REFERENCE/domain-model.md).
 
-**Problème** : La couche domaine (Phase 01) définit les entités et les ports, mais il n'y a pas encore de moyen de persister les données. Sans persistance, l'application ne peut pas sauvegarder les jeux entre les sessions.
+## Périmètre
 
-**Phase précédente** : Phase 01 a défini `Game` et `GameRepository` (port).
+### Mise en place
 
-**Objectif** : Créer une implémentation concrète de `GameRepository` utilisant SQLite via Drizzle ORM, avec :
-- Un schéma de base de données typé
-- Un système de migrations
-- Un repository qui implémente toutes les méthodes du port
+- Rust : `tauri-plugin-sql` (feature `sqlite`), enregistré dans `main.rs`, migrations
+  embarquées. Permissions SQL minimales dans `capabilities/default.json`.
+- npm : `@tauri-apps/plugin-sql`. `better-sqlite3` et `@types/better-sqlite3` passent en
+  `devDependencies` (tests uniquement).
+- `drizzle.config.ts` : schéma `src/infrastructure/database/schema.ts`, migrations générées
+  dans `src/infrastructure/database/migrations/`.
+- Connexion : `src/infrastructure/database/connection.ts` ouvre `sqlite:nextgame.db` et
+  fournit une instance Drizzle `sqlite-proxy`.
 
-**Règle absolue** : Le repository doit **uniquement** gérer la persistance. Aucune logique métier ne doit être ajoutée ici.
+### Schéma
 
----
+| Table | Contenu |
+|---|---|
+| `platforms`, `sources`, `genres` | `id`, `label` (unique, insensible à la casse), `archived`, `sort_order` |
+| `games` | Champs de `Game` en snake_case. `platform_id` et `source_id` en clés étrangères. `game_modes` en JSON. Dates en texte ISO 8601. Booléens en entier 0/1 |
+| `game_genres` | `game_id`, `genre_id` (clés étrangères, clé primaire composée) |
 
-## ✅ In Scope
+- Clés étrangères actives (`PRAGMA foreign_keys = ON`) sur chaque connexion.
+- Aucune suppression en cascade vers les listes : elles ne se suppriment pas.
+- Une migration insère les valeurs initiales des trois listes (voir domain-model.md).
 
-### Schéma de Base de Données
-- [ ] `src/infrastructure/database/schema.ts` — Définition Drizzle du schéma
-  ```typescript
-  // Exemple de structure attendue
-  import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
-  
-  export const games = sqliteTable('games', {
-    id: text('id').primaryKey(),
-    title: text('title').notNull(),
-    owned: integer('owned', { mode: 'boolean' }).notNull(),
-    manualRank: integer('manualRank').notNull(),
-    platform: text('platform'),
-    genres: text('genres', { mode: 'json' }).$type<string[]>(),
-    metascore: integer('metascore'),
-    hltbMain: integer('hltbMain'),
-    hltbCompletionist: integer('hltbCompletionist'),
-    notes: text('notes'),
-    createdAt: integer('createdAt', { mode: 'timestamp' }).notNull(),
-    updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
-  });
-  ```
+### Repositories (`src/infrastructure/database/repositories/`)
 
-### Migrations
-- [ ] `src/infrastructure/database/migrations/` — Dossier pour les migrations Drizzle
-- [ ] `0000_initial_schema.sql` — Première migration (création de la table games)
-- [ ] Configuration de Drizzle pour générer/automatiser les migrations
+- `SqliteGameRepository` implémente `GameRepository`, genres compris (table `game_genres`).
+- `SqliteReferenceListRepository` implémente `ReferenceListRepository`, paramétré par table.
+- Chaque ligne lue est convertie par les factories du domaine : une donnée corrompue lève une
+  erreur au lieu d'entrer dans l'application.
 
-### Repository SQLITe
-- [ ] `src/infrastructure/database/repositories/SQLiteGameRepository.ts`
-  - Implémente `GameRepository` (port depuis domain/ports/)
-  - Utilise Drizzle ORM pour les requêtes
-  - Gère la connexion SQLite (fichier local dans `appDataDir` Tauri)
-  
-  ```typescript
-  export class SQLiteGameRepository implements GameRepository {
-    constructor(private db: BetterSqlite3Database) {}
-    
-    async findAll(): Promise<Game[]> { ... }
-    async findById(id: string): Promise<Game | null> { ... }
-    async findByOwned(owned: boolean): Promise<Game[]> { ... }
-    async save(game: Game): Promise<void> { ... }
-    async saveAll(games: Game[]): Promise<void> { ... }
-    async delete(id: string): Promise<void> { ... }
-    async deleteAll(): Promise<void> { ... }
-  }
-  ```
+### Atomicité (à traiter en premier)
 
-### Configuration Database
-- [ ] `src/infrastructure/database/index.ts` — Point d'entrée pour la DB
-  - Exporte une instance unique de `BetterSqlite3Database`
-  - Gère l'initialisation de la connexion
-  - Applique les migrations au démarrage
+`saveAll` et `replaceAll` doivent être atomiques. Le plugin SQL utilise un pool de connexions :
+un `BEGIN` et un `COMMIT` envoyés en deux appels peuvent partir sur deux connexions
+différentes. Commencer la phase par un essai :
 
-- [ ] `src/infrastructure/database/db.ts` — Fichier de connexion
-  ```typescript
-  import { drizzle } from 'drizzle-orm/better-sqlite3';
-  import Database from 'better-sqlite3';
-  import { games } from './schema';
-  
-  const sqlite = new Database('path/to/database.sqlite');
-  export const db = drizzle(sqlite, { schema: { games } });
-  ```
+1. vérifier si une transaction tient sur plusieurs appels au plugin ;
+2. sinon, envoyer les requêtes groupées dans un seul appel (`batch` de `sqlite-proxy`) ;
+3. sinon, ajouter une petite commande Rust qui exécute un lot de requêtes dans une transaction.
 
-### Intégration Tauri
-- [ ] Configuration de la base de données dans `appDataDir` Tauri
-  - Utiliser `@tauri-apps/api/path` pour obtenir le chemin :
-    ```typescript
-    import { appDataDir } from '@tauri-apps/api/path';
-    const dbPath = await appDataDir() + 'nextgame.sqlite';
-    ```
-  - Créer le fichier si inexistant
+Le choix retenu et sa justification vont dans le LOG.
 
-### Factory de Repository
-- [ ] `src/infrastructure/database/repositories/index.ts` — Export du repository
-  ```typescript
-  export function createGameRepository(): GameRepository {
-    return new SQLiteGameRepository(db);
-  }
-  ```
+## Hors périmètre
 
----
+Use cases, sauvegardes (phase 04), appels d'API, interface.
 
-## ❌ Out of Scope
+## Critères d'acceptation
 
-- [ ] Aucune logique métier dans le repository
-- [ ] Aucune validation des données (c'est le rôle du domaine)
-- [ ] Aucune gestion des backups (Phase 04)
-- [ ] Aucune API externe
-- [ ] Aucune UI
-- [ ] Aucune gestion des erreurs réseau (SQLite est local)
-- [ ] Aucune optimisation de performance (pas de cache, pas d'index complexe)
+- [ ] Les tests des repositories tournent sur SQLite en mémoire (`better-sqlite3` derrière
+  `sqlite-proxy`) et couvrent chaque méthode des deux ports.
+- [ ] Un jeu enregistré puis relu est identique (tous les champs, genres et modes compris).
+- [ ] Un test prouve qu'un `saveAll` ou un `replaceAll` qui échoue au milieu ne modifie rien.
+- [ ] Un test prouve que les clés étrangères sont actives (référence vers une plateforme
+  inexistante refusée).
+- [ ] Les trois listes contiennent les valeurs initiales sur une base neuve.
+- [ ] `npm run tauri dev` : un jeu créé depuis la console de la webview survit à un
+  redémarrage de l'application.
+- [ ] L'emplacement réel de `nextgame.db` est documenté dans
+  [data-safety.md](../../DEVELOPMENT/data-safety.md).
+- [ ] `npm run check` passe.
 
----
+## Changements de périmètre
 
-## 👥 Personas / Users
-
-| Persona | Besoin | Impact |
-|---------|--------|--------|
-| **Développeur** | Pouvoir sauvegarder et récupérer les jeux | Critical |
-| **Utilisateur Final** | Avoir ses données persister entre les sessions | Critical |
-
----
-
-## 🔄 User Flows
-
-*Aucun flow utilisateur direct pour cette phase (couche infrastructure interne).*
-
-**Flow Technique** :
-```
-1. Application démarre
-2. SQLiteGameRepository s'initialise
-3. Drizzle applique les migrations si nécessaire
-4. Base de données SQLite est prête dans appDataDir
-5. Use cases appellent findAll(), save(), etc.
-```
-
----
-
-## 🏗️ Data Model
-
-### Table `games` (SQLite)
-| Colonne | Type SQLite | Type TypeScript | Nullable | Default |
-|---------|-------------|----------------|----------|---------|
-| id | TEXT | string | ❌ | - |
-| title | TEXT | string | ❌ | - |
-| owned | INTEGER | boolean | ❌ | - |
-| manualRank | INTEGER | number | ❌ | - |
-| platform | TEXT | string | ✅ | NULL |
-| genres | TEXT | string[] | ✅ | NULL |
-| metascore | INTEGER | number | ✅ | NULL |
-| hltbMain | INTEGER | number | ✅ | NULL |
-| hltbCompletionist | INTEGER | number | ✅ | NULL |
-| notes | TEXT | string | ✅ | NULL |
-| createdAt | INTEGER | Date | ❌ | CURRENT_TIMESTAMP |
-| updatedAt | INTEGER | Date | ❌ | CURRENT_TIMESTAMP |
-
-**Note** : `genres` est stocké comme JSON string dans SQLite (Drizzle gère la sérialisation/désérialisation).
-
----
-
-## 🔌 Intégrations Externes
-
-| Librairie | Usage | Version |
-|-----------|-------|---------|
-| `drizzle-orm` | ORM pour SQLite | Latest |
-| `better-sqlite3` | Driver SQLite | Latest |
-| `@tauri-apps/api` | Accès à appDataDir | Latest |
-
----
-
-## 📋 Critères d'Acceptation
-
-### Fonctionnel
-- [ ] Sauvegarder un jeu avec `save()` le persiste dans la base
-- [ ] `findAll()` retourne tous les jeux sauvegardés
-- [ ] `findById()` retourne le bon jeu ou null
-- [ ] `findByOwned()` filtre correctement par statut
-- [ ] `delete()` supprime le jeu de la base
-- [ ] `deleteAll()` vide la table
-- [ ] Les données survivent à un redémarrage de l'application
-
-### Technique
-- [ ] Le schéma Drizzle correspond exactement à l'entité `Game` du domaine
-- [ ] Aucune logique métier dans le repository
-- [ ] Le repository implémente **toutes** les méthodes de `GameRepository`
-- [ ] La base de données est stockée dans `appDataDir` Tauri
-- [ ] Les migrations sont appliquées automatiquement au démarrage
-
-### Tests
-- [ ] `src/tests/infrastructure/SQLiteGameRepository.spec.ts`
-  - Tests avec une base SQLite **in-memory** (`:memory:`)
-  - Couvrir toutes les méthodes du repository
-  - Utiliser `better-sqlite3` en mémoire pour les tests
-
-### Performance
-- [ ] `findAll()` retourne en < 100ms pour 1000 jeux
-- [ ] `save()` est atomique (pas de corruption possible)
-
----
-
-## ⚠️ Contraintes Techniques
-
-- **Ne pas stocker** de données sensibles dans la base (les clés API seront gérées séparément)
-- **Ne pas utiliser** de `SELECT *` — toujours spécifier les colonnes
-- **Utiliser les transactions** pour les opérations qui modifient plusieurs jeux (ex: `saveAll`)
-- **Gérer les erreurs** : Lancer des erreurs claires en cas de problème SQLite
-- **Ne pas exposer** la connexion DB en dehors du repository
-
----
-
-## 📅 Planning & Dépendances
-
-### Dépendances
-- ✅ **Phase 00** (Bootstrap) — structure du projet
-- ✅ **Phase 01** (Domain Layer) — entités et ports définis
-
-### Bloque
-- ✅ **Phase 03** (Application Use Cases) — a besoin du repository concret
-- ✅ **Phase 04** (Backup & Export) — a besoin d'accéder aux données
-
-### Parallélisation
-- ❌ **Non parallélisable** avec Phase 01 (domain est prerequisite)
-- ❌ **Non parallélisable** avec Phase 03 (use cases dépendent du repository)
-- ✅ **Peut être parallélisée** avec : Aucune autre phase dans ce groupe
-
-### Estimation
-- **Complexité** : Moyenne (Drizzle + SQLite setup)
-- **Temps estimé** : 4-8 heures (selon familiarité avec Drizzle)
-- **Nombre de commits** : 6-10
-- **Priorité des tests** : Élevée (100% couverture pour le repository)
-
----
-
-## 📚 Références
-
-- [Drizzle ORM Documentation](https://orm.drizzle.team/)
-- [Better SQLite3 Documentation](https://github.com/WiseLibs/better-sqlite3)
-- `.ia/architecture.md` — Structure des couches
-- `.ia/development.md` — Workflow de développement
-- `docs/REFERENCE/domain-model.md` — Entité Game
-
----
-
-## 🎯 Next Steps
-
-Une fois cette phase complétée et mergée sur `main` :
-1. Créer une branche `phase/03-use-cases`
-2. Commencer **Phase 03 : Application Use Cases**
-
----
-
-*Document version: 1.0*  
-*Last updated: 2026-10-07*  
-*Author: AI Agent (with human oversight)*
+Aucun.
