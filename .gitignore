@@ -40,3 +40,6 @@ target/
 
 # Local backups contain personal data: never commit them
 data/backups/*.json
+
+# Tauri: schemas regenerated on every build
+src-tauri/gen/schemas/
