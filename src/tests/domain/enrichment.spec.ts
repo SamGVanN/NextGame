@@ -6,7 +6,6 @@ import { describe, it, expect } from 'vitest';
 import { pickEnrichment, proposeMetadata } from '../../domain/services/enrichment.service';
 import type { GameMetadata } from '../../domain/types/GameMetadata';
 import { createMetascore } from '../../domain/value-objects/Metascore';
-import { createMinutes } from '../../domain/value-objects/Minutes';
 import { makeGame } from './gameFactory';
 
 const RAWG: GameMetadata = {
@@ -45,7 +44,6 @@ describe('pickEnrichment', () => {
     releaseState: 'released',
     rawgId: 1,
     igdbId: 2,
-    hltbMain: createMinutes(1500),
   });
 
   it('fills every empty field', () => {
@@ -74,17 +72,11 @@ describe('pickEnrichment', () => {
   });
 
   it('never empties a field, even ticked, when the API does not know the value', () => {
-    const unknown = { metascore: null, coverUrl: null, releaseDate: null, releaseState: null, hltbMain: null };
-    expect(pickEnrichment(filled, unknown, ['metascore', 'coverUrl', 'releaseDate', 'releaseState', 'hltbMain'])).toEqual({});
+    const unknown = { metascore: null, coverUrl: null, releaseDate: null, releaseState: null, rawgId: null };
+    expect(pickEnrichment(filled, unknown, ['metascore', 'coverUrl', 'releaseDate', 'releaseState', 'rawgId'])).toEqual({});
   });
 
   it('does not count a value equal to the current one as a change', () => {
     expect(pickEnrichment(filled, { metascore: createMetascore(80), rawgId: 1 }, ['metascore', 'rawgId'])).toEqual({});
-  });
-
-  it('applies the same rule to durations', () => {
-    const durations = { hltbMain: createMinutes(1620), hltbMainExtra: createMinutes(2400), hltbCompletionist: null };
-    expect(pickEnrichment(filled, durations, [])).toEqual({ hltbMainExtra: 2400 });
-    expect(pickEnrichment(filled, durations, ['hltbMain'])).toEqual({ hltbMain: 1620, hltbMainExtra: 2400 });
   });
 });

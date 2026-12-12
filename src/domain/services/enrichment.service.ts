@@ -8,18 +8,8 @@
 import type { Game } from '../entities/Game';
 import type { GameMetadata } from '../types/GameMetadata';
 
-/** Fields of a game that an API result may fill */
-const ENRICHABLE_FIELDS = [
-  'metascore',
-  'coverUrl',
-  'releaseDate',
-  'releaseState',
-  'rawgId',
-  'igdbId',
-  'hltbMain',
-  'hltbMainExtra',
-  'hltbCompletionist',
-] as const;
+/** Fields of a game that an API result may fill. Durations are entered by hand (no API). */
+const ENRICHABLE_FIELDS = ['metascore', 'coverUrl', 'releaseDate', 'releaseState', 'rawgId', 'igdbId'] as const;
 
 type EnrichableField = (typeof ENRICHABLE_FIELDS)[number];
 

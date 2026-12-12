@@ -58,9 +58,46 @@ describe('searchMetadata', () => {
     const deps = createTestDependencies();
     deps.rawg = new FakeMetadataProvider('rawg', [RAWG_CANDIDATE]);
 
-    expect(await createUseCases(deps).searchMetadata({ title: '  Hollow Knight ' })).toEqual([RAWG_CANDIDATE]);
+    expect(await createUseCases(deps).searchMetadata({ title: '  Hollow Knight ' })).toEqual({
+      candidates: [RAWG_CANDIDATE],
+      match: RAWG_CANDIDATE,
+    });
     expect(deps.rawg.searches).toEqual(['Hollow Knight']);
     expect(deps.igdb.searches).toEqual([]);
+  });
+
+  it('picks the only candidate with exactly the typed title, among several results', async () => {
+    const deps = createTestDependencies();
+    const silksong = { ...RAWG_CANDIDATE, externalId: 292844, title: 'Hollow Knight: Silksong' };
+    deps.rawg = new FakeMetadataProvider('rawg', [silksong, RAWG_CANDIDATE]);
+
+    const result = await createUseCases(deps).searchMetadata({ title: 'hollow knight' });
+
+    expect(result.candidates).toEqual([silksong, RAWG_CANDIDATE]);
+    expect(result.match).toEqual(RAWG_CANDIDATE);
+  });
+
+  it.each([
+    ['no candidate has the typed title', ['Hollow Knight: Silksong', 'Hollow Knight-Scene Design']],
+    ['several candidates have it', ['DOOM', 'DOOM', 'DOOM Eternal']],
+  ])('lets the user choose when %s', async (_case, titles) => {
+    const deps = createTestDependencies();
+    deps.rawg = new FakeMetadataProvider(
+      'rawg',
+      titles.map((title, index) => ({ ...RAWG_CANDIDATE, externalId: index + 1, title }))
+    );
+
+    const result = await createUseCases(deps).searchMetadata({ title: titles[0] === 'DOOM' ? 'Doom' : 'Hollow Knight' });
+
+    expect(result.candidates).toHaveLength(titles.length);
+    expect(result.match).toBeNull();
+  });
+
+  it('returns no candidate and no match when the API knows no such game', async () => {
+    expect(await createUseCases(createTestDependencies()).searchMetadata({ title: 'qxzv' })).toEqual({
+      candidates: [],
+      match: null,
+    });
   });
 
   it('refuses an empty title without searching', async () => {
@@ -83,7 +120,10 @@ describe('searchIgdbMetadata', () => {
     const deps = createTestDependencies();
     deps.igdb = new FakeMetadataProvider('igdb', [IGDB_CANDIDATE]);
 
-    expect(await createUseCases(deps).searchIgdbMetadata({ title: 'Hollow Knight' })).toEqual([IGDB_CANDIDATE]);
+    expect(await createUseCases(deps).searchIgdbMetadata({ title: 'Hollow Knight' })).toEqual({
+      candidates: [IGDB_CANDIDATE],
+      match: IGDB_CANDIDATE,
+    });
     expect(deps.igdb.searches).toEqual(['Hollow Knight']);
     expect(deps.rawg.searches).toEqual([]);
   });
