@@ -1,6 +1,7 @@
 # Phase 05 — Journal
 
-En cours depuis le 2026-12-12. Reste : les vraies fixtures IGDB (voir « Reste à faire »).
+Terminée le 2026-12-12 : les 7 critères sont vérifiés. Les essais dans l'application sont
+reportés à la recette de la phase 09 (R05-1 à R05-4 du guide).
 
 ## Résumé
 
@@ -22,22 +23,23 @@ précisé ou ajouté en cours de route :
 
 ## Critères d'acceptation
 
-- [ ] Fournisseurs testés avec des réponses enregistrées, sans réseau. **Non coché** :
-  - RAWG (`rawg-provider.spec.ts`, 21 tests) et IGDB (`igdb-provider.spec.ts`, 33 tests)
-    couvrent les quatre cas : résultat normal, aucun résultat, réponse invalide, erreur HTTP.
-    Ils couvrent aussi réseau absent et clé absente, avec `FakeHttp`.
-  - Fixtures RAWG **réelles**, enregistrées le 2026-12-12 avec la clé du classeur Excel, à la
-    demande du propriétaire. La clé n'a jamais été affichée ni écrite dans le dépôt. Les
-    vérifications : le script remplace la clé et refuse un fichier qui en contient une ; une
-    recherche de la clé RAWG, de la clé RapidAPI du classeur et de leurs 8 premiers
-    caractères ne trouve rien dans les fichiers suivis ; les seules chaînes de 32 caractères
-    hexadécimaux sont des noms d'images `media.rawg.io`. Les copies du classeur ont ensuite été
-    supprimées.
-  - Fixtures IGDB encore **provisoires** : le classeur n'a pas d'identifiants Twitch. Le
-    script les enregistrera dès que `IGDB_CLIENT_ID` et `IGDB_CLIENT_SECRET` seront fournis ; il
-    saute une API dont les clés manquent.
-  - HowLongToBeat est retiré du périmètre (changement validé) : le critère ne porte plus que
-    sur RAWG et IGDB.
+- [x] Fournisseurs testés avec des réponses enregistrées, sans réseau, avec `FakeHttp` :
+  - RAWG (`rawg-provider.spec.ts`, 23 tests) et IGDB (`igdb-provider.spec.ts`, 34 tests)
+    couvrent les quatre cas (résultat normal, aucun résultat, réponse invalide, erreur HTTP),
+    plus réseau absent et clé absente.
+  - Fixtures **réelles**, enregistrées le 2026-12-12 par `scripts/record-api-fixtures.mjs` :
+    RAWG avec la clé du classeur Excel, Twitch et IGDB avec les identifiants créés par le
+    propriétaire. Les réponses d'erreur sont réelles aussi : RAWG 401 « The API key is not
+    found », Twitch 403 « invalid client secret », IGDB 401 « Authorization Failure ».
+    `twitch/token.json` est écrit à la main : un vrai jeton n'est jamais enregistré.
+  - Aucun secret dans le dépôt : le script les remplace et refuse un fichier qui en contient
+    un. Une recherche dans les fichiers suivis ne trouve ni la clé RAWG, ni la clé RapidAPI du
+    classeur, ni le Client ID, ni le Client Secret, ni leurs 8 premiers caractères. Les seules
+    chaînes de 32 caractères hexadécimaux sont des noms d'images `media.rawg.io`. Les copies
+    du classeur ont été supprimées après usage.
+  - Les cas absents des vraies réponses (jeu TBA, jaquette, date ou plateformes absentes)
+    sont testés à partir de la vraie réponse modifiée, ou d'un jeu minimal.
+  - HowLongToBeat est retiré du périmètre (changement validé).
 - [x] `applyMetadata` ne modifie aucun champ rempli non coché :
   - test « never changes a filled field that is not ticked: only the empty ones are filled »
     de `src/tests/application/use-cases/metadata.spec.ts`. Le jeu y a Metascore, jaquette,
@@ -63,9 +65,8 @@ précisé ou ajouté en cours de route :
     and the tokens out of every message and log » (IGDB, 4 cas), avec `MemoryLogger` ;
   - `hideSecrets` testé sous ses trois formes (brute, URI, formulaire) ;
   - contre-épreuve : sans `hideSecrets`, 9 tests échouent.
-  À refaire après l'enregistrement des fixtures : `grep` des clés réelles sur
-  `src/tests/fixtures/`.
-- [x] `npm run check` passe : 604 tests (sortie plus bas).
+  Les fixtures réelles ne contiennent aucun secret (voir le premier critère).
+- [x] `npm run check` passe : 617 tests (sortie plus bas).
 
 ## Écarts avec le PRD
 
@@ -102,16 +103,15 @@ précisé ou ajouté en cours de route :
   homonyme plus loin dans les résultats de RAWG ne serait pas vu.
 - `searchMetadata` et `searchIgdbMetadata` renvoient `{ candidates, match }` au lieu d'une
   liste.
+- La vraie réponse IGDB pour « Hollow Knight » contient deux jeux de ce titre (le jeu et un
+  portage PlayStation Vita) : la règle `findExactMatch` laisse alors l'utilisateur choisir.
 - Fixture « aucun résultat » de RAWG : un seul mot absurde (`qxzvqxzvqxzvkwpj`), car une phrase
   absurde renvoie quand même des jeux approchants.
 - La réponse « clé refusée » réelle de RAWG est un 401 « The API key is not found ».
 
-## Reste à faire
+## HowLongToBeat
 
-1. **Fixtures IGDB réelles** : lancer `scripts/record-api-fixtures.mjs` avec les identifiants
-   Twitch (commande dans api-providers.md), adapter les valeurs attendues de
-   `igdb-provider.spec.ts`, vérifier qu'aucun secret n'est dans `src/tests/fixtures/`.
-HowLongToBeat : décidé, retiré (changement de périmètre du PRD). Sa recherche interne est
+Retiré (changement de périmètre du PRD). Sa recherche interne est
 protégée par un jeton anti-robots (`/api/search/site/init`, puis `POST /api/search/site` avec
 `x-auth-token`, constaté le 2026-12-12 dans le code du site), et l'appel automatisé de cette
 recherche a été refusé pendant la session. Le port `DurationProvider` et le type
@@ -122,11 +122,11 @@ recherche a été refusé pendant la session. Le port `DurationProvider` et le t
 Lancées depuis `d:\SamPerso\Repos\NextGame` (PowerShell), sur la branche
 `phase/05-api-providers`.
 
-`npm run check` (après les fixtures RAWG réelles, le retrait de HLTB et `findExactMatch`) :
+`npm run check` (relancé à la clôture) :
 
 ```
  Test Files  39 passed (39)
-      Tests  616 passed (616)
+      Tests  617 passed (617)
 ```
 
 `npm run test:coverage` (domaine, application et infrastructure) :

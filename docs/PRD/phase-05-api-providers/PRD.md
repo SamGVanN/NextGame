@@ -45,7 +45,7 @@ genres venant des API.
 
 ## Critères d'acceptation
 
-- [ ] Chaque fournisseur est testé avec des réponses enregistrées (`src/tests/fixtures/`),
+- [x] Chaque fournisseur est testé avec des réponses enregistrées (`src/tests/fixtures/`),
   sans réseau : résultat normal, aucun résultat, réponse invalide, erreur HTTP.
 - [x] `applyMetadata` ne modifie aucun champ déjà rempli qui n'est pas coché (test dédié).
 - [x] Le jeton IGDB expiré est renouvelé automatiquement (test avec horloge simulée).
