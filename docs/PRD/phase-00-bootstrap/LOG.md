@@ -13,8 +13,9 @@ comme faits ne l'étaient pas ; ils ont été corrigés (fusion `032b068`).
   2026-12-12 après suppression de `.svelte-kit/` puis `npm ci`. **Faux avant l'audit** : il
   manquait `svelte-kit sync`.
 - [x] `npm run build` produit `build/` — vérifié le 2026-12-12.
-- [ ] `npm run tauri dev` ouvre la fenêtre — **non vérifié** : la machine de développement
-  n'a pas encore les C++ Build Tools nécessaires à la compilation Rust.
+- [x] `npm run tauri dev` ouvre la fenêtre qui affiche « Work in Progress » — vérifié le
+  2026-12-12 après installation des C++ Build Tools. La webview est bien connectée au serveur
+  Vite (`localhost:5173`), donc le rechargement à chaud fonctionne.
 - [x] `"strict": true` — vérifié le 2026-12-12 avec `tsc --showConfig`. **Faux avant l'audit** :
   le mode strict avait été retiré du `tsconfig.json` alors que l'ancien journal le disait actif.
 
@@ -33,9 +34,15 @@ comme faits ne l'étaient pas ; ils ont été corrigés (fusion `032b068`).
   `rust-version` passé à 1.77.2, capability `core:default` ajoutée.
 - Layout passé en syntaxe Svelte 5, lien vers un favicon inexistant retiré.
 
+## Vérification Tauri du 2026-12-12
+
+- `cargo build` : réussi sans avertissement.
+- Premier `tauri dev` : avertissement de versions incohérentes (crate `tauri` 2.13.0,
+  `@tauri-apps/api` 2.12.2). `@tauri-apps/api` et `@tauri-apps/cli` passés en 2.13.0 ;
+  `npx tauri info` ne signale plus rien. `src-tauri/Cargo.lock` est désormais commité.
+- `default = ["custom-protocol"]` dans `Cargo.toml` ne gêne pas le mode dev (connexion à Vite
+  constatée).
+
 ## Suites
 
-- Vérifier `npm run tauri dev` une fois les C++ Build Tools installés, puis commiter
-  `src-tauri/Cargo.lock`.
-- Vérifier si `default = ["custom-protocol"]` dans `Cargo.toml` empêche `tauri dev` d'utiliser
-  le serveur Vite.
+Aucune.
