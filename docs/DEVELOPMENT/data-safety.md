@@ -11,13 +11,17 @@ opération destructive est précédée d'une sauvegarde automatique.
 
 | Quoi | Où |
 |---|---|
-| Base SQLite | `nextgame.db`, dans le dossier où le plugin SQL place ses bases (emplacement exact confirmé et documenté en phase 02) |
+| Base SQLite | `<appConfigDir>/nextgame.db` : sous Windows `%APPDATA%\com.nextgame.app\nextgame.db` (constaté le 2026-12-12 avec `npm run tauri dev`) |
 | Sauvegardes automatiques | `<appDataDir>/backups/` |
 | Exports manuels | Fichier choisi par l'utilisateur (boîte de dialogue) |
 | Paramètres et clés d'API | `<appDataDir>/settings.json` (plugin Store) |
 
 `<appDataDir>` est le dossier de données de l'application fourni par Tauri
-(`%APPDATA%\com.nextgame.app` sous Windows). Rien n'est écrit dans le dossier du dépôt.
+(`%APPDATA%\com.nextgame.app` sous Windows). La base, elle, est dans `<appConfigDir>` : le
+plugin SQL résout `sqlite:nextgame.db` avec `app_config_dir()` (code de `tauri-plugin-sql`
+2.7.0, `wrapper.rs`). Sous Windows et macOS, les deux dossiers sont le même ; sous Linux, ils
+diffèrent (`~/.config/com.nextgame.app` pour la base, `~/.local/share/com.nextgame.app` pour
+les sauvegardes). Rien n'est écrit dans le dossier du dépôt.
 Les sauvegardes contiennent des données personnelles : elles ne sont jamais commitées.
 
 ## Format de sauvegarde (unique)

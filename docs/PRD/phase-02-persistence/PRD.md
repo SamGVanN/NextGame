@@ -60,18 +60,18 @@ Use cases, sauvegardes (phase 04), appels d'API, interface.
 
 ## Critères d'acceptation
 
-- [ ] Les tests des repositories tournent sur SQLite en mémoire (`better-sqlite3` derrière
+- [x] Les tests des repositories tournent sur SQLite en mémoire (`better-sqlite3` derrière
   `sqlite-proxy`) et couvrent chaque méthode des deux ports.
-- [ ] Un jeu enregistré puis relu est identique (tous les champs, genres et modes compris).
-- [ ] Un test prouve qu'un `saveAll` ou un `replaceAll` qui échoue au milieu ne modifie rien.
-- [ ] Un test prouve que les clés étrangères sont actives (référence vers une plateforme
+- [x] Un jeu enregistré puis relu est identique (tous les champs, genres et modes compris).
+- [x] Un test prouve qu'un `saveAll` ou un `replaceAll` qui échoue au milieu ne modifie rien.
+- [x] Un test prouve que les clés étrangères sont actives (référence vers une plateforme
   inexistante refusée).
-- [ ] Les trois listes contiennent les valeurs initiales sur une base neuve.
+- [x] Les trois listes contiennent les valeurs initiales sur une base neuve.
 - [ ] `npm run tauri dev` : un jeu créé depuis la console de la webview survit à un
   redémarrage de l'application.
-- [ ] L'emplacement réel de `nextgame.db` est documenté dans
+- [x] L'emplacement réel de `nextgame.db` est documenté dans
   [data-safety.md](../../DEVELOPMENT/data-safety.md).
-- [ ] `npm run check` passe.
+- [x] `npm run check` passe.
 
 ## Changements de périmètre
 
