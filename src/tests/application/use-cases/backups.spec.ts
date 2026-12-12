@@ -127,6 +127,16 @@ describe('importBackup', () => {
     expect(await deps.snapshots.readAll()).toEqual(await before);
   });
 
+  it('refuses a second replacement in the same second, without overwriting the first backup', async () => {
+    const { deps, before } = setup();
+    deps.backupFile.put('D:/backup.json', otherLibrary());
+    await makeImportBackup(deps)({ source: 'D:/backup.json' });
+    const imported = await deps.snapshots.readAll();
+    await expect(makeImportBackup(deps)({ source: 'D:/backup.json' })).rejects.toThrow('already exists');
+    expect(await deps.snapshots.readAll()).toEqual(imported);
+    expect(await deps.backups.read(AUTO)).toEqual(await before);
+  });
+
   it('changes nothing when the replacement fails', async () => {
     const { deps, before } = setup();
     deps.backupFile.put('D:/backup.json', otherLibrary());

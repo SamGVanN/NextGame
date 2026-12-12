@@ -41,8 +41,12 @@ class FsBackupStorage implements BackupStorage {
 
   async write(name: string, snapshot: DataSnapshot): Promise<void> {
     await mkdir(BACKUPS_DIR, { ...IN_APP_DATA, recursive: true });
+    // Checked first for a clear message; createNew still refuses a file created in between
+    if (await exists(backupPath(name), IN_APP_DATA)) {
+      throw new Error(`Backup ${name} already exists and is never overwritten: try again in a second`);
+    }
     const content = serializeBackup(snapshot, { appVersion: this.meta.appVersion, exportedAt: this.meta.now() });
-    await writeTextFile(backupPath(name), content, IN_APP_DATA);
+    await writeTextFile(backupPath(name), content, { ...IN_APP_DATA, createNew: true });
   }
 
   async list(): Promise<BackupEntry[]> {

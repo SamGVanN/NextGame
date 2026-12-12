@@ -9,7 +9,7 @@ import { vi } from 'vitest';
 /** Same value as the plugin's enum; only AppData is used */
 const BaseDirectory = { AppData: 14 } as const;
 
-type Options = { baseDir?: number; recursive?: boolean };
+type Options = { baseDir?: number; recursive?: boolean; createNew?: boolean };
 
 interface StoredFile {
   content: string;
@@ -31,6 +31,9 @@ function notFound(path: string): Error {
 }
 
 const writeTextFile = vi.fn(async (path: string, data: string, options?: Options) => {
+  if (options?.createNew === true && files.has(fullPath(path, options))) {
+    throw new Error(`failed to open file at path: ${path}: The file exists. (os error 80)`);
+  }
   files.set(fullPath(path, options), { content: data, mtime: clock.now() });
 });
 

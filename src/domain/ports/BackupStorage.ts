@@ -13,9 +13,10 @@ import type { DataSnapshot } from '../types/DataSnapshot';
  */
 interface BackupStorage {
   /**
-   * Writes a backup, replacing any backup of the same name
+   * Writes a new backup. A backup is never overwritten: one of the same name makes it fail.
    * @param name The backup name
    * @param snapshot The data to save
+   * @throws {Error} If a backup of this name already exists
    */
   write(name: string, snapshot: DataSnapshot): Promise<void>;
 

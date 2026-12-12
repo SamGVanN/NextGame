@@ -26,10 +26,14 @@ import { createTestDriver } from './betterSqliteDriver';
 const NOW = new Date('2026-12-12T12:00:00.000Z');
 const EXPORT = 'D:/Sauvegardes/nextgame.json';
 
-/** The application on a new database (seeded lists, no game), as the composition root builds it */
-function application() {
+/**
+ * The application on a new database (seeded lists, no game), as the composition root builds it
+ * @param clock Its clock, which a test can move forward
+ */
+function application(clock = { now: NOW }) {
   const db = createDatabase(createTestDriver().driver);
-  const meta = { appVersion: '0.1.0', now: () => NOW };
+  const now = () => clock.now;
+  const meta = { appVersion: '0.1.0', now };
   const deps = {
     games: new SqliteGameRepository(db),
     platforms: new SqliteReferenceListRepository(db, platforms),
@@ -38,7 +42,7 @@ function application() {
     snapshots: new SqliteDataSnapshotRepository(db),
     backups: new FsBackupStorage(meta),
     backupFile: new FsBackupFile(meta),
-    now: () => NOW,
+    now,
     newId: () => crypto.randomUUID(),
   };
   return { deps, useCases: createUseCases(deps) };
@@ -65,7 +69,8 @@ describe('export then import', () => {
   });
 
   it('keeps the replaced library in an automatic backup, which restores it', async () => {
-    const app = application();
+    const clock = { now: NOW };
+    const app = application(clock);
     disk.files.set(EXPORT, { content: serializeBackup(fullLibrary(), { appVersion: '0.1.0', exportedAt: NOW }), mtime: NOW });
     const before = await app.deps.snapshots.readAll();
 
@@ -73,8 +78,23 @@ describe('export then import', () => {
     expect(autoBackup).toBe(autoBackupName(NOW));
     expect((await app.useCases.listAutoBackups()).map((entry) => [entry.name, entry.gameCount])).toEqual([[autoBackup, 0]]);
 
+    clock.now = new Date(NOW.getTime() + 60_000);
     await app.useCases.restoreAutoBackup({ name: autoBackup });
     expect(await app.deps.snapshots.readAll()).toEqual(before);
+  });
+
+  it('never overwrites an automatic backup: a second replacement in the same second is refused', async () => {
+    const app = application();
+    disk.files.set(EXPORT, { content: serializeBackup(fullLibrary(), { appVersion: '0.1.0', exportedAt: NOW }), mtime: NOW });
+    const original = await app.deps.snapshots.readAll();
+    const { autoBackup } = await app.useCases.importBackup({ source: EXPORT });
+    const imported = await app.deps.snapshots.readAll();
+
+    await expect(app.useCases.restoreAutoBackup({ name: autoBackup })).rejects.toThrow(
+      `Backup ${autoBackup} already exists and is never overwritten: try again in a second`
+    );
+    expect(await app.deps.snapshots.readAll()).toEqual(imported);
+    expect(await app.deps.backups.read(autoBackup)).toEqual(original);
   });
 });
 

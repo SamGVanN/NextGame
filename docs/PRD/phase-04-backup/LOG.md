@@ -146,6 +146,17 @@ propriétaire).
 test trivial. Lancés depuis un shell en `d:\…`, ils passent. La casse de la lettre de lecteur
 fait charger deux instances de vitest.
 
+## Après la clôture
+
+2026-12-12, branche `fix/auto-backup-no-overwrite`, à la demande du propriétaire : une
+sauvegarde automatique ne peut plus en écraser une autre. Avant, deux remplacements dans la
+même seconde (impossible à la main, possible avec un bug) écrasaient sans rien dire l'état
+d'avant le premier. Maintenant `FsBackupStorage.write` refuse un nom existant, avec un message
+clair, et écrit avec `createNew: true` (le plugin refuse aussi un fichier créé entre-temps).
+L'import ou la restauration s'arrête alors sans rien modifier. Tests ajoutés dans
+`fs-backup.spec.ts` (2), `backups.spec.ts` (1) et `backup-round-trip.spec.ts` (1).
+`npm run check` : 492 tests passés ; couverture à 100 % (607 instructions, 311 branches).
+
 ## Suites
 
 - La phase 09 (recette) est créée avec son guide ; les critères « vérifié à la main dans
@@ -156,6 +167,11 @@ fait charger deux instances de vitest.
   écarté de la V1 par le propriétaire. Il demanderait des règles de rapprochement (jeux par
   identifiant, listes par libellé, jeux importés en fin de liste). À rapprocher d'un futur
   import du classeur Excel, qui pose le même problème.
+- Une coupure de courant juste après un import peut laisser la sauvegarde automatique dans le
+  cache de Windows, pas encore sur le disque, alors que la base est déjà remplacée. L'écrire
+  dans un fichier temporaire puis le renommer n'y change rien : il faudrait forcer l'écriture
+  sur disque, ce que `tauri-plugin-fs` 2.8 ne propose pas. Non traité, risque accepté par le
+  propriétaire.
 - Les copies `pre-migration_….db` ne sont jamais supprimées. Les migrations sont rares, mais
   la phase 08 pourrait les montrer.
 - `exposeForDebugging()` est appelé avec `void` dans `+layout.svelte` : un échec à l'ouverture
