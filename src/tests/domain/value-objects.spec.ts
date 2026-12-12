@@ -8,6 +8,8 @@ import { createManualRank } from '../../domain/value-objects/ManualRank';
 import { createMetascore } from '../../domain/value-objects/Metascore';
 import { createHLTB } from '../../domain/value-objects/HLTB';
 import { createDuration } from '../../domain/value-objects/Duration';
+import { createMinutes } from '../../domain/value-objects/Minutes';
+import { createPersonalRating } from '../../domain/value-objects/PersonalRating';
 import { PLATFORMS, createPlatform, isPlatform } from '../../domain/value-objects/Platform';
 import { GENRES, createGenre } from '../../domain/value-objects/Genre';
 import { SOURCES, createSource } from '../../domain/value-objects/Source';
@@ -52,6 +54,34 @@ describe('HLTB', () => {
 
   it.each([-1, 12.5, ...NOT_FINITE])('rejects %d', (value) => {
     expect(() => createHLTB(value)).toThrow(ValidationError);
+  });
+});
+
+describe('Minutes', () => {
+  it.each([0, 1, 6000])('accepts %d minutes', (value) => {
+    expect(createMinutes(value)).toBe(value);
+  });
+
+  it('accepts null (unknown duration)', () => {
+    expect(createMinutes(null)).toBeNull();
+  });
+
+  it.each([-1, 12.5, ...NOT_FINITE])('rejects %d', (value) => {
+    expect(() => createMinutes(value)).toThrow(ValidationError);
+  });
+});
+
+describe('PersonalRating', () => {
+  it.each([0, 0.5, 7, 7.5, 10])('accepts %d', (value) => {
+    expect(createPersonalRating(value)).toBe(value);
+  });
+
+  it('accepts null (not rated)', () => {
+    expect(createPersonalRating(null)).toBeNull();
+  });
+
+  it.each([-0.5, 10.5, 7.25, 7.1, ...NOT_FINITE])('rejects %d', (value) => {
+    expect(() => createPersonalRating(value)).toThrow(ValidationError);
   });
 });
 
