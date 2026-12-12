@@ -30,17 +30,17 @@ Interface (phase 08), import du classeur Excel, chiffrement, compression, cloud.
 
 ## Critères d'acceptation
 
-- [ ] Un export suivi d'un import redonne exactement les mêmes données (test aller-retour,
+- [x] Un export suivi d'un import redonne exactement les mêmes données (test aller-retour,
   listes paramétrables et éléments archivés compris).
-- [ ] Un fichier invalide (JSON cassé, champ manquant, référence vers un genre absent, version
+- [x] Un fichier invalide (JSON cassé, champ manquant, référence vers un genre absent, version
   inconnue) est refusé **sans rien modifier**, avec un message qui nomme le problème.
-- [ ] Un import crée une sauvegarde automatique avant de remplacer les données ; si elle
+- [x] Un import crée une sauvegarde automatique avant de remplacer les données ; si elle
   échoue, l'import s'arrête.
-- [ ] La rotation garde les 30 sauvegardes automatiques les plus récentes et ne touche pas aux
+- [x] La rotation garde les 30 sauvegardes automatiques les plus récentes et ne touche pas aux
   exports manuels.
 - [ ] Une migration de schéma est précédée d'une copie de la base (vérifié dans
   `npm run tauri dev` avec une migration de test).
-- [ ] `npm run check` passe.
+- [x] `npm run check` passe.
 
 ## Changements de périmètre
 
