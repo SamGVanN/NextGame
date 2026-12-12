@@ -33,7 +33,7 @@ Phase 00.
 ### Services (`src/domain/services/`)
 
 - `ranking.service.ts` : `rankGames()`, qui ignore les jeux non classables.
-- Renumérotation d'une liste : fonctions pures qui renvoient une nouvelle liste aux rangs
+- `rankOrder.service.ts` : renumérotation d'une liste, fonctions pures qui renvoient une nouvelle liste aux rangs
   contigus après ajout, retrait, déplacement, changement de statut ou de possession.
 
 ### Ports (`src/domain/ports/`)
@@ -46,7 +46,7 @@ durées). Rôles décrits dans domain-model.md.
 
 Retirer ce que le nouveau modèle remplace : les énumérations figées `Platform`, `Genre`,
 `Source`, `GameStatus`, les value objects `HLTB` et `Duration`, `HLTBProvider`, `HLTBData`,
-`BackupService`.
+`BackupService`, et le type inutilisé `GameList`.
 
 ### Tests (`src/tests/domain/`)
 
@@ -61,7 +61,7 @@ Persistance, use cases, appels d'API, interface. Aucune dépendance externe, Zod
 - [ ] `src/domain/` n'importe rien en dehors de `src/domain/` (vérifiable par recherche).
 - [ ] `createGame()` refuse chaque violation d'invariant listée dans domain-model.md (un test par règle).
 - [ ] `rankGames()` respecte ranking-rules.md, ignore les jeux terminés ou abandonnés, et
-  `npm run test:coverage` passe (100 % sur `ranking.service.ts`).
+  `npm run test:coverage` passe (100 % sur `ranking.service.ts` et `rankOrder.service.ts`).
 - [ ] Après chaque opération de renumérotation, les rangs de chaque liste valent 1..N sans trou.
 - [ ] Aucune fonction de suppression n'existe pour les `ReferenceItem`.
 - [ ] `npm run check` passe.
@@ -71,3 +71,4 @@ Persistance, use cases, appels d'API, interface. Aucune dépendance externe, Zod
 | Date | Changement | Raison |
 |---|---|---|
 | 2026-12-12 | Modèle réaligné sur l'Excel : listes paramétrables, statut et état de sortie séparés, trois durées HLTB, note et temps de jeu, jeux terminés hors classement | Les deux specs d'origine divergeaient et ne correspondaient pas à l'usage réel. Validé par le propriétaire du projet |
+| 2026-12-12 | Règles précisées dans domain-model.md : identifiants au format UUID v4, doublons refusés, `releaseDate` réelle, `rawgId`/`igdbId` ≥ 1, unicité des libellés sensible aux accents, `rankGames` lève une erreur sur un jeu classable sans rang, `delete` ajouté à `BackupStorage`, renumérotation dans `rankOrder.service.ts` couverte à 100 %, `GameList` supprimé | Points laissés ouverts par le modèle, relevés en préparant la révision. Validé par le propriétaire du projet |

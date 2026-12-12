@@ -9,6 +9,9 @@ Les jeux **classables** des deux listes (possédés et non possédés). Un jeu t
 n'est pas classable et n'entre pas dans le calcul (voir
 [domain-model.md](./domain-model.md#statut-et-classement)).
 
+Un jeu classable sans `manualRank` est une donnée corrompue (`createGame()` l'interdit) :
+`rankGames` lève une `ValidationError` au lieu de l'ignorer.
+
 ## Score final
 
 ```
@@ -72,7 +75,9 @@ C'est un calcul d'affichage : le classement lui-même ne change pas.
 
 ## Emplacement
 
-- Calcul : `src/domain/services/ranking.service.ts`, nulle part ailleurs. L'interface ne refait
+- Calcul : `src/domain/services/ranking.service.ts`, nulle part ailleurs. La renumérotation des
+  `manualRank` (qui ne calcule pas le classement) vit dans `rankOrder.service.ts`, avec la même
+  exigence de couverture. L'interface ne refait
   jamais le calcul.
 - Tests : `src/tests/domain/ranking.spec.ts`. Couverture de 100 % imposée par
   `vitest.config.ts` (`npm run test:coverage`).
@@ -85,6 +90,7 @@ C'est un calcul d'affichage : le classement lui-même ne change pas.
 | Score égal, possession différente | Possédé en premier |
 | Score et possession égaux | Ordre alphabétique |
 | Jeux terminés ou abandonnés en entrée | Absents du résultat |
+| Jeu classable sans `manualRank` | `ValidationError` |
 | Liste vide | Résultat vide |
 | Un seul jeu | Position 1 |
 | Entrée | Jamais modifiée |

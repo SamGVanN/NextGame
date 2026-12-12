@@ -15,14 +15,14 @@ ni de bibliothèque externe (Zod compris). Voir [architecture.md](./architecture
 
 | Champ | Type | Obligatoire | Règles |
 |---|---|---|---|
-| `id` | `string` | oui | UUID v4, non vide |
+| `id` | `string` | oui | UUID v4 (format vérifié) |
 | `title` | `string` | oui | Espaces de début et de fin retirés, non vide |
 | `owned` | `boolean` | oui | `true` = possédé, `false` = liste de souhaits |
 | `manualRank` | `ManualRank \| null` | oui | Entier ≥ 1. **`null` si et seulement si le jeu n'est pas classable** (voir [Statut et classement](#statut-et-classement)) |
-| `platformId` | `string` | oui | Référence une entrée de la liste **Plateformes** |
-| `sourceId` | `string \| null` | non | Référence une entrée de la liste **Sources**. Doit être `null` si `owned = false` |
-| `genreIds` | `string[]` | oui | Références vers la liste **Genres**, sans doublon. Peut être vide |
-| `gameModes` | `GameMode[]` | oui | Sans doublon. Peut être vide |
+| `platformId` | `string` | oui | UUID v4 d'une entrée de la liste **Plateformes** |
+| `sourceId` | `string \| null` | non | UUID v4 d'une entrée de la liste **Sources**. Doit être `null` si `owned = false` |
+| `genreIds` | `string[]` | oui | UUID v4 d'entrées de la liste **Genres**. Un doublon est refusé. Peut être vide |
+| `gameModes` | `GameMode[]` | oui | Un doublon est refusé. Peut être vide |
 | `status` | `PlayStatus` | oui | Progression du joueur |
 | `releaseState` | `ReleaseState` | oui | Disponibilité du jeu |
 | `metascore` | `Metascore \| null` | non | Entier 0–100 |
@@ -32,12 +32,16 @@ ni de bibliothèque externe (Zod compris). Voir [architecture.md](./architecture
 | `rating` | `PersonalRating \| null` | non | Note personnelle 0–10, par pas de 0,5 |
 | `timePlayed` | `Minutes \| null` | non | Temps réellement passé sur le jeu |
 | `notes` | `string` | oui | Texte libre, `''` par défaut |
-| `coverUrl` | `string \| null` | non | URL de la jaquette (RAWG ou IGDB) |
-| `releaseDate` | `string \| null` | non | Date ISO `YYYY-MM-DD` |
-| `rawgId` | `number \| null` | non | Identifiant RAWG, pour réinterroger l'API |
-| `igdbId` | `number \| null` | non | Identifiant IGDB |
+| `coverUrl` | `string \| null` | non | URL de la jaquette (RAWG ou IGDB). Format non vérifié |
+| `releaseDate` | `string \| null` | non | Date ISO `YYYY-MM-DD` qui existe au calendrier (`2025-02-30` refusé) |
+| `rawgId` | `number \| null` | non | Identifiant RAWG, pour réinterroger l'API. Entier ≥ 1 |
+| `igdbId` | `number \| null` | non | Identifiant IGDB. Entier ≥ 1 |
 | `createdAt` | `Date` | oui | |
 | `updatedAt` | `Date` | oui | |
+
+Un doublon dans `genreIds` ou `gameModes` est une erreur : `createGame()` le refuse au lieu de
+le retirer sans rien dire. L'existence des entrées référencées n'est pas vérifiée par le
+domaine : ce sont les clés étrangères de la base qui la garantissent (phase 02).
 
 Les durées et le temps de jeu sont stockés **en minutes entières**. HLTB les donne en heures
 décimales : l'adaptateur convertit (`Math.round(heures * 60)`). Une durée HLTB de `0` signifie
@@ -109,8 +113,8 @@ puissent pas mélanger une plateforme et un genre).
 
 | Champ | Type | Règles |
 |---|---|---|
-| `id` | `string` | UUID v4 |
-| `label` | `string` | Espaces retirés, non vide, **unique dans sa liste** sans tenir compte de la casse |
+| `id` | `string` | UUID v4 (format vérifié) |
+| `label` | `string` | Espaces retirés, non vide, **unique dans sa liste** (archivées comprises) sans tenir compte de la casse, mais en tenant compte des accents : « Médiéval » et « Medieval » sont deux valeurs différentes |
 | `archived` | `boolean` | `false` à la création |
 | `sortOrder` | `number` | Entier ≥ 0, ordre d'affichage |
 
@@ -147,7 +151,9 @@ Insérées à la création de la base (phase 02). Ce sont les listes du classeur
 - Dans chaque liste (possédés, non possédés), les `manualRank` des jeux classables sont
   **contigus** : 1, 2, 3… sans trou ni doublon. Toute opération qui ajoute, retire ou déplace
   un jeu renumérote la liste concernée. La renumérotation est une fonction pure du domaine
-  (`src/domain/services/`) ; les use cases l'appellent puis enregistrent le résultat.
+  (`src/domain/services/rankOrder.service.ts`, couverte à 100 % comme le classement) ; les use
+  cases l'appellent puis enregistrent le résultat. Elle part de l'ordre des rangs existants
+  (puis du titre) : des rangs incohérents lus en base reviennent ainsi à 1..N.
 - Passer un jeu à `finished` ou `abandoned` lui retire son rang et renumérote sa liste.
   Le repasser dans un statut classable le place **à la fin** de sa liste.
 - Changer `owned` déplace le jeu à la fin de l'autre liste et renumérote les deux.
@@ -166,7 +172,7 @@ Le domaine définit les contrats ; l'infrastructure les implémente.
 | `ReferenceListRepository` | Pour une liste donnée : `findAll({ includeArchived })`, `findById`, `save`. Pas de `delete` | 02 |
 | `GameMetadataProvider` | `search(title)` → candidats ; `getDetails(externalId)` → métadonnées. Implémenté par RAWG et IGDB | 05 |
 | `DurationProvider` | `search(title)` → candidats avec durées en minutes. Implémenté par HLTB | 05 |
-| `BackupStorage` | Écrire, lister et lire des snapshots | 04 |
+| `BackupStorage` | Écrire, lister, lire et supprimer des snapshots (la suppression sert à la rotation des sauvegardes automatiques) | 04 |
 
 Les signatures exactes vivent dans `src/domain/ports/` : le code fait foi pour le détail.
 
