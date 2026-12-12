@@ -5,57 +5,48 @@
 
 import { describe, it, expect } from 'vitest';
 import { rankGames } from '../../domain/services/ranking.service';
-import { createGame } from '../../domain/entities/Game';
-import { createManualRank } from '../../domain/value-objects/ManualRank';
-import { createPlatform } from '../../domain/value-objects/Platform';
-import { createGenre } from '../../domain/value-objects/Genre';
 import { createMetascore } from '../../domain/value-objects/Metascore';
-import { createHLTB } from '../../domain/value-objects/HLTB';
+import { createMinutes } from '../../domain/value-objects/Minutes';
+import { makeGame as makeValidGame, rank } from './gameFactory';
 
-// Helper function to create test games
-function makeGame(overrides: Partial<Parameters<typeof createGame>[0]> = {}) {
-  const defaultParams = {
-    id: '1',
-    title: 'Test Game',
-    owned: true,
-    manualRank: createManualRank(1),
-    platform: createPlatform('PC'),
-    genres: [createGenre('Action')],
-    metascore: null,
-    hltbMain: null,
-    hltbCompletionist: null,
-    notes: '',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
-  return createGame({ ...defaultParams, ...overrides });
+/**
+ * Readable fixed UUID v4 for test game n (1-9)
+ * @param n Game number
+ */
+function id(n: number): string {
+  return `00000000-0000-4000-8000-00000000000${n}`;
+}
+
+// Same defaults as the shared factory, with a stable id so that results can be compared
+function makeGame(overrides: Parameters<typeof makeValidGame>[0] = {}) {
+  return makeValidGame({ id: id(1), ...overrides });
 }
 
 describe('rankGames', () => {
   describe('Basic ranking algorithm', () => {
     it('sorts by finalScore ascending', () => {
-      const game1 = makeGame({ id: '1', manualRank: createManualRank(3), owned: true });   // score 3
-      const game2 = makeGame({ id: '2', manualRank: createManualRank(1), owned: true });   // score 1
-      const game3 = makeGame({ id: '3', manualRank: createManualRank(2), owned: true });   // score 2
+      const game1 = makeGame({ id: id(1), manualRank: rank(3), owned: true });   // score 3
+      const game2 = makeGame({ id: id(2), manualRank: rank(1), owned: true });   // score 1
+      const game3 = makeGame({ id: id(3), manualRank: rank(2), owned: true });   // score 2
       
       const result = rankGames([game1, game2, game3]);
       
       expect(result[0].finalScore).toBe(1);
-      expect(result[0].game.id).toBe('2');
+      expect(result[0].game.id).toBe(id(2));
       expect(result[1].finalScore).toBe(2);
-      expect(result[1].game.id).toBe('3');
+      expect(result[1].game.id).toBe(id(3));
       expect(result[2].finalScore).toBe(3);
-      expect(result[2].game.id).toBe('1');
+      expect(result[2].game.id).toBe(id(1));
     });
 
     it('calculates finalScore correctly for owned games', () => {
-      const game = makeGame({ manualRank: createManualRank(5), owned: true });
+      const game = makeGame({ manualRank: rank(5), owned: true });
       const result = rankGames([game]);
       expect(result[0].finalScore).toBe(5); // 5 * 1 = 5
     });
 
     it('calculates finalScore correctly for unowned games', () => {
-      const game = makeGame({ manualRank: createManualRank(5), owned: false });
+      const game = makeGame({ manualRank: rank(5), owned: false });
       const result = rankGames([game]);
       expect(result[0].finalScore).toBe(10); // 5 * 2 = 10
     });
@@ -63,21 +54,21 @@ describe('rankGames', () => {
 
   describe('Tie-breaking rules', () => {
     it('prioritizes owned games over unowned when scores are equal', () => {
-      const owned = makeGame({ id: '1', manualRank: createManualRank(2), owned: true });    // score 2
-      const unowned = makeGame({ id: '2', manualRank: createManualRank(1), owned: false }); // score 2
+      const owned = makeGame({ id: id(1), manualRank: rank(2), owned: true });    // score 2
+      const unowned = makeGame({ id: id(2), manualRank: rank(1), owned: false }); // score 2
       
       const result = rankGames([unowned, owned]);
       
       expect(result[0].game.owned).toBe(true);
-      expect(result[0].game.id).toBe('1');
+      expect(result[0].game.id).toBe(id(1));
       expect(result[1].game.owned).toBe(false);
-      expect(result[1].game.id).toBe('2');
+      expect(result[1].game.id).toBe(id(2));
     });
 
     it('sorts alphabetically by title when score and owned status are equal', () => {
-      const gameA = makeGame({ id: '1', title: 'Zelda', manualRank: createManualRank(1), owned: true });
-      const gameB = makeGame({ id: '2', title: 'Mario', manualRank: createManualRank(1), owned: true });
-      const gameC = makeGame({ id: '3', title: 'Sonic', manualRank: createManualRank(1), owned: true });
+      const gameA = makeGame({ id: id(1), title: 'Zelda', manualRank: rank(1), owned: true });
+      const gameB = makeGame({ id: id(2), title: 'Mario', manualRank: rank(1), owned: true });
+      const gameC = makeGame({ id: id(3), title: 'Sonic', manualRank: rank(1), owned: true });
       
       const result = rankGames([gameC, gameA, gameB]);
       
@@ -87,17 +78,17 @@ describe('rankGames', () => {
     });
 
     it('applies full tie-breaking: score -> owned -> title', () => {
-      const game1 = makeGame({ id: '1', title: 'B Game', manualRank: createManualRank(2), owned: false }); // score 4
-      const game2 = makeGame({ id: '2', title: 'A Game', manualRank: createManualRank(2), owned: false }); // score 4
-      const game3 = makeGame({ id: '3', title: 'C Game', manualRank: createManualRank(1), owned: false }); // score 2
-      const game4 = makeGame({ id: '4', title: 'A Game', manualRank: createManualRank(1), owned: true });  // score 1
+      const game1 = makeGame({ id: id(1), title: 'B Game', manualRank: rank(2), owned: false }); // score 4
+      const game2 = makeGame({ id: id(2), title: 'A Game', manualRank: rank(2), owned: false }); // score 4
+      const game3 = makeGame({ id: id(3), title: 'C Game', manualRank: rank(1), owned: false }); // score 2
+      const game4 = makeGame({ id: id(4), title: 'A Game', manualRank: rank(1), owned: true });  // score 1
       
       const result = rankGames([game1, game2, game3, game4]);
       
-      expect(result[0].game.id).toBe('4'); // score 1
-      expect(result[1].game.id).toBe('3'); // score 2
-      expect(result[2].game.id).toBe('2'); // score 4, title A
-      expect(result[3].game.id).toBe('1'); // score 4, title B
+      expect(result[0].game.id).toBe(id(4)); // score 1
+      expect(result[1].game.id).toBe(id(3)); // score 2
+      expect(result[2].game.id).toBe(id(2)); // score 4, title A
+      expect(result[3].game.id).toBe(id(1)); // score 4, title B
     });
   });
 
@@ -116,9 +107,9 @@ describe('rankGames', () => {
     });
 
     it('handles all games with same score', () => {
-      const game1 = makeGame({ id: '1', title: 'C', manualRank: createManualRank(1), owned: true });
-      const game2 = makeGame({ id: '2', title: 'B', manualRank: createManualRank(1), owned: true });
-      const game3 = makeGame({ id: '3', title: 'A', manualRank: createManualRank(1), owned: true });
+      const game1 = makeGame({ id: id(1), title: 'C', manualRank: rank(1), owned: true });
+      const game2 = makeGame({ id: id(2), title: 'B', manualRank: rank(1), owned: true });
+      const game3 = makeGame({ id: id(3), title: 'A', manualRank: rank(1), owned: true });
       
       const result = rankGames([game3, game1, game2]);
       
@@ -132,34 +123,34 @@ describe('rankGames', () => {
 
     it('handles games with null metascore and hltb', () => {
       const game1 = makeGame({ 
-        id: '1', 
+        id: id(1), 
         metascore: null, 
         hltbMain: null, 
         hltbCompletionist: null,
-        manualRank: createManualRank(1), 
+        manualRank: rank(1), 
         owned: true 
       });
       const game2 = makeGame({ 
-        id: '2', 
+        id: id(2), 
         metascore: createMetascore(85), 
-        hltbMain: createHLTB(20),
-        hltbCompletionist: createHLTB(40),
-        manualRank: createManualRank(2), 
+        hltbMain: createMinutes(20),
+        hltbCompletionist: createMinutes(40),
+        manualRank: rank(2), 
         owned: true 
       });
       
       const result = rankGames([game2, game1]);
       
-      expect(result[0].game.id).toBe('1');
-      expect(result[1].game.id).toBe('2');
+      expect(result[0].game.id).toBe(id(1));
+      expect(result[1].game.id).toBe(id(2));
     });
   });
 
   describe('Position assignment', () => {
     it('assigns correct positions', () => {
-      const game1 = makeGame({ id: '1', manualRank: createManualRank(3), owned: true });
-      const game2 = makeGame({ id: '2', manualRank: createManualRank(1), owned: true });
-      const game3 = makeGame({ id: '3', manualRank: createManualRank(2), owned: true });
+      const game1 = makeGame({ id: id(1), manualRank: rank(3), owned: true });
+      const game2 = makeGame({ id: id(2), manualRank: rank(1), owned: true });
+      const game3 = makeGame({ id: id(3), manualRank: rank(2), owned: true });
       
       const result = rankGames([game1, game2, game3]);
       
@@ -169,8 +160,8 @@ describe('rankGames', () => {
     });
 
     it('assigns positions correctly with ties', () => {
-      const game1 = makeGame({ id: '1', manualRank: createManualRank(1), owned: true });
-      const game2 = makeGame({ id: '2', manualRank: createManualRank(1), owned: true });
+      const game1 = makeGame({ id: id(1), manualRank: rank(1), owned: true });
+      const game2 = makeGame({ id: id(2), manualRank: rank(1), owned: true });
       
       const result = rankGames([game1, game2]);
       
@@ -182,8 +173,8 @@ describe('rankGames', () => {
   describe('Pure function behavior', () => {
     it('returns same output for same input', () => {
       const games = [
-        makeGame({ id: '1', manualRank: createManualRank(2), owned: true }),
-        makeGame({ id: '2', manualRank: createManualRank(1), owned: false }),
+        makeGame({ id: id(1), manualRank: rank(2), owned: true }),
+        makeGame({ id: id(2), manualRank: rank(1), owned: false }),
       ];
       
       const result1 = rankGames(games);
@@ -194,8 +185,8 @@ describe('rankGames', () => {
 
     it('does not mutate input array', () => {
       const games = [
-        makeGame({ id: '1', manualRank: createManualRank(2), owned: true }),
-        makeGame({ id: '2', manualRank: createManualRank(1), owned: true }),
+        makeGame({ id: id(1), manualRank: rank(2), owned: true }),
+        makeGame({ id: id(2), manualRank: rank(1), owned: true }),
       ];
       
       const originalOrder = [games[0].id, games[1].id];
