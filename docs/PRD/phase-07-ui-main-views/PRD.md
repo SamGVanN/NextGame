@@ -25,8 +25,11 @@ Phases 05 et 06.
   mis en avant quand le statut est Terminé ou Abandonné.
 - Les listes de choix proposent les valeurs non archivées, plus la valeur archivée déjà
   utilisée par le jeu le cas échéant.
-- **Rechercher les métadonnées** : liste de candidats RAWG/IGDB et HLTB, l'utilisateur choisit ;
-  pour un champ déjà rempli, une case à cocher permet de le remplacer.
+- **Rechercher les métadonnées** : recherche RAWG (ajout d'un jeu, fiche) et complément IGDB à
+  la demande. Si la recherche ne désigne pas un jeu d'elle-même (`match` nul), une fenêtre
+  liste les candidats et l'utilisateur choisit. Pour un champ déjà rempli, une case à cocher
+  permet de le remplacer. Les durées se saisissent à la main (lien possible vers la recherche
+  du jeu sur HowLongToBeat).
 - Mention de RAWG comme source, avec un lien.
 - Suppression d'un jeu avec confirmation.
 
@@ -65,3 +68,4 @@ glisser-déposer entre les deux listes, virtualisation des longues listes.
 | Date | Changement | Raison |
 |---|---|---|
 | 2026-12-12 | Critère « vérifié à la main dans `npm run tauri dev` » remplacé par des scénarios ajoutés au guide de recette de la phase 09 | Le propriétaire fait le moins d'essais manuels possible avant la fin de la phase 08 : ils sont regroupés dans la recette de la phase 09, sur l'application finale. Validé par le propriétaire du projet |
+| 2026-12-12 | Fenêtre de choix des candidats quand la recherche n'en désigne pas un seul ; plus de candidats HLTB, durées à la main | Décisions prises pendant la phase 05 (voir son PRD). Validé par le propriétaire du projet |

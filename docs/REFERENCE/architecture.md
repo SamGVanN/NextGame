@@ -22,7 +22,7 @@ Cible : 90 % TypeScript, 10 % Rust. Aucune logique métier en Rust.
 | Besoin | Plugin | Pourquoi |
 |---|---|---|
 | Base SQLite | `tauri-plugin-sql` (feature `sqlite`) | La webview n'a pas accès au disque ni aux modules natifs |
-| Appels RAWG, IGDB, HLTB | `tauri-plugin-http` | Évite les blocages CORS de la webview ; URLs autorisées dans `capabilities/` |
+| Appels RAWG, IGDB | `tauri-plugin-http` | Évite les blocages CORS de la webview ; URLs autorisées dans `capabilities/` |
 | Fichiers de backup | `tauri-plugin-fs` | Lecture et écriture dans le dossier de données de l'app |
 | Choisir un fichier à importer ou exporter | `tauri-plugin-dialog` | Boîtes de dialogue natives |
 | Paramètres et clés d'API | `tauri-plugin-store` | Fichier JSON dans le dossier de données de l'app |

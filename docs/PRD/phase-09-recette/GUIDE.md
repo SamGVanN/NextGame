@@ -95,9 +95,15 @@ une clé RAWG (https://rawg.io/apidocs) et une application Twitch (https://dev.t
 1. Saisir la clé RAWG, puis « Tester ».
 2. Dans « Ajouter un jeu », rechercher « Hollow Knight ».
 
-Attendu : le test affiche que la clé est valide ; la recherche affiche des candidats (titre,
-date, jaquette, plateformes) en quelques secondes ; aucune erreur CORS ni « url not allowed »
-dans la console (F12). Aucun candidat n'est appliqué sans qu'on le choisisse.
+Attendu : le test affiche que la clé est valide ; la recherche aboutit en quelques secondes,
+sans erreur CORS ni « url not allowed » dans la console (F12). « Hollow Knight » est le seul
+résultat de ce titre : il est retenu sans fenêtre de choix.
+
+3. Rechercher « Doom », puis « witcher 3 ».
+
+Attendu : une fenêtre liste les candidats (titre, date, jaquette, plateformes) ; rien n'est
+appliqué avant qu'on en choisisse un. « Doom » a plusieurs jeux de ce titre, « witcher 3 »
+aucun jeu de ce titre exact.
 
 ### R05-2 Clé absente, clé invalide, pas de réseau
 
@@ -112,7 +118,8 @@ jamais la clé.
 ### R05-3 Application d'un candidat : seuls les champs vides
 
 1. Créer un jeu « Hollow Knight » à la main, avec un Metascore de 50 et sans jaquette.
-2. Rechercher ses métadonnées sur RAWG, choisir « Hollow Knight » sans rien cocher.
+2. Rechercher ses métadonnées sur RAWG (« Hollow Knight » est retenu sans fenêtre), sans rien
+   cocher.
 3. Recommencer en cochant « Metascore ».
 
 Attendu : 2. la jaquette, la date et l'identifiant RAWG sont remplis, le Metascore reste 50 ;

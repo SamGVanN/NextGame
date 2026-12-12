@@ -8,15 +8,19 @@ règles d'enrichissement (choix du candidat par l'utilisateur, champs vides seul
 [domain-model.md](../REFERENCE/domain-model.md#règles-denrichissement-des-métadonnées).
 
 Chaque recherche n'appelle **qu'une** API, et ses résultats ne sont jamais fusionnés avec ceux
-d'une autre. Un candidat porte toutes ses métadonnées : l'appliquer n'appelle pas le réseau.
+d'une autre. Elle renvoie `{ candidates, match }` : `match` est le seul candidat qui porte
+exactement le titre tapé, que le code peut prendre sans demander ; s'il est `null`, l'interface
+montre les candidats dans une fenêtre et l'utilisateur choisit. Un candidat porte toutes ses
+métadonnées : l'appliquer n'appelle pas le réseau.
 
 | Fournisseur | Rôle | Obligatoire | Fournit |
 |---|---|---|---|
 | RAWG | Recherche, découverte et ajout d'un jeu (`searchMetadata`) | Non, mais recommandé | Metascore, jaquette, date de sortie, état TBA, `rawgId` |
 | IGDB | Complément d'un jeu existant, par une action manuelle (`searchIgdbMetadata`) | Non | Jaquette et date de sortie quand RAWG ne les a pas, `igdbId` |
-| HowLongToBeat | Durées | Non | Main, Main + Extra, Completionist |
 
 Sans clé ni connexion, l'application reste entièrement utilisable : tout se saisit à la main.
+Les durées (Main, Main + Extra, Completionist) se saisissent toujours à la main : voir
+[HowLongToBeat](#howlongtobeat).
 
 ## Erreurs et secrets
 
@@ -70,16 +74,12 @@ Sans clé ni connexion, l'application reste entièrement utilisable : tout se sa
 
 ## HowLongToBeat
 
-- **Pas d'API officielle.** Le site a une recherche interne dont le format change sans
-  préavis ; le classeur Excel passait par un petit serveur Python local pour la même raison.
-- **En attente de décision (phase 05)** : depuis fin 2024, cette recherche interne est protégée
-  par un jeton anti-robots (`/api/search/site/init`, puis `POST /api/search/site` avec
-  l'en-tête `x-auth-token`, constaté le 2026-12-12 dans le code du site). L'adaptateur n'est pas
-  écrit et HowLongToBeat n'est pas dans les URL autorisées ; voir le LOG de la phase 05.
-- L'adaptateur est isolé dans `src/infrastructure/api/hltb/` pour pouvoir être réparé seul.
-  Quand il échoue, l'utilisateur voit un message clair (« HowLongToBeat ne répond pas comme
-  prévu, saisissez les durées à la main ») et l'erreur est journalisée.
-- Les durées arrivent en heures décimales : conversion en minutes entières ; `0` devient `null`.
+**Non utilisé** (décision du propriétaire, 2026-12-12, phase 05). Le site n'a pas d'API
+officielle, et depuis fin 2024 sa recherche interne est protégée par un jeton anti-robots
+(`/api/search/site/init`, puis `POST /api/search/site` avec l'en-tête `x-auth-token`, constaté
+dans le code du site). Reproduire ce parcours contournerait une protection voulue par le site
+et casserait à chacun de ses changements. Les durées se saisissent donc à la main ; la phase 07
+peut proposer un lien qui ouvre la recherche du jeu sur le site.
 
 ## Cache
 

@@ -27,7 +27,7 @@ docs/
 | [development.md](./DEVELOPMENT/development.md) | Installation, commandes, build, dépannage |
 | [testing.md](./DEVELOPMENT/testing.md) | Stratégie de tests par couche, couverture |
 | [data-safety.md](./DEVELOPMENT/data-safety.md) | Emplacement des données, format et règles de sauvegarde |
-| [api-providers.md](./DEVELOPMENT/api-providers.md) | RAWG, IGDB, HowLongToBeat |
+| [api-providers.md](./DEVELOPMENT/api-providers.md) | RAWG, IGDB (HowLongToBeat écarté) |
 
 ## PRD — le plan
 
