@@ -1,22 +1,83 @@
 [
   {
     "id": 14593,
-    "cover": { "id": 89386, "image_id": "co1rgi" },
+    "cover": {
+      "id": 533941,
+      "image_id": "cobfzp"
+    },
     "first_release_date": 1487894400,
     "name": "Hollow Knight",
     "platforms": [
-      { "id": 6, "name": "PC (Microsoft Windows)" },
-      { "id": 130, "name": "Nintendo Switch" }
+      {
+        "id": 169,
+        "name": "Xbox Series X|S"
+      },
+      {
+        "id": 48,
+        "name": "PlayStation 4"
+      },
+      {
+        "id": 3,
+        "name": "Linux"
+      },
+      {
+        "id": 508,
+        "name": "Nintendo Switch 2"
+      },
+      {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      },
+      {
+        "id": 167,
+        "name": "PlayStation 5"
+      },
+      {
+        "id": 14,
+        "name": "Mac"
+      },
+      {
+        "id": 41,
+        "name": "Wii U"
+      },
+      {
+        "id": 49,
+        "name": "Xbox One"
+      },
+      {
+        "id": 130,
+        "name": "Nintendo Switch"
+      }
     ]
   },
   {
-    "id": 115289,
-    "cover": { "id": 81372, "image_id": "co1qwc" },
-    "name": "Hollow Knight: Silksong",
-    "platforms": [{ "id": 6, "name": "PC (Microsoft Windows)" }]
+    "id": 365702,
+    "cover": {
+      "id": 592689,
+      "image_id": "cocpbl"
+    },
+    "first_release_date": 1699833600,
+    "name": "Hollow Knight",
+    "platforms": [
+      {
+        "id": 46,
+        "name": "PlayStation Vita"
+      }
+    ]
   },
   {
-    "id": 124725,
-    "name": "Hollow Knight: Voidheart Edition"
+    "id": 372563,
+    "cover": {
+      "id": 498069,
+      "image_id": "coaob9"
+    },
+    "first_release_date": 1627430400,
+    "name": "Hollow Knight Silksong",
+    "platforms": [
+      {
+        "id": 22,
+        "name": "Game Boy Color"
+      }
+    ]
   }
 ]

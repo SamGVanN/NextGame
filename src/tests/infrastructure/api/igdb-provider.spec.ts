@@ -73,21 +73,51 @@ describe('IgdbProvider', () => {
         externalId: 14593,
         title: 'Hollow Knight',
         metascore: null,
-        coverUrl: `${IGDB_COVER_URL}/co1rgi.jpg`,
+        coverUrl: `${IGDB_COVER_URL}/cobfzp.jpg`,
         releaseDate: '2017-02-24',
         releaseState: null,
-        platformNames: ['PC (Microsoft Windows)', 'Nintendo Switch'],
+        platformNames: [
+          'Xbox Series X|S',
+          'PlayStation 4',
+          'Linux',
+          'Nintendo Switch 2',
+          'PC (Microsoft Windows)',
+          'PlayStation 5',
+          'Mac',
+          'Wii U',
+          'Xbox One',
+          'Nintendo Switch',
+        ],
       },
       {
         provider: 'igdb',
-        externalId: 115289,
-        title: 'Hollow Knight: Silksong',
+        externalId: 365702,
+        title: 'Hollow Knight',
         metascore: null,
-        coverUrl: `${IGDB_COVER_URL}/co1qwc.jpg`,
-        releaseDate: null,
+        coverUrl: `${IGDB_COVER_URL}/cocpbl.jpg`,
+        releaseDate: '2023-11-13',
         releaseState: null,
-        platformNames: ['PC (Microsoft Windows)'],
+        platformNames: ['PlayStation Vita'],
       },
+      {
+        provider: 'igdb',
+        externalId: 372563,
+        title: 'Hollow Knight Silksong',
+        metascore: null,
+        coverUrl: `${IGDB_COVER_URL}/coaob9.jpg`,
+        releaseDate: '2021-07-28',
+        releaseState: null,
+        platformNames: ['Game Boy Color'],
+      },
+    ]);
+    expect(logger.entries).toEqual([]);
+  });
+
+  it('accepts a game without date, cover or platforms', async () => {
+    const { http, provider } = setup();
+    http.replyJson(200, [{ id: 124725, name: 'Hollow Knight: Voidheart Edition' }]);
+
+    expect(await provider.search('Voidheart')).toEqual([
       {
         provider: 'igdb',
         externalId: 124725,
@@ -99,7 +129,6 @@ describe('IgdbProvider', () => {
         platformNames: [],
       },
     ]);
-    expect(logger.entries).toEqual([]);
   });
 
   it('sends one Apicalypse search with the saved token, without redirection and with a timeout', async () => {
