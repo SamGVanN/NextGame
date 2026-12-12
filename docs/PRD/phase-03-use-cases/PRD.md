@@ -49,15 +49,15 @@ Sauvegardes (04), métadonnées (05), interface (06+).
 
 ## Critères d'acceptation
 
-- [ ] Chaque use case est testé avec des implémentations en mémoire des ports
+- [x] Chaque use case est testé avec des implémentations en mémoire des ports
   (`src/tests/fakes/`), cas nominal et cas d'erreur.
-- [ ] Après chaque use case qui touche les rangs, les deux listes sont contiguës (1..N).
-- [ ] `setStatus` vers « Terminé » retire le jeu du classement ; le repasser en « À faire » le
+- [x] Après chaque use case qui touche les rangs, les deux listes sont contiguës (1..N).
+- [x] `setStatus` vers « Terminé » retire le jeu du classement ; le repasser en « À faire » le
   place à la fin de sa liste.
-- [ ] `filterGames` est testé pour chaque critère et pour la position dans la vue filtrée.
-- [ ] Aucun use case ne supprime un élément de liste paramétrable.
-- [ ] `src/application/` n'importe ni `infrastructure/` ni `presentation/`.
-- [ ] `npm run check` passe.
+- [x] `filterGames` est testé pour chaque critère et pour la position dans la vue filtrée.
+- [x] Aucun use case ne supprime un élément de liste paramétrable.
+- [x] `src/application/` n'importe ni `infrastructure/` ni `presentation/`.
+- [x] `npm run check` passe.
 
 ## Changements de périmètre
 
