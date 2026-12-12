@@ -7,6 +7,7 @@
 import type { UseCaseDependencies } from './dependencies';
 import { filterGames } from './services/filterGames.service';
 import { makeAddGame } from './use-cases/addGame.useCase';
+import { makeApplyMetadata } from './use-cases/applyMetadata.useCase';
 import { makeAddReferenceItem } from './use-cases/addReferenceItem.useCase';
 import { makeArchiveReferenceItem, makeUnarchiveReferenceItem } from './use-cases/archiveReferenceItem.useCase';
 import { makeDeleteGame } from './use-cases/deleteGame.useCase';
@@ -16,12 +17,15 @@ import { makeImportBackup } from './use-cases/importBackup.useCase';
 import { makeListAutoBackups } from './use-cases/listAutoBackups.useCase';
 import { makeListGames } from './use-cases/listGames.useCase';
 import { makeListReferenceItems } from './use-cases/listReferenceItems.useCase';
+import { makeGetProviderSettings, makeSaveProviderSettings } from './use-cases/providerSettings.useCase';
 import { makeMoveGame } from './use-cases/moveGame.useCase';
 import { makeRenameReferenceItem } from './use-cases/renameReferenceItem.useCase';
 import { makeReorderReferenceItems } from './use-cases/reorderReferenceItems.useCase';
 import { makeRestoreAutoBackup } from './use-cases/restoreAutoBackup.useCase';
+import { makeSearchIgdbMetadata, makeSearchMetadata } from './use-cases/searchMetadata.useCase';
 import { makeSetOwned } from './use-cases/setOwned.useCase';
 import { makeSetStatus } from './use-cases/setStatus.useCase';
+import { makeTestProviderConnection } from './use-cases/testProviderConnection.useCase';
 import { makeUpdateGame } from './use-cases/updateGame.useCase';
 
 /**
@@ -53,6 +57,14 @@ function createUseCases(deps: UseCaseDependencies) {
     importBackup: makeImportBackup(deps),
     listAutoBackups: makeListAutoBackups(deps),
     restoreAutoBackup: makeRestoreAutoBackup(deps),
+    // Metadata: RAWG to find and add games, IGDB to complete one by hand; the user picks the result
+    searchMetadata: makeSearchMetadata(deps),
+    searchIgdbMetadata: makeSearchIgdbMetadata(deps),
+    applyMetadata: makeApplyMetadata(deps),
+    // Access to the APIs
+    getProviderSettings: makeGetProviderSettings(deps),
+    saveProviderSettings: makeSaveProviderSettings(deps),
+    testProviderConnection: makeTestProviderConnection(deps),
   };
 }
 

@@ -1,0 +1,22 @@
+[
+  {
+    "id": 14593,
+    "cover": { "id": 89386, "image_id": "co1rgi" },
+    "first_release_date": 1487894400,
+    "name": "Hollow Knight",
+    "platforms": [
+      { "id": 6, "name": "PC (Microsoft Windows)" },
+      { "id": 130, "name": "Nintendo Switch" }
+    ]
+  },
+  {
+    "id": 115289,
+    "cover": { "id": 81372, "image_id": "co1qwc" },
+    "name": "Hollow Knight: Silksong",
+    "platforms": [{ "id": 6, "name": "PC (Microsoft Windows)" }]
+  },
+  {
+    "id": 124725,
+    "name": "Hollow Knight: Voidheart Edition"
+  }
+]

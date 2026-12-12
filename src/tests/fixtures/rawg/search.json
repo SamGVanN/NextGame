@@ -1,0 +1,43 @@
+{
+  "count": 3,
+  "next": "https://api.rawg.io/api/games?key=RAWG_API_KEY&page=2&page_size=3&search=Hollow+Knight",
+  "previous": null,
+  "results": [
+    {
+      "id": 9767,
+      "slug": "hollow-knight",
+      "name": "Hollow Knight",
+      "released": "2017-02-24",
+      "tba": false,
+      "background_image": "https://media.rawg.io/media/games/4cf/4cfc6b7f1850590a4634b08bfab308ab.jpg",
+      "rating": 4.4,
+      "metacritic": 87,
+      "platforms": [
+        { "platform": { "id": 4, "name": "PC", "slug": "pc" }, "released_at": "2017-02-24" },
+        { "platform": { "id": 7, "name": "Nintendo Switch", "slug": "nintendo-switch" }, "released_at": "2017-02-24" }
+      ]
+    },
+    {
+      "id": 437059,
+      "slug": "hollow-knight-silksong",
+      "name": "Hollow Knight: Silksong",
+      "released": null,
+      "tba": true,
+      "background_image": "https://media.rawg.io/media/games/2d1/2d1c2a2e0e2b8a1f0c5b3c7d8e9f0a1b.jpg",
+      "rating": 0,
+      "metacritic": null,
+      "platforms": [{ "platform": { "id": 4, "name": "PC", "slug": "pc" }, "released_at": null }]
+    },
+    {
+      "id": 360321,
+      "slug": "hollow-knight-voidheart-edition",
+      "name": "Hollow Knight: Voidheart Edition",
+      "released": "2019-09-25",
+      "tba": false,
+      "background_image": null,
+      "rating": 0,
+      "metacritic": null,
+      "platforms": null
+    }
+  ]
+}
