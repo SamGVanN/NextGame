@@ -26,10 +26,16 @@ describe('isIsoDate', () => {
     expect(isIsoDate(value)).toBe(true);
   });
 
-  it.each(['', '2025-02-29', '2025-02-30', '2025-13-01', '2025-00-10', '2025-1-01','21/11/1998', '2025-01-01T00:00:00Z'])(
-    'rejects %j',
-    (value) => {
-      expect(isIsoDate(value)).toBe(false);
-    }
-  );
+  it.each([
+    '',
+    '2025-02-29', // not a leap year
+    '2025-02-30',
+    '2025-13-01',
+    '2025-00-10',
+    '2025-1-01',
+    '21/11/1998',
+    '2025-01-01T00:00:00Z',
+  ])('rejects %j', (value) => {
+    expect(isIsoDate(value)).toBe(false);
+  });
 });
