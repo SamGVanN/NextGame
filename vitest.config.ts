@@ -7,7 +7,7 @@ export default defineConfig({
 		globals: true,
 		coverage: {
 			provider: 'v8',
-			include: ['src/domain/**/*.ts'],
+			include: ['src/domain/**/*.ts', 'src/infrastructure/**/*.ts'],
 			thresholds: {
 				// The ranking is the heart of the project: 100% coverage is mandatory (PRD phase 01)
 				'src/domain/services/ranking.service.ts': {

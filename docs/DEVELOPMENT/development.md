@@ -9,10 +9,12 @@ décrit dans [docs/PRD/README.md](../PRD/README.md).
 |---|---|---|
 | Node.js | 22.12 | SvelteKit, Vite, Vitest |
 | npm | 10 | Dépendances et scripts |
-| Rust (stable) + cargo | 1.77.2 | Fenêtre Tauri |
+| Rust (stable) + cargo | 1.94 | Fenêtre Tauri, plugin SQL |
 | Dépendances système Tauri | — | WebView, éditeur de liens (build desktop uniquement) |
 
-Node et npm sont déclarés dans `package.json` (`engines`). Le typecheck, les tests et le build
+Node et npm sont déclarés dans `package.json` (`engines`), Rust dans `src-tauri/Cargo.toml`
+(`rust-version`, imposé par `tauri-plugin-sql` et `sqlx`). Une installation plus ancienne se
+met à jour avec `rustup update stable`. Le typecheck, les tests et le build
 du frontend **fonctionnent sans Rust** ; Rust ne sert qu'à lancer ou construire l'application
 de bureau.
 
@@ -65,7 +67,7 @@ Sous Windows, utiliser `rustup-init.exe` (https://rustup.rs).
 ```bash
 node -v          # v22.12 ou plus
 npm -v           # v10 ou plus
-rustc --version
+rustc --version  # 1.94 ou plus
 cargo --version
 npx tauri info   # signale les dépendances système manquantes
 ```
@@ -110,6 +112,19 @@ Elles doivent passer avant chaque commit et ne demandent pas Rust.
 > **Windows : Vitest et la lettre de lecteur.** Si le terminal est ouvert sur `d:\...` (minuscule,
 > cas du terminal VS Code), Vitest plante avec `Cannot read properties of undefined (reading
 > 'config')`. Ouvrir le dossier avec la lettre en majuscule (`cd D:\...`) corrige le problème.
+
+## Base de données : changer le schéma
+
+Le schéma est dans `src/infrastructure/database/schema.ts`. Après une modification :
+
+```bash
+npm run db:generate    # drizzle-kit écrit une migration SQL dans src/infrastructure/database/migrations/
+```
+
+Puis déclarer le nouveau fichier dans `src-tauri/src/migrations.rs` (le plugin SQL l'applique au
+démarrage de l'application) ; les tests des repositories appliquent les mêmes fichiers. Une
+migration de données s'écrit à la main : `npx drizzle-kit generate --custom --name <nom>`.
+Une migration déjà livrée ne se modifie jamais.
 
 ## Build
 
@@ -163,7 +178,8 @@ npm run tauri build -- --debug
 | `linker 'link.exe' not found` (Windows) | Installer les C++ Build Tools (voir plus haut). |
 | `webkit2gtk-4.1: not installed` | Installer les dépendances Linux de votre distribution. |
 | `rustc: not installed` ou `cargo: command not found` | Installer Rust avec `rustup`, puis redémarrer le terminal. |
-| `failed to run 'cargo metadata'` | Cargo n'est pas dans le `PATH` : corriger l'installation de Rust. |
+| `rustc 1.xx is not supported by the following packages` | Rust trop ancien : `rustup update stable` (1.94 minimum). |
+| `failed to run 'cargo metadata'` | Cargo n'est pas dans le `PATH` du terminal. Si `rustc --version` répond dans un terminal neuf, le terminal en cause a été ouvert avant l'installation de Rust (cas de VS Code, qui ne relit le `PATH` qu'au redémarrage complet) : fermer toutes les fenêtres de VS Code, ou recharger le `PATH` dans le terminal (PowerShell) avec `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`. Sinon, corriger l'installation de Rust. |
 | `The frontendDist configuration is set to "../build" but this path doesn't exist` | Lancer `npm run build`, ou `npm run tauri build` qui le fait. |
 | `Cannot find base config file "./.svelte-kit/tsconfig.json"` | Lancer `npm install` (ou `npx svelte-kit sync`). |
 | Build qui échoue sur `src-tauri/icons/icon.png` manquant | Générer les icônes : `npx tauri icon chemin/vers/icone.png` (1024×1024 minimum). |

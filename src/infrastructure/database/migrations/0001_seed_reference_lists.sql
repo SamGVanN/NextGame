@@ -1,0 +1,55 @@
+-- Initial values of the user-managed lists, from the original Excel workbook (domain-model.md).
+-- Ids are fixed so that every database starts with the same entries.
+INSERT INTO `platforms` (`id`, `label`, `archived`, `sort_order`) VALUES
+  ('11a28d1e-c223-4421-b4c6-fabe16e817c7', 'PC', 0, 0),
+  ('cc10c4a7-57cc-4ed9-87f0-0d68b2096d50', 'Switch', 0, 1),
+  ('1723866c-4d75-4788-bc75-6eaac9663f3b', 'PlayStation', 0, 2),
+  ('c5b9d226-0e22-417c-8c8e-e5cb2a9d3077', 'Xbox', 0, 3);
+--> statement-breakpoint
+INSERT INTO `sources` (`id`, `label`, `archived`, `sort_order`) VALUES
+  ('caec4dd2-187e-4f42-b687-3f2fd7f44bf8', 'Amazon Games', 0, 0),
+  ('6852f6f4-50d5-4356-9663-79f218ad3fcf', 'Battle.net', 0, 1),
+  ('6a02bc0e-e2fa-4a03-b123-c3931c00dd83', 'Copie physique', 0, 2),
+  ('2340ae90-b55e-48ad-ae27-e50dcfff4ff7', 'EA', 0, 3),
+  ('2e59f562-17f8-4698-a597-7c58cf786230', 'Epic Games', 0, 4),
+  ('8d26af7f-2e37-483e-a65c-a71bee5cdd20', 'GOG', 0, 5),
+  ('2dda454e-a52c-417b-9265-db24eb601b2a', 'Origin', 0, 6),
+  ('93f23866-fd2b-4cd4-a975-a0509c14d71c', 'Steam', 0, 7),
+  ('c5f84e93-ad68-46f2-b02d-91b0d7f068a2', 'Switch', 0, 8),
+  ('e7f53dcf-f558-49bc-b81e-1caa061934cd', 'Uplay', 0, 9);
+--> statement-breakpoint
+INSERT INTO `genres` (`id`, `label`, `archived`, `sort_order`) VALUES
+  ('22accfb0-1896-442d-9baf-d060d5a185f5', 'Action', 0, 0),
+  ('4761f0ee-dfaf-4082-a4b1-3328c0dd76d6', 'Arcade', 0, 1),
+  ('a7840c87-a031-4b23-9045-23b007380b66', 'Aventure', 0, 2),
+  ('ac20b9dc-1517-44de-ab75-bff3cbd552c0', 'Casse-tête', 0, 3),
+  ('b4eca575-993f-46f1-bc4b-d22e42779c81', 'City builder', 0, 4),
+  ('5de1d5c0-8f6d-46a1-b054-33a33646c86e', 'Course et Rally', 0, 5),
+  ('5ae48c6a-d81c-49a8-841a-15fd05933c0a', 'Cyberpunk', 0, 6),
+  ('d4988ecb-391b-4c25-8e7d-f60f4ff4a2b2', 'Enquête', 0, 7),
+  ('81f6e796-508f-44ee-8afb-32f9900a975e', 'Exploration', 0, 8),
+  ('20f2b449-3414-4a96-908e-4b4d90916a09', 'Extraction game', 0, 9),
+  ('03085e99-41a8-4417-90cf-08aae46b1058', 'Fantasy', 0, 10),
+  ('df1f50ec-054c-4324-9649-f2668f168705', 'FPS', 0, 11),
+  ('7cff0347-9bac-4a7f-9039-5f5dc26d6dcb', 'Gestion', 0, 12),
+  ('7faea65d-ac2d-4841-ad90-d858cc117e95', 'Historique', 0, 13),
+  ('1ff69a56-e1f1-43fd-812d-6032610dab38', 'Isométrique', 0, 14),
+  ('51fbe609-73e0-45b6-84d9-d2d5d7856397', 'Médiéval', 0, 15),
+  ('9addd27c-1806-4e36-b666-ca582906188c', 'Metroidvania / Sidescroller', 0, 16),
+  ('4997095d-96f1-4348-a529-69cdf9268948', 'Monde ouvert', 0, 17),
+  ('32277cbd-66d4-43b2-b5d3-7c50d2ba416b', 'Plateforme', 0, 18),
+  ('e0f5bc28-7abe-4135-89d8-dab9d113d078', 'Plateforme 3D', 0, 19),
+  ('e67fd0e4-3f15-4c36-8cb5-63ba6f6a7e26', 'Postapocalyptique', 0, 20),
+  ('807d18e9-abae-4876-9000-29e5a53ccb72', 'Puzzle', 0, 21),
+  ('1b583742-4396-4711-a416-c1ced5c985fa', 'RogueLike', 0, 22),
+  ('61d57667-be4f-452f-a3a5-9b1d9e8302f8', 'RPG', 0, 23),
+  ('a16c12c9-5318-402f-b72f-11fa63d43e0c', 'RPG Japo', 0, 24),
+  ('3d2c206e-b5b2-4da5-ac85-01064f40e043', 'RTS', 0, 25),
+  ('5d3d0115-451f-4f2a-b8f7-16a0f6b4db2a', 'Simulateur', 0, 26),
+  ('64d7d6ed-c204-4fb7-8308-a7e63085159d', 'Souls Like', 0, 27),
+  ('b6645ac8-c5f3-4e13-bbc1-000d772fbe08', 'Stratégie', 0, 28),
+  ('7f64ae6b-6203-4ad0-94f6-3feeffa7cadb', 'Survie', 0, 29),
+  ('79b43af3-689c-414d-aae2-24e46ea7213e', 'Suspense / Horreur', 0, 30),
+  ('45acd016-1698-40a5-b6bb-d5a8910b44d2', 'Tour par tour', 0, 31),
+  ('afc07693-e54c-41f4-82ec-11dabcebadff', 'TPS', 0, 32),
+  ('9a945be9-5725-4ab7-bdfe-1fbb3708e363', 'Zombies', 0, 33);
