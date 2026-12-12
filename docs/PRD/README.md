@@ -16,11 +16,12 @@ de route.
 | 01 | [Domaine](./phase-01-domain/PRD.md) | ✅ Terminée (révisée le 2026-12-12) | [LOG](./phase-01-domain/LOG.md) |
 | 02 | [Persistance](./phase-02-persistence/PRD.md) | ✅ Terminée | [LOG](./phase-02-persistence/LOG.md) |
 | 03 | [Use cases](./phase-03-use-cases/PRD.md) | ✅ Terminée | [LOG](./phase-03-use-cases/LOG.md) |
-| 04 | [Sauvegardes](./phase-04-backup/PRD.md) | 🚧 En cours : reste l'essai dans `tauri dev` | [LOG](./phase-04-backup/LOG.md) |
+| 04 | [Sauvegardes](./phase-04-backup/PRD.md) | ✅ Terminée | [LOG](./phase-04-backup/LOG.md) |
 | 05 | [Métadonnées (API)](./phase-05-api-providers/PRD.md) | ⏳ À faire | — |
 | 06 | [Fondations UI](./phase-06-ui-foundation/PRD.md) | ⏳ À faire | — |
 | 07 | [Vues principales](./phase-07-ui-main-views/PRD.md) | ⏳ À faire | — |
 | 08 | [Paramètres](./phase-08-ui-settings/PRD.md) | ⏳ À faire | — |
+| 09 | [Recette](./phase-09-recette/PRD.md) | ⏳ À faire | — |
 
 États possibles : ⏳ À faire · 🚧 En cours · ✅ Terminée · 🔁 En révision (une phase terminée
 dont le périmètre a changé ; elle repasse ✅ quand son LOG documente la révision).
@@ -30,7 +31,7 @@ dont le périmètre a changé ; elle repasse ✅ quand son LOG documente la rév
 ```
 00 → 01 → 02 → 03 ─┬─ 04 ──────────┐
                    ├─ 05 ──────┐   │
-                   └─ 06 ─→ 07 ┴─→ 08
+                   └─ 06 ─→ 07 ┴─→ 08 ─→ 09
 ```
 
 | Phase | Nécessite |
@@ -43,6 +44,7 @@ dont le périmètre a changé ; elle repasse ✅ quand son LOG documente la rév
 | 06 | 03 |
 | 07 | 05, 06 |
 | 08 | 04, 05, 07 |
+| 09 | 08 |
 
 En pratique, on avance dans l'ordre numérique : c'est un projet mené seul.
 
@@ -57,6 +59,10 @@ En pratique, on avance dans l'ordre numérique : c'est un projet mené seul.
    commandes. Un critère vérifié est **coché dans le `PRD.md`** tout de suite ; sa preuve
    (commande, résultat) va dans le `LOG.md`. Un critère non vérifié reste non coché, et le
    `LOG.md` dit pourquoi.
+   Les essais à la main dans l'application (`npm run tauri dev`) ne sont pas faits pendant les
+   phases 04 à 08 : chaque phase écrit ses scénarios dans le
+   [guide de recette](./phase-09-recette/GUIDE.md), joué en phase 09 sur l'application finale.
+   Ce qui peut être vérifié par un test automatique l'est.
 5. **Journaliser** dans `LOG.md` (modèle ci-dessous) et mettre à jour le tableau d'avancement.
 6. **Fusionner** dans `main` seulement quand la [définition de terminé](#définition-de-terminé)
    est atteinte.
@@ -113,7 +119,8 @@ Ce qui a été fait autrement que prévu, et pourquoi.
 
 ## Vérifications
 Sortie réelle de `npm run check`, `npm run test:coverage`, `npm run build`,
-et `npm run tauri dev` si la phase touche l'application.
+et `cargo test` si la phase touche `src-tauri/`. Les essais dans `npm run tauri dev` vont au
+guide de recette de la phase 09.
 
 ## Suites
 Idées et problèmes repérés, hors périmètre.

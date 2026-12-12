@@ -1,7 +1,9 @@
 # Phase 04 — Journal
 
-En cours depuis le 2026-12-12 : 5 critères sur 6 vérifiés. Reste l'essai dans
-`npm run tauri dev` (migration de test, et export ou import avec les vrais plugins).
+Terminée le 2026-12-12 : les 6 critères sont vérifiés, par des tests automatiques. Les essais
+manuels (migration de test, export et import avec les vrais plugins) sont reportés à la recette
+de la phase 09, scénarios R04-1 à R04-7 du
+[guide de recette](../phase-09-recette/GUIDE.md) (changement de périmètre validé).
 
 ## Résumé
 
@@ -65,15 +67,20 @@ créer la fenêtre qui les appliquera.
   files ». Il part de 30 anciennes sauvegardes, plus `export.json`, `auto_backup.json`,
   `pre-migration_…_v2.db` et `Auto_2020-….json`. Après un import, il reste les 29 plus récentes
   des anciennes, la nouvelle, et tous les autres fichiers.
-- [ ] Copie de la base avant migration, vérifiée dans `npm run tauri dev` : non vérifié. La
-  logique est couverte par 5 tests `cargo test` (`pre_migration_backup.rs`) :
+- [x] Copie de la base avant migration, critère modifié (essai manuel reporté en phase 09).
+  La copie est couverte par 5 tests `cargo test` (`pre_migration_backup.rs`) :
   - pas de base ;
   - base à jour ;
   - migration en attente (copie `pre-migration_…_v2.db` relue : elle contient les données) ;
   - base sans table de migrations ;
   - dossier impossible à créer.
-  L'essai dans l'application reste à faire.
-- [x] `npm run check` passe : 482 tests (sortie plus bas).
+  Le câblage est couvert par `src/tests/infrastructure/tauri-config.spec.ts` (6 tests) :
+  - fenêtre non créée par la config ;
+  - fenêtre créée dans `setup` après la copie ;
+  - même fichier de base que la webview ;
+  - copie dans `<appDataDir>/backups` ;
+  - capabilities limitées au dossier des sauvegardes.
+- [x] `npm run check` passe : 488 tests (sortie plus bas).
 
 ## Écarts avec le PRD
 
@@ -104,11 +111,11 @@ créer la fenêtre qui les appliquera.
 
 Lancées depuis `d:\SamPerso\Repos\NextGame` (PowerShell), sur la branche `phase/04-backup`.
 
-`npm run check` :
+`npm run check` (relancé à la clôture) :
 
 ```
- Test Files  29 passed (29)
-      Tests  482 passed (482)
+ Test Files  30 passed (30)
+      Tests  488 passed (488)
 ```
 
 `npm run test:coverage` (domaine, application et infrastructure) :
@@ -131,7 +138,8 @@ Dépendances (skill `dependency-compatibility`) :
 - crates `tauri-plugin-fs` 2.8.0 et `tauri-plugin-dialog` 2.9.0 sur `tauri` 2.13.0 ;
 - `npm audit` identique avant et après : 0 vulnérabilité en production, les 8 mêmes en dev.
 
-`npm run tauri dev` : pas encore lancé.
+`npm run tauri dev` : non lancé, essais reportés à la recette de la phase 09 (décision du
+propriétaire).
 
 **Piège rencontré** : lancés depuis Git Bash (`D:\…`, majuscule), tous les tests vitest
 échouent au chargement avec `Cannot read properties of undefined (reading 'config')`, même un
@@ -139,6 +147,10 @@ test trivial. Lancés depuis un shell en `d:\…`, ils passent. La casse de la l
 fait charger deux instances de vitest.
 
 ## Suites
+
+- La phase 09 (recette) est créée avec son guide ; les critères « vérifié à la main dans
+  `npm run tauri dev` » des phases 05 à 08 y sont reportés (changements de périmètre dans
+  leurs PRD).
 
 - Import en mode « compléter » (ajouter les jeux d'un fichier à la bibliothèque actuelle) :
   écarté de la V1 par le propriétaire. Il demanderait des règles de rapprochement (jeux par
