@@ -1,33 +1,32 @@
 /*
  * GameMetadataProvider Port
- * Defines the interface for game metadata providers
+ * A metadata API: RAWG or IGDB (implemented in phase 05)
  */
 
-import type { GameMetadata } from '../types/GameMetadata';
+import type { GameMetadata, MetadataProviderId } from '../types/GameMetadata';
+import type { MetadataCandidate } from '../types/MetadataCandidate';
 
 /**
- * Interface for game metadata provider operations
+ * A metadata API
  * @interface
  */
 interface GameMetadataProvider {
-  /**
-   * The name of the provider
-   */
-  readonly name: string;
+  /** Which API this is */
+  readonly id: MetadataProviderId;
 
   /**
-   * Searches for games by title
-   * @param title The game title to search for
-   * @returns Promise resolving to an array of game metadata
+   * Searches games by title
+   * @param title The title typed by the user
+   * @returns The candidates, for the user to choose from
    */
-  search(title: string): Promise<GameMetadata[]>;
+  search(title: string): Promise<MetadataCandidate[]>;
 
   /**
-   * Gets game metadata by external ID
-   * @param externalId The external ID of the game
-   * @returns Promise resolving to the game metadata or null if not found
+   * Gets the details of the candidate the user chose
+   * @param externalId The id of the game in this API
+   * @returns The metadata, or null if the API does not know this id
    */
-  getById(externalId: string): Promise<GameMetadata | null>;
+  getDetails(externalId: number): Promise<GameMetadata | null>;
 }
 
 export type { GameMetadataProvider };

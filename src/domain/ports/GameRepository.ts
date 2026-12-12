@@ -1,61 +1,52 @@
 /*
  * GameRepository Port
- * Defines the interface for game data persistence
+ * Persistence of the games (implemented in phase 02)
  */
 
 import type { Game } from '../entities/Game';
 
 /**
- * Interface for game data persistence operations
+ * Persistence of the games of both lists
  * @interface
  */
 interface GameRepository {
   /**
-   * Finds all games
-   * @returns Promise resolving to an array of games
+   * Finds all games, owned and wish list
    */
   findAll(): Promise<Game[]>;
 
   /**
-   * Finds a game by ID
-   * @param id The game ID
-   * @returns Promise resolving to the game or null if not found
+   * Finds a game by id
+   * @param id The game id
+   * @returns The game, or null if it does not exist
    */
   findById(id: string): Promise<Game | null>;
 
   /**
-   * Finds games by ownership status
-   * @param owned Whether to find owned or unowned games
-   * @returns Promise resolving to an array of games
-   */
-  findByOwned(owned: boolean): Promise<Game[]>;
-
-  /**
-   * Saves a game
+   * Inserts or updates a game
    * @param game The game to save
-   * @returns Promise resolving when complete
    */
   save(game: Game): Promise<void>;
 
   /**
-   * Saves multiple games
+   * Inserts or updates several games atomically: all are saved or none is
+   * (a renumbering touches several games at once)
    * @param games The games to save
-   * @returns Promise resolving when complete
    */
-  saveAll(games: Game[]): Promise<void>;
+  saveAll(games: readonly Game[]): Promise<void>;
 
   /**
-   * Deletes a game by ID
-   * @param id The game ID to delete
-   * @returns Promise resolving when complete
+   * Deletes a game. Does nothing if it does not exist.
+   * @param id The game id
    */
   delete(id: string): Promise<void>;
 
   /**
-   * Deletes all games
-   * @returns Promise resolving when complete
+   * Replaces every game atomically by the given ones (backup import and restore):
+   * on failure, the previous games are kept
+   * @param games The new content of the collection
    */
-  deleteAll(): Promise<void>;
+  replaceAll(games: readonly Game[]): Promise<void>;
 }
 
 export type { GameRepository };
