@@ -44,4 +44,11 @@ Interface (phase 08), import du classeur Excel, chiffrement, compression, cloud.
 
 ## Changements de périmètre
 
-Aucun.
+| Date | Changement | Raison |
+|---|---|---|
+| 2026-12-12 | L'import et la restauration remplacent les jeux **et** les trois listes dans une seule transaction, via un nouveau port `DataSnapshotRepository` (`readAll`, `replaceAll`). Une entrée de liste absente du fichier disparaît. `GameRepository.replaceAll` est retiré | Les jeux référencent les listes par identifiant (clés étrangères) : on ne peut pas remplacer les uns sans les autres. Une restauration remet un état complet ; l'état d'avant reste dans la sauvegarde automatique. Validé par le propriétaire du projet |
+| 2026-12-12 | Un seul port applicatif, `BackupFile`, pour le fichier choisi par l'utilisateur : il lit ou écrit le fichier, le convertit en JSON et le valide (Zod en infrastructure). Les use cases ne manipulent que des `DataSnapshot` | L'application n'importe pas `infrastructure/`. Validé par le propriétaire du projet |
+| 2026-12-12 | Un fichier est refusé en entier, avec un message qui nomme le problème, s'il contient une référence vers une plateforme, une source ou un genre absent, un identifiant en double, un libellé en double dans une liste ou des rangs non contigus. Aucune renumérotation | « Valider tout, jamais d'import partiel » (data-safety.md). Validé par le propriétaire du projet |
+| 2026-12-12 | Si la copie de la base avant migration échoue, une boîte de dialogue native donne le chemin et la cause, puis l'application se ferme sans ouvrir la base | En release il n'y a pas de console : une erreur de démarrage serait invisible. Validé par le propriétaire du projet |
+| 2026-12-12 | En développement seulement, les use cases de sauvegarde sont exposés sur `window.__nextgame` | Seul moyen de vérifier les permissions fs et dialog dans `npm run tauri dev` avant la phase 08. Validé par le propriétaire du projet |
+| 2026-12-12 | L'import ne fait que **remplacer** la bibliothèque. Un mode « compléter » est écarté de la V1 | Décision du propriétaire du projet ; noté dans les Suites du LOG |

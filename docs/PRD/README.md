@@ -16,7 +16,7 @@ de route.
 | 01 | [Domaine](./phase-01-domain/PRD.md) | ✅ Terminée (révisée le 2026-12-12) | [LOG](./phase-01-domain/LOG.md) |
 | 02 | [Persistance](./phase-02-persistence/PRD.md) | ✅ Terminée | [LOG](./phase-02-persistence/LOG.md) |
 | 03 | [Use cases](./phase-03-use-cases/PRD.md) | ✅ Terminée | [LOG](./phase-03-use-cases/LOG.md) |
-| 04 | [Sauvegardes](./phase-04-backup/PRD.md) | ⏳ À faire | — |
+| 04 | [Sauvegardes](./phase-04-backup/PRD.md) | 🚧 En cours | [LOG](./phase-04-backup/LOG.md) |
 | 05 | [Métadonnées (API)](./phase-05-api-providers/PRD.md) | ⏳ À faire | — |
 | 06 | [Fondations UI](./phase-06-ui-foundation/PRD.md) | ⏳ À faire | — |
 | 07 | [Vues principales](./phase-07-ui-main-views/PRD.md) | ⏳ À faire | — |
