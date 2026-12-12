@@ -113,6 +113,19 @@ Elles doivent passer avant chaque commit et ne demandent pas Rust.
 > cas du terminal VS Code), Vitest plante avec `Cannot read properties of undefined (reading
 > 'config')`. Ouvrir le dossier avec la lettre en majuscule (`cd D:\...`) corrige le problème.
 
+## Base de données : changer le schéma
+
+Le schéma est dans `src/infrastructure/database/schema.ts`. Après une modification :
+
+```bash
+npm run db:generate    # drizzle-kit écrit une migration SQL dans src/infrastructure/database/migrations/
+```
+
+Puis déclarer le nouveau fichier dans `src-tauri/src/migrations.rs` (le plugin SQL l'applique au
+démarrage de l'application) ; les tests des repositories appliquent les mêmes fichiers. Une
+migration de données s'écrit à la main : `npx drizzle-kit generate --custom --name <nom>`.
+Une migration déjà livrée ne se modifie jamais.
+
 ## Build
 
 ### Frontend seul
