@@ -179,7 +179,7 @@ npm run tauri build -- --debug
 | `webkit2gtk-4.1: not installed` | Installer les dépendances Linux de votre distribution. |
 | `rustc: not installed` ou `cargo: command not found` | Installer Rust avec `rustup`, puis redémarrer le terminal. |
 | `rustc 1.xx is not supported by the following packages` | Rust trop ancien : `rustup update stable` (1.94 minimum). |
-| `failed to run 'cargo metadata'` | Cargo n'est pas dans le `PATH` : corriger l'installation de Rust. |
+| `failed to run 'cargo metadata'` | Cargo n'est pas dans le `PATH` du terminal. Si `rustc --version` répond dans un terminal neuf, le terminal en cause a été ouvert avant l'installation de Rust (cas de VS Code, qui ne relit le `PATH` qu'au redémarrage complet) : fermer toutes les fenêtres de VS Code, ou recharger le `PATH` dans le terminal (PowerShell) avec `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`. Sinon, corriger l'installation de Rust. |
 | `The frontendDist configuration is set to "../build" but this path doesn't exist` | Lancer `npm run build`, ou `npm run tauri build` qui le fait. |
 | `Cannot find base config file "./.svelte-kit/tsconfig.json"` | Lancer `npm install` (ou `npx svelte-kit sync`). |
 | Build qui échoue sur `src-tauri/icons/icon.png` manquant | Générer les icônes : `npx tauri icon chemin/vers/icone.png` (1024×1024 minimum). |
