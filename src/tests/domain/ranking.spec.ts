@@ -7,6 +7,8 @@ import { describe, it, expect } from 'vitest';
 import { rankGames } from '../../domain/services/ranking.service';
 import { createMetascore } from '../../domain/value-objects/Metascore';
 import { createMinutes } from '../../domain/value-objects/Minutes';
+import { ValidationError } from '../../domain/errors/ValidationError';
+import type { Game } from '../../domain/entities/Game';
 import { makeGame as makeValidGame, rank } from './gameFactory';
 
 /**
@@ -49,6 +51,53 @@ describe('rankGames', () => {
       const game = makeGame({ manualRank: rank(5), owned: false });
       const result = rankGames([game]);
       expect(result[0].finalScore).toBe(10); // 5 * 2 = 10
+    });
+  });
+
+  describe('Example of ranking-rules.md', () => {
+    it('ranks A, B, C, E, D', () => {
+      const games = [
+        makeGame({ id: id(4), title: 'D', owned: false, manualRank: rank(2) }), // score 4
+        makeGame({ id: id(5), title: 'E', owned: true, manualRank: rank(3) }), // score 3
+        makeGame({ id: id(3), title: 'C', owned: false, manualRank: rank(1) }), // score 2
+        makeGame({ id: id(2), title: 'B', owned: true, manualRank: rank(2) }), // score 2
+        makeGame({ id: id(1), title: 'A', owned: true, manualRank: rank(1) }), // score 1
+      ];
+
+      const result = rankGames(games);
+
+      expect(result.map((entry) => entry.game.title)).toEqual(['A', 'B', 'C', 'E', 'D']);
+      expect(result.map((entry) => entry.finalScore)).toEqual([1, 2, 2, 3, 4]);
+      expect(result.map((entry) => entry.position)).toEqual([1, 2, 3, 4, 5]);
+    });
+  });
+
+  describe('Rankable games only', () => {
+    it.each(['finished', 'abandoned'] as const)('leaves %s games out of the result', (status) => {
+      const ranked = makeGame({ id: id(1), manualRank: rank(2) });
+      const done = makeGame({ id: id(2), status, manualRank: null });
+
+      const result = rankGames([done, ranked]);
+
+      expect(result.map((entry) => entry.game.id)).toEqual([id(1)]);
+      expect(result[0].position).toBe(1);
+    });
+
+    it.each(['todo', 'started', 'playing', 'later'] as const)('ranks %s games', (status) => {
+      expect(rankGames([makeGame({ status })])).toHaveLength(1);
+    });
+
+    it('returns an empty result when every game is finished or abandoned', () => {
+      const games = [
+        makeGame({ id: id(1), status: 'finished', manualRank: null }),
+        makeGame({ id: id(2), status: 'abandoned', manualRank: null }),
+      ];
+      expect(rankGames(games)).toEqual([]);
+    });
+
+    it('throws on a rankable game without rank instead of ignoring it', () => {
+      const corrupted: Game = { ...makeGame(), manualRank: null };
+      expect(() => rankGames([corrupted])).toThrow(ValidationError);
     });
   });
 
@@ -181,6 +230,18 @@ describe('rankGames', () => {
       const result2 = rankGames(games);
       
       expect(result1).toEqual(result2);
+    });
+
+    it('does not modify the games themselves', () => {
+      const games = [
+        makeGame({ id: id(1), manualRank: rank(2), owned: false }),
+        makeGame({ id: id(2), status: 'finished', manualRank: null }),
+      ];
+      const snapshot = structuredClone(games);
+
+      rankGames(games);
+
+      expect(games).toEqual(snapshot);
     });
 
     it('does not mutate input array', () => {
