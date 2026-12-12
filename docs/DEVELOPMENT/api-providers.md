@@ -1,149 +1,55 @@
-# API Providers — NextGame
+# Fournisseurs de métadonnées — NextGame
 
-> Les APIs gaming changent, meurent, ou limitent leur accès. L'interface `GameMetadataProvider` isole le domaine de ces aléas.
+Tous les appels passent par `tauri-plugin-http` (pas de CORS, URLs autorisées dans
+`src-tauri/capabilities/`). Chaque réponse est validée avec Zod avant d'être transformée en
+objet du domaine. Les règles d'enrichissement (choix du candidat par l'utilisateur, champs vides
+seulement) sont dans [domain-model.md](../REFERENCE/domain-model.md#règles-denrichissement-des-métadonnées).
 
----
+| Fournisseur | Rôle | Obligatoire | Fournit |
+|---|---|---|---|
+| RAWG | Principal | Non, mais recommandé | Metascore, jaquette, date de sortie, état TBA, `rawgId` |
+| IGDB | Complément | Non | Jaquette et date de sortie quand RAWG ne les a pas, `igdbId` |
+| HowLongToBeat | Durées | Non | Main, Main + Extra, Completionist |
 
-## Principe
+Sans clé ni connexion, l'application reste entièrement utilisable : tout se saisit à la main.
 
-Le domaine définit un **port** (`GameMetadataProvider`).
-L'infrastructure fournit des **adapters** (RAWG, IGDB, HLTB).
+## RAWG
 
-```
-domain/ports/GameMetadataProvider  ←  interface (contrat)
-infrastructure/api/rawg/           ←  RAWGProvider
-infrastructure/api/igdb/           ←  IGDBProvider
-infrastructure/api/hltb/           ←  HLTBProvider
-```
+- Clé gratuite à créer sur https://rawg.io/apidocs, saisie dans les paramètres.
+- Recherche : `GET https://api.rawg.io/api/games?key=<clé>&search=<titre>&page_size=10`.
+- Détail : `GET https://api.rawg.io/api/games/<id>?key=<clé>`.
+- La clé passe **dans l'URL**, pas dans un en-tête.
+- Champs utilisés : `id`, `name`, `released`, `tba`, `background_image`, `metacritic`.
+- Les conditions d'utilisation de RAWG demandent de le citer comme source, avec un lien :
+  à afficher dans l'interface (fiche du jeu ou page « À propos »).
 
----
+## IGDB
 
-## Interface principale
+- Demande un **Client ID et un Client Secret Twitch** : application à créer sur
+  https://dev.twitch.tv/console. L'utilisateur saisit ses propres identifiants ; aucun secret
+  n'est livré dans l'application.
+- Jeton : `POST https://id.twitch.tv/oauth2/token?client_id=…&client_secret=…&grant_type=client_credentials`.
+  Il expire (environ 60 jours) : le stocker avec sa date d'expiration et le renouveler
+  automatiquement quand il expire ou qu'une requête renvoie 401.
+- Requêtes : `POST https://api.igdb.com/v4/games` avec les en-têtes `Client-ID` et
+  `Authorization: Bearer <jeton>`, corps en syntaxe Apicalypse
+  (`search "<titre>"; fields name, first_release_date, cover.image_id; limit 10;`).
+- `first_release_date` est un timestamp Unix en secondes. Jaquette :
+  `https://images.igdb.com/igdb/image/upload/t_cover_big/<image_id>.jpg`.
+- Limite : 4 requêtes par seconde.
 
-```ts
-// domain/ports/GameMetadataProvider.ts
+## HowLongToBeat
 
-interface GameMetadata {
-  title: string
-  platform?: string
-  genres?: string[]
-  metascore?: number
-  releaseYear?: number
-  coverUrl?: string
-  description?: string
-  externalId?: string
-  source: string  // "rawg" | "igdb" | "hltb"
-}
+- **Pas d'API officielle.** Le site a une recherche interne dont le format change sans
+  préavis ; le classeur Excel passait par un petit serveur Python local pour la même raison.
+- L'adaptateur est isolé dans `src/infrastructure/api/hltb/` pour pouvoir être réparé seul.
+  Quand il échoue, l'utilisateur voit un message clair (« HowLongToBeat ne répond pas comme
+  prévu, saisissez les durées à la main ») et l'erreur est journalisée.
+- Les durées arrivent en heures décimales : conversion en minutes entières ; `0` devient `null`.
 
-interface GameMetadataProvider {
-  readonly name: string
-  search(title: string): Promise<GameMetadata[]>
-  getById(externalId: string): Promise<GameMetadata | null>
-}
-```
+## Cache
 
----
-
-## Interface HLTB (spécialisée)
-
-```ts
-// domain/ports/HLTBProvider.ts
-
-interface HLTBData {
-  title: string
-  mainStory: number | null        // minutes
-  mainExtra: number | null        // minutes
-  completionist: number | null    // minutes
-}
-
-interface HLTBProvider {
-  search(title: string): Promise<HLTBData[]>
-}
-```
-
----
-
-## Adapters prévus
-
-### RAWGProvider
-- API gratuite, clé API simple (inscription sur rawg.io)
-- Bonne couverture générale
-
-```ts
-// infrastructure/api/rawg/RAWGProvider.ts
-class RAWGProvider implements GameMetadataProvider {
-  readonly name = 'rawg'
-  constructor(private readonly apiKey: string) {}
-  async search(title: string): Promise<GameMetadata[]> { /* ... */ }
-  async getById(id: string): Promise<GameMetadata | null> { /* ... */ }
-}
-```
-
-### IGDBProvider
-- Gratuit, nécessite Twitch OAuth (Client ID + token)
-- Très complet, recommandé pour les données riches
-
-```ts
-// infrastructure/api/igdb/IGDBProvider.ts
-class IGDBProvider implements GameMetadataProvider {
-  readonly name = 'igdb'
-  constructor(private readonly clientId: string, private readonly accessToken: string) {}
-  async search(title: string): Promise<GameMetadata[]> { /* ... */ }
-  async getById(id: string): Promise<GameMetadata | null> { /* ... */ }
-}
-```
-
-### HLTBProvider
-- API non officielle de howlongtobeat.com
-- Spécialisée dans les durées de jeu
-
-```ts
-// infrastructure/api/hltb/HLTBProvider.ts
-class HLTBProviderImpl implements HLTBProvider {
-  async search(title: string): Promise<HLTBData[]> { /* ... */ }
-}
-```
-
----
-
-## Gestion des erreurs
-
-Chaque adapter doit gérer :
-- **Timeout** → mode offline graceful, pas de crash
-- **Rate limit** → retry avec backoff exponentiel
-- **Erreur d'auth** → message clair à l'utilisateur
-
-```ts
-// shared/utils/apiError.ts
-class ProviderUnavailableError extends Error {
-  constructor(public readonly providerName: string, cause: unknown) {
-    super(`Provider ${providerName} unavailable`)
-    this.cause = cause
-  }
-}
-```
-
----
-
-## Configuration des clés API
-
-Stockage local dans `appDataDir` (dossier Tauri), jamais en dur dans le code.
-
-```ts
-// infrastructure/config/ApiConfig.ts
-interface ApiConfig {
-  rawgApiKey?: string
-  igdbClientId?: string
-  igdbAccessToken?: string
-}
-```
-
----
-
-## Statut des providers
-
-| Provider | Auth | Données | Statut |
-|----------|------|---------|--------|
-| RAWG | Clé API simple | Généraliste | 🟡 Planifié |
-| IGDB | Twitch OAuth | Très complètes | 🟡 Planifié |
-| HLTB | Aucune | Durées uniquement | 🟡 Planifié |
+Pas de table de cache séparée : les valeurs récupérées sont enregistrées **sur le jeu**, ce qui
+évite de rappeler l'API (comme l'onglet HLTBCache de l'Excel). Un bouton « Rafraîchir » relance
+la recherche pour un jeu et affiche, champ par champ, la valeur actuelle et la valeur trouvée :
+l'utilisateur coche celles à remplacer.
