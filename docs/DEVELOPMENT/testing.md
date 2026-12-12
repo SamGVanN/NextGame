@@ -15,7 +15,7 @@
 | `domain/` | Appels directs des fonctions | Aucune |
 | `application/` | Use case branché sur des **implémentations en mémoire** des ports (`InMemoryGameRepository`…) écrites dans `src/tests/fakes/` | Fakes typés par le port, pas de `vi.fn()` déguisé en port |
 | `infrastructure/` (SQL) | Vrai SQLite en mémoire : `better-sqlite3` derrière le driver Drizzle `sqlite-proxy`, donc le même code que dans l'app | Aucune |
-| `infrastructure/` (API) | Réponses JSON enregistrées dans `src/tests/fixtures/`, servies par un faux client HTTP | Faux client HTTP |
+| `infrastructure/` (API) | Réponses JSON enregistrées dans `src/tests/fixtures/` (script `scripts/record-api-fixtures.mjs`, voir [api-providers.md](./api-providers.md#fixtures-des-tests)), servies par un faux client HTTP (`FakeHttp`) | Faux client HTTP |
 | `presentation/` | Tests de composants ciblés sur la logique d'affichage (outillage choisi en phase 06) | Use cases simulés |
 
 ## Couverture

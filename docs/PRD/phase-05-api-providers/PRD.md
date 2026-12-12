@@ -47,13 +47,13 @@ genres venant des API.
 
 - [ ] Chaque fournisseur est testé avec des réponses enregistrées (`src/tests/fixtures/`),
   sans réseau : résultat normal, aucun résultat, réponse invalide, erreur HTTP.
-- [ ] `applyMetadata` ne modifie aucun champ déjà rempli qui n'est pas coché (test dédié).
-- [ ] Le jeton IGDB expiré est renouvelé automatiquement (test avec horloge simulée).
-- [ ] Sans clé configurée, `searchMetadata` renvoie une erreur qui dit quoi configurer.
-- [ ] Un scénario « recherche RAWG réelle, sans blocage CORS » est ajouté à la section
+- [x] `applyMetadata` ne modifie aucun champ déjà rempli qui n'est pas coché (test dédié).
+- [x] Le jeton IGDB expiré est renouvelé automatiquement (test avec horloge simulée).
+- [x] Sans clé configurée, `searchMetadata` renvoie une erreur qui dit quoi configurer.
+- [x] Un scénario « recherche RAWG réelle, sans blocage CORS » est ajouté à la section
   Phase 05 du [guide de recette](../phase-09-recette/GUIDE.md).
-- [ ] Les clés n'apparaissent dans aucun log.
-- [ ] `npm run check` passe.
+- [x] Les clés n'apparaissent dans aucun log.
+- [x] `npm run check` passe.
 
 ## Changements de périmètre
 

@@ -101,6 +101,11 @@ un test dès la phase 02 (voir le PRD 02) avant d'être considérée comme acqui
 
 ## Clés d'API
 
-Stockées en clair dans `settings.json`, dans le dossier de données de l'utilisateur. Ce n'est
-pas un stockage chiffré ; c'est acceptable pour des clés personnelles gratuites. Elles ne sont
-jamais écrites dans les logs, les backups ou le dépôt.
+Stockées en clair dans `settings.json`, dans le dossier de données de l'utilisateur, sous la
+clé `apiAccess` : clé RAWG, Client ID et Client Secret IGDB, et le dernier jeton IGDB avec sa
+date d'expiration. Ce n'est pas un stockage chiffré ; c'est acceptable pour des clés
+personnelles gratuites. Elles ne sont jamais écrites dans les logs, les messages d'erreur, les
+backups ou le dépôt (voir [api-providers.md](./api-providers.md#erreurs-et-secrets)).
+
+Le fichier est vérifié à la lecture : s'il est abîmé, l'erreur nomme les champs en cause (jamais
+leurs valeurs) et demande de ressaisir les clés ; les enregistrer remplace le fichier.

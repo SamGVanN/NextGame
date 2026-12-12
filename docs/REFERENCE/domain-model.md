@@ -170,14 +170,17 @@ Le domaine définit les contrats ; l'infrastructure les implémente.
 |---|---|---|
 | `GameRepository` | `findAll`, `findById`, `save`, `saveAll` (atomique), `delete` (`replaceAll` retiré en phase 04 au profit de `DataSnapshotRepository`) | 02 |
 | `ReferenceListRepository` | Pour une liste donnée : `findAll({ includeArchived })`, `findById`, `save`, `saveAll` (atomique, pour réordonner ; ajouté en phase 03). Pas de `delete` | 02 |
-| `GameMetadataProvider` | `search(title)` → candidats ; `getDetails(externalId)` → métadonnées. Implémenté par RAWG et IGDB | 05 |
+| `GameMetadataProvider` | `search(title)` → candidats, chacun avec toutes ses métadonnées (Metascore, jaquette, date, état de sortie proposé). Implémenté par RAWG et IGDB (`getDetails` retiré en phase 05 : inutile) | 05 |
 | `DurationProvider` | `search(title)` → candidats avec durées en minutes. Implémenté par HLTB | 05 |
 | `DataSnapshotRepository` | `readAll` : les trois listes (archivées comprises) et tous les jeux, en un `DataSnapshot` ; `replaceAll` : remplace les quatre d'un coup, de façon atomique (import et restauration). Une entrée de liste absente du snapshot disparaît | 04 |
 | `BackupStorage` | Sauvegardes automatiques, par nom : écrire, lister, lire et supprimer des `DataSnapshot` (la suppression sert à la rotation) | 04 |
 
-Un port technique de la couche application complète ces ports : `BackupFile`
-(`src/application/ports/`), qui lit ou écrit un `DataSnapshot` dans le fichier choisi par
-l'utilisateur (export et import manuels).
+Des ports techniques de la couche application complètent ces ports (`src/application/ports/`) :
+
+- `BackupFile` : lit ou écrit un `DataSnapshot` dans le fichier choisi par l'utilisateur
+  (export et import manuels) ;
+- `SettingsRepository` : les paramètres, c'est-à-dire l'accès aux API (phase 05) ;
+- `Logger` : le journal de l'application, qui ne reçoit jamais une clé (phase 05).
 
 Les règles qui portent sur plusieurs objets d'un snapshot (identifiants et libellés uniques,
 références présentes, rangs contigus) sont vérifiées par `assertConsistentSnapshot`
@@ -194,7 +197,14 @@ Les signatures exactes vivent dans `src/domain/ports/` : le code fait foi pour l
 - L'enrichissement ne remplit automatiquement que les champs **vides**. Une valeur existante
   n'est remplacée que si l'utilisateur le demande explicitement, champ par champ (c'était la
   règle « saisie manuelle prioritaire » du Metascore dans l'Excel).
+- Une API ne vide jamais un champ : une valeur qu'elle ne connaît pas laisse le champ tel quel,
+  même coché.
+- L'état de sortie n'est jamais vide : la valeur proposée (`tba` quand RAWG l'indique) ne
+  s'applique que si sa case est cochée. Le titre n'est jamais modifié par une API.
 - Plateformes, sources et genres ne sont jamais remplis par une API : ils suivent la
   taxonomie de l'utilisateur.
+
+Ces règles sont une fonction pure du domaine : `pickEnrichment`
+(`src/domain/services/enrichment.service.ts`).
 
 Voir [api-providers.md](../DEVELOPMENT/api-providers.md).

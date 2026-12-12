@@ -1,30 +1,145 @@
 # Phase 05 — Journal
 
-En cours depuis le 2026-12-12.
+En cours depuis le 2026-12-12. Restent : enregistrer les vraies fixtures RAWG et IGDB, et
+décider du sort de HowLongToBeat (voir « Reste à faire »).
 
 ## Résumé
 
-Décisions de conception validées par le propriétaire avant de coder : voir « Changements de
-périmètre » du PRD.
+- RAWG sert à la recherche et à l'ajout des jeux (`searchMetadata`).
+- IGDB complète un jeu à la demande (`searchIgdbMetadata`).
+- `applyMetadata` remplit les champs vides et ne remplace que les champs cochés, selon la règle
+  pure `pickEnrichment` du domaine.
+- Les paramètres (clés, jeton IGDB) sont dans `tauri-plugin-store` et vérifiés à la lecture.
+  Ils passent par `getProviderSettings` et `saveProviderSettings`.
+- `testProviderConnection` renvoie la nature de l'échec.
+- Les échecs deviennent des `ProviderError` journalisées, sans clé, secret ni jeton.
+
+Les décisions de conception sont dans « Changements de périmètre » du PRD. Deux d'entre elles
+ont été resserrées en cours de route par le propriétaire : RAWG seul pour la recherche, IGDB en
+complément manuel.
 
 ## Critères d'acceptation
 
-- [ ] Fixtures sans réseau pour chaque fournisseur — non vérifié : à faire.
-- [ ] `applyMetadata` ne modifie aucun champ rempli non coché — non vérifié : à faire.
-- [ ] Jeton IGDB expiré renouvelé — non vérifié : à faire.
-- [ ] Sans clé, erreur qui dit quoi configurer — non vérifié : à faire.
-- [ ] Scénario RAWG réel dans le guide de recette — non vérifié : à faire.
-- [ ] Clés absentes des logs — non vérifié : à faire.
-- [ ] `npm run check` passe — non vérifié : à faire.
+- [ ] Fournisseurs testés avec des réponses enregistrées, sans réseau. **Non coché** :
+  - RAWG (`rawg-provider.spec.ts`, 21 tests) et IGDB (`igdb-provider.spec.ts`, 33 tests)
+    couvrent les quatre cas : résultat normal, aucun résultat, réponse invalide, erreur HTTP.
+    Ils couvrent aussi réseau absent et clé absente, avec `FakeHttp`.
+  - Mais les fixtures sont **provisoires**, écrites à la main d'après la documentation. Le
+    script `scripts/record-api-fixtures.mjs` doit être lancé par le propriétaire avec ses
+    clés (décision validée).
+  - HowLongToBeat n'est pas fait : voir « Reste à faire ».
+- [x] `applyMetadata` ne modifie aucun champ rempli non coché :
+  - test « never changes a filled field that is not ticked: only the empty ones are filled »
+    de `src/tests/application/use-cases/metadata.spec.ts`. Le jeu y a Metascore, jaquette,
+    date, état de sortie et durée remplis ; seul `rawgId`, vide, change ;
+  - complété par `src/tests/domain/enrichment.spec.ts` (7 tests) ;
+  - contre-épreuve : en remplaçant la condition de `pickEnrichment` par un remplacement
+    systématique, 3 tests de `metadata.spec.ts` échouent.
+- [x] Jeton IGDB expiré renouvelé, avec une horloge simulée (`igdb-provider.spec.ts`) :
+  - « is renewed automatically once the clock passes its expiry, and kept before » ;
+  - les bornes de la marge de 60 s ;
+  - le renouvellement après un 401.
+  Contre-épreuve : sans contrôle d'expiration, 3 tests échouent.
+- [x] Sans clé, erreur qui dit quoi configurer :
+  - RawgProvider : « No RAWG API key: create a free one on https://rawg.io/apidocs, then
+    enter it in Settings », sans aucune requête envoyée (`rawg-provider.spec.ts`) ;
+  - `searchMetadata` transmet cette erreur telle quelle (`metadata.spec.ts`) ;
+  - même chose pour IGDB.
+- [x] Scénario RAWG réel dans le guide de recette : R05-1 (recherche réelle, sans CORS), plus
+  R05-2 à R05-4 (clé absente, clé fausse, réseau coupé, champs vides seulement, jeton IGDB
+  expiré).
+- [x] Clés absentes des logs et des messages :
+  - tests « keeps the key out of every message and log » (RAWG, 4 cas) et « keeps the secret
+    and the tokens out of every message and log » (IGDB, 4 cas), avec `MemoryLogger` ;
+  - `hideSecrets` testé sous ses trois formes (brute, URI, formulaire) ;
+  - contre-épreuve : sans `hideSecrets`, 9 tests échouent.
+  À refaire après l'enregistrement des fixtures : `grep` des clés réelles sur
+  `src/tests/fixtures/`.
+- [x] `npm run check` passe : 604 tests (sortie plus bas).
 
 ## Écarts avec le PRD
 
-Aucun pour l'instant.
+- **Fuite trouvée et corrigée pendant les tests** : le message de l'analyseur JSON de V8 cite
+  le début du corps, tronqué (`Unexpected token 'e', "test-rawg-k"... is not valid JSON`). Un
+  préfixe de clé échappait ainsi à l'effacement. Le message de l'analyseur n'est plus repris.
+- Vérification du code des plugins avant de coder :
+  - `tauri-plugin-http` 2.10.0, `src/error.rs` : les erreurs `reqwest` et « url not allowed on
+    the configured scope: {0} » citent l'URL, d'où l'effacement des secrets ;
+  - même plugin, `src/commands.rs` : sans configuration de portée des redirections, une
+    redirection peut quitter les domaines autorisés. Les appels passent donc
+    `maxRedirections: 0` ;
+  - `tauri-plugin-store` 2.5.1, `src/store.rs` : un chemin relatif est résolu dans
+    `BaseDirectory::AppData`, donc `<appDataDir>/settings.json`, comme le dit data-safety.md.
+- Ajouts que le PRD ne liste pas :
+  - `ApiClient` (`src/infrastructure/api/apiClient.ts`) ;
+  - `ConsoleLogger` ;
+  - la règle de domaine `enrichment.service.ts` ;
+  - `scripts/record-api-fixtures.mjs` ;
+  - les doublures `FakeHttp`, `FakeMetadataProvider`, `InMemorySettingsRepository`,
+    `MemoryLogger`.
+- `GameMetadata` gagne `releaseState` (état proposé), et `MetadataCandidate` étend
+  `GameMetadata`.
+- Un fichier `settings.json` abîmé : `getProviderSettings` le signale ; `saveProviderSettings`
+  le remplace par les valeurs saisies, comme le demande le message.
+- `testProviderConnection` fait une vraie recherche (« Tetris ») : c'est la façon la plus sûre
+  de vérifier la clé et le jeton.
+- Une réponse HTTP 429 ou 5xx est classée `unexpected_response`.
+- Les messages restent en anglais (traduction en phase 06).
 
-## Vérifications
+## Reste à faire
 
-À venir.
+1. **Fixtures réelles** : lancer `scripts/record-api-fixtures.mjs` (commande dans
+   api-providers.md), puis adapter les valeurs attendues des tests et vérifier qu'aucune clé
+   n'est dans `src/tests/fixtures/`.
+2. **HowLongToBeat, décision du propriétaire** (prévue au PRD) :
+   - la recherche interne du site est désormais protégée par un jeton anti-robots
+     (`/api/search/site/init`, puis `POST /api/search/site` avec `x-auth-token`, constaté le
+     2026-12-12 dans le code du site) ;
+   - l'appel automatisé de cette recherche a été refusé pendant la session ;
+   - `searchDurations`, `applyDurations` et `HltbProvider` ne sont donc pas écrits. La règle
+     `pickEnrichment` couvre déjà les durées.
+
+## Vérifications (2026-12-12)
+
+Lancées depuis `d:\SamPerso\Repos\NextGame` (PowerShell), sur la branche
+`phase/05-api-providers`.
+
+`npm run check` :
+
+```
+ Test Files  38 passed (38)
+      Tests  604 passed (604)
+```
+
+`npm run test:coverage` (domaine, application et infrastructure) :
+
+```
+Statements   : 100% ( 803/803 )
+Branches     : 100% ( 411/411 )
+Functions    : 100% ( 268/268 )
+Lines        : 100% ( 702/702 )
+```
+
+`npm run build` : « Wrote site to "build" ✔ done ».
+
+`cargo check` : aucun avertissement ; `tauri-build` valide les permissions HTTP et Store.
+`cargo test` : 5 tests passés.
+
+Dépendances (skill `dependency-compatibility`) :
+- `@tauri-apps/plugin-http` 2.10.0 dépend de `@tauri-apps/api` ^2.13.0, et
+  `@tauri-apps/plugin-store` 2.5.1 de ^2.12.0 ; la version installée est 2.13.0 ;
+- crates `tauri-plugin-http` 2.10.0 et `tauri-plugin-store` 2.5.1, sur `tauri` 2.13.0
+  (`cargo tree -i tauri`) ;
+- `npm audit` identique avant et après : 0 vulnérabilité en production, les 8 mêmes en dev
+  (1 faible, 6 modérées, 1 élevée).
+
+`npm run tauri dev` : non lancé, essais reportés à la recette de la phase 09 (R05-1 à R05-4).
 
 ## Suites
 
-Aucune pour l'instant.
+- Un fichier de log persistant (`tauri-plugin-log`) : aujourd'hui, le journal ne va que dans la
+  console de la webview, perdue à la fermeture.
+- `ProviderError` pour une réponse « Twitch » porte le libellé IGDB (« IGDB answered HTTP
+  500 ») : suffisant pour l'utilisateur, à affiner si besoin.
+- Un candidat RAWG suffit à `addGame` (titre, Metascore, jaquette, date, `rawgId`, état) : la
+  phase 07 assemble les deux ; un use case dédié n'a pas été jugé utile.
