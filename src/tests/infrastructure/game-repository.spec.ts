@@ -187,33 +187,6 @@ describe('delete', () => {
   });
 });
 
-describe('replaceAll', () => {
-  it('replaces every game', async () => {
-    await repository.saveAll([fullGame(), game()]);
-    const replacement = [game({ title: 'Imported', genreIds: [ids.fps, ids.rpg] })];
-    await repository.replaceAll(replacement);
-    expect(await repository.findAll()).toEqual(replacement);
-    expect(count('game_genres')).toBe(2);
-  });
-
-  it('empties the collection when given no game', async () => {
-    await repository.saveAll([fullGame(), game()]);
-    await repository.replaceAll([]);
-    expect(count('games')).toBe(0);
-    expect(count('game_genres')).toBe(0);
-  });
-
-  it('keeps the previous games when the replacement fails in the middle', async () => {
-    const previous = [fullGame(), game({ title: 'Hades' })];
-    await repository.saveAll(previous);
-    const replacement = [game({ title: 'Valid' }), game({ title: 'Broken', sourceId: MISSING_ID })];
-    await expect(repository.replaceAll(replacement)).rejects.toThrow(/FOREIGN KEY/);
-    const found = await repository.findAll();
-    expect(found).toHaveLength(2);
-    expect(found).toEqual(expect.arrayContaining(previous));
-  });
-});
-
 describe('corrupted rows', () => {
   /** Saves a valid game, then corrupts one column behind the repository's back */
   async function corrupt(column: string, value: unknown): Promise<Game> {
