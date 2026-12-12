@@ -1,7 +1,6 @@
 # Phase 02 — Journal
 
-> **Phase en cours** (branche `phase/02-persistence`). État au 2026-12-12, fin de la première
-> session : 7 critères sur 8 vérifiés. Reste l'essai dans la console de l'application.
+Terminée le 2026-12-12 : les 8 critères sont vérifiés.
 
 ## Résumé
 
@@ -45,16 +44,16 @@ Autres faits relevés dans le code et utilisés :
   nothing when a statement fails in the middle » et « keeps the previous games when the
   replacement fails in the middle ».
 - [x] Clés étrangères actives : tests « refuses a platform that does not exist » (repository)
-  et « refuses a game that references a platform that does not exist » (SQL direct). Côté
-  application, voir le fait `sqlx` ci-dessus ; l'essai dans l'application reste à faire.
+  et « refuses a game that references a platform that does not exist » (SQL direct). Confirmé
+  dans l'application (voir « Essai dans l'application »).
 - [x] Valeurs initiales sur une base neuve : tests de `database.spec.ts` (4 plateformes,
   10 sources, 34 genres, dans l'ordre de domain-model.md). Constaté aussi dans la vraie base
   créée par `npm run tauri dev` le 2026-12-12 (lecture seule avec `better-sqlite3`) :
   `_sqlx_migrations` contient les versions 1 (`init`) et 2 (`seed_reference_lists`) avec
   `success = 1`, et les tables contiennent 4, 10 et 34 entrées.
-- [ ] `npm run tauri dev` : un jeu créé depuis la console survit à un redémarrage. **Non
-  vérifié** : la fenêtre s'ouvre et la base est créée, mais l'essai dans la console de la
-  webview demande le propriétaire du projet (procédure dans « Reste à faire »).
+- [x] `npm run tauri dev` : un jeu créé depuis la console survit à un redémarrage. Vérifié
+  par le propriétaire du projet (voir « Essai dans l'application ») : « Essai persistance »
+  créé, application fermée puis relancée, `games.findAll()` renvoie `['Essai persistance']`.
 - [x] Emplacement réel de `nextgame.db` documenté dans data-safety.md :
   `%APPDATA%\com.nextgame.app\nextgame.db`, constaté le 2026-12-12.
 - [x] `npm run check` passe : 278 tests (sortie plus bas).
@@ -78,10 +77,15 @@ Une première tentative a échoué (`window.__nextgame` indéfini) : l'extrait a
 avant la fin du chargement de la base, signalé par la ligne « NextGame (dev): repositories and
 factories available ».
 
-## Reste à faire
+Après redémarrage de l'application :
 
-Fermer l'application, la relancer, vérifier que « Essai persistance » est relu, puis supprimer
-les jeux d'essai.
+```
+Jeux relus après redémarrage : ['Essai persistance']
+Jeux restants après nettoyage : 0
+```
+
+Les jeux d'essai ont été supprimés avec `games.delete` ; la base de l'application contient de
+nouveau 0 jeu et 0 ligne dans `game_genres` (vérifié en lecture seule).
 
 ## Écarts avec le PRD
 
@@ -97,6 +101,8 @@ les jeux d'essai.
   conversion des lignes et l'appel de `run_batch`, pas le plugin lui-même.
 
 ## Vérifications (2026-12-12)
+
+Relancées à la clôture, sur la branche `phase/02-persistence`.
 
 `npm run check` : 11 fichiers de test, 278 tests passés.
 

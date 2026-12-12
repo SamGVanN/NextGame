@@ -67,7 +67,7 @@ Use cases, sauvegardes (phase 04), appels d'API, interface.
 - [x] Un test prouve que les clés étrangères sont actives (référence vers une plateforme
   inexistante refusée).
 - [x] Les trois listes contiennent les valeurs initiales sur une base neuve.
-- [ ] `npm run tauri dev` : un jeu créé depuis la console de la webview survit à un
+- [x] `npm run tauri dev` : un jeu créé depuis la console de la webview survit à un
   redémarrage de l'application.
 - [x] L'emplacement réel de `nextgame.db` est documenté dans
   [data-safety.md](../../DEVELOPMENT/data-safety.md).
