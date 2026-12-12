@@ -1,6 +1,6 @@
 ---
-name: Compatibilité des dépendances
-description: Vérifie la compatibilité des packages et librairies du repo lors d'un changement de version (npm, Tauri/Rust, peer deps, breaking changes, build/tests).
+name: dependency-compatibility
+description: À utiliser quand une dépendance est ajoutée, mise à jour ou remplacée (npm ou Rust), ou quand on demande l'impact d'une mise à jour. Vérifie les peer dependencies, l'alignement des versions Tauri npm/Rust, les changements cassants, puis le build et les tests.
 ---
 
 # Vérification de compatibilité des dépendances

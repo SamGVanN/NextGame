@@ -43,3 +43,6 @@ data/backups/*.json
 
 # Tauri: schemas regenerated on every build
 src-tauri/gen/schemas/
+
+# Claude Code: personal settings (the skills in .claude/skills are shared)
+.claude/settings.local.json

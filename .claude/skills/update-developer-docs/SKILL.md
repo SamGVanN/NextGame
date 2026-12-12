@@ -1,5 +1,5 @@
 ---
-name: Update Developer Docs
+name: update-developer-docs
 description: Use when project prerequisites, toolchain versions, or build/launch commands change (Node/npm/Rust, package.json engines or scripts, Cargo.toml, tauri.conf.json) and docs/DEVELOPMENT/development.md must stay accurate.
 ---
 
@@ -42,7 +42,7 @@ Never guess these values. Read them before editing the guide.
 1. **Run the drift check** from the repository root:
 
    ```bash
-   node .opencode/skills/update-developer-docs/scripts/check-docs-drift.mjs
+   node .claude/skills/update-developer-docs/scripts/check-docs-drift.mjs
    ```
 
    Treat every `[FAIL]` as something to fix. Review `[warn]` lines and decide
