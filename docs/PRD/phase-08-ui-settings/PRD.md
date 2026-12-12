@@ -47,9 +47,12 @@ Thème sombre, langues, statistiques, synchronisation cloud, import du classeur 
   au préalable.
 - [ ] Un import refusé (fichier invalide) affiche la raison et ne modifie rien.
 - [ ] Le bouton « Tester » distingue clé valide, clé invalide et absence de réseau.
-- [ ] Vérifié à la main dans `npm run tauri dev`.
+- [ ] Les vérifications à la main sont ajoutées à la section Phase 08 du [guide de recette](../phase-09-recette/GUIDE.md), et les
+  scénarios de la section Phase 04 sont relus pour coller à l'interface réelle.
 - [ ] `npm run check` passe.
 
 ## Changements de périmètre
 
-Aucun.
+| Date | Changement | Raison |
+|---|---|---|
+| 2026-12-12 | Critère « vérifié à la main dans `npm run tauri dev` » remplacé par des scénarios ajoutés au guide de recette de la phase 09 | Le propriétaire fait le moins d'essais manuels possible avant la fin de la phase 08 : ils sont regroupés dans la recette de la phase 09, sur l'application finale. Validé par le propriétaire du projet |
