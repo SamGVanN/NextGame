@@ -1,7 +1,7 @@
 # PRD — Phase 01 : Domaine
 
-> Phase livrée le 2026-10-09, **en révision** depuis le 2026-12-12 : le modèle a été réaligné
-> sur le classeur Excel d'origine. Ce PRD décrit la cible révisée.
+> Phase livrée le 2026-10-09, **révisée** le 2026-12-12 : le modèle a été réaligné sur le
+> classeur Excel d'origine. Ce PRD décrit la cible révisée ; voir le LOG pour la vérification.
 
 ## Objectif
 

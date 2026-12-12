@@ -12,7 +12,7 @@ de route.
 | Phase | Sujet | État | Journal |
 |---|---|---|---|
 | 00 | [Bootstrap](./phase-00-bootstrap/PRD.md) | ✅ Terminée | [LOG](./phase-00-bootstrap/LOG.md) |
-| 01 | [Domaine](./phase-01-domain/PRD.md) | 🔁 En révision (modèle réaligné le 2026-12-12, code à mettre à jour) | [LOG](./phase-01-domain/LOG.md) |
+| 01 | [Domaine](./phase-01-domain/PRD.md) | ✅ Terminée (révisée le 2026-12-12) | [LOG](./phase-01-domain/LOG.md) |
 | 02 | [Persistance](./phase-02-persistence/PRD.md) | ⏳ À faire | — |
 | 03 | [Use cases](./phase-03-use-cases/PRD.md) | ⏳ À faire | — |
 | 04 | [Sauvegardes](./phase-04-backup/PRD.md) | ⏳ À faire | — |
