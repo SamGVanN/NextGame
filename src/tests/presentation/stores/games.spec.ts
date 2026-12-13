@@ -60,6 +60,40 @@ describe('games store', () => {
     expect(titles(games.lists?.owned.ranked)).toEqual(['Game 3', 'Game 1', 'Game 2']);
   });
 
+  it('shows the new order before the move is saved, so a dropped card does not jump back (R07-2)', async () => {
+    const started = startTestApplication(collection());
+    const notifications = createNotifications({ logger: started.logger, t: EN });
+    let save = (): void => undefined;
+    const moveGame = () => new Promise<void>((resolve) => (save = resolve));
+    const games = createGamesStore({ useCases: { ...started.app.useCases, moveGame }, notifications });
+    await games.refresh();
+    const moving = games.moveGame({ gameId: testId(3), newRank: 1 });
+    expect(titles(games.lists?.owned.ranked)).toEqual(['Game 3', 'Game 1', 'Game 2']);
+    expect(games.lists?.owned.ranked.map((game) => game.manualRank)).toEqual([1, 2, 3]);
+    expect(titles(games.lists?.wishlist.ranked)).toEqual(['Game 11', 'Game 12']);
+    save();
+    await moving;
+    // Read again from the storage, where nothing moved: the screen shows what is stored
+    expect(titles(games.lists?.owned.ranked)).toEqual(['Game 1', 'Game 2', 'Game 3']);
+  });
+
+  it('moves a wish-list game in its own list only', async () => {
+    const { games } = setup();
+    await games.refresh();
+    const moving = games.moveGame({ gameId: testId(12), newRank: 1 });
+    expect(titles(games.lists?.wishlist.ranked)).toEqual(['Game 12', 'Game 11']);
+    expect(titles(games.lists?.owned.ranked)).toEqual(['Game 1', 'Game 2', 'Game 3']);
+    await moving;
+    expect(titles(games.lists?.wishlist.ranked)).toEqual(['Game 12', 'Game 11']);
+  });
+
+  it('leaves the lists to the use case before the first read', async () => {
+    const { games } = setup();
+    const outcome = await games.moveGame({ gameId: testId(3), newRank: 1 });
+    expect(outcome.ok).toBe(true);
+    expect(titles(games.lists?.owned.ranked)).toEqual(['Game 3', 'Game 1', 'Game 2']);
+  });
+
   it('runs every action through its use case', async () => {
     const { games, deps } = setup();
     const added = await games.addGame({
@@ -145,7 +179,8 @@ describe('games store', () => {
       sourceId: SOURCE_STEAM,
       notes: 'bought',
     });
-    expect(titles(games.lists?.owned.ranked)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Game 11']);
+    // A game joining the owned games goes to the top
+    expect(titles(games.lists?.owned.ranked)).toEqual(['Game 11', 'Game 1', 'Game 2', 'Game 3']);
   });
 
   it('saves only the parts of a sheet that changed', async () => {

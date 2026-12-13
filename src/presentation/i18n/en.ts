@@ -27,8 +27,14 @@ const EN: Dictionary = {
   },
   pages: {
     lists: { title: 'Lists', intro: 'Owned games and wish list, in your order.' },
+    values: {
+      title: 'Platforms, sources & genres',
+      intro:
+        'The values offered in the game sheets and the filters. A value is never deleted: archive it, ' +
+        'and the games that use it keep it.',
+    },
     ranking: { title: 'Ranking', intro: 'What to play next, both lists together.' },
-    settings: { title: 'Settings', intro: 'Lists of values, access to the APIs and your data.' },
+    settings: { title: 'Settings', intro: 'Access to the APIs, your data and the version of NextGame.' },
   },
   common: {
     close: 'Close',
@@ -124,6 +130,11 @@ const EN: Dictionary = {
     finished: (count) => `Finished and abandoned (${count})`,
     coverAlt: (title) => `Cover of ${title}`,
     open: (title) => `Open ${title}`,
+    manageValues: 'Platforms, sources & genres',
+    gotIt: 'Got it',
+    gotItAction: (title) => `Move ${title} to Owned`,
+    movedToOwned: (title) => `${title} moved to the top of Owned. Open it to set its source.`,
+    movedToOwnedUnranked: (title) => `${title} moved to Owned. Open it to set its source.`,
   },
   ranking: {
     columns: {
@@ -137,6 +148,13 @@ const EN: Dictionary = {
     },
     showFinished: 'Show finished',
     finishedTitle: 'Finished and abandoned',
+    podium: {
+      label: 'Top 3',
+      places: ['1st', '2nd', '3rd'],
+      open: (place, title) => `${place}: open ${title}`,
+      vacant: 'N/A',
+      overall: (position) => `#${position} overall`,
+    },
     empty: 'No game to rank yet: add games in Lists.',
     noMatch: 'No game matches these filters.',
     count: (shown, total) => (shown === total ? `${total} games` : `${shown} of ${total} games`),
@@ -149,34 +167,32 @@ const EN: Dictionary = {
       reset: 'Clear filters',
     },
   },
-  settings: {
-    sections: { lists: 'Lists of values', api: 'Access to the APIs', data: 'Data', about: 'About' },
-    lists: {
-      intro:
-        'The values offered in the game sheets and the filters. A value is never deleted: archive it, ' +
-        'and the games that use it keep it.',
-      names: { platforms: 'Platforms', sources: 'Sources', genres: 'Genres' },
-      dragHint: 'Drag a value to change its place.',
-      empty: 'No value yet.',
-      newValue: (list) => `New value in ${list}`,
-      add: 'Add',
-      rename: 'Rename',
-      renameLabel: (label) => `New name for ${label}`,
-      renameAction: (label) => `Rename ${label}`,
-      archive: 'Archive',
-      archiveAction: (label) => `Archive ${label}`,
-      unarchive: 'Unarchive',
-      unarchiveAction: (label) => `Unarchive ${label}`,
-      archivedTitle: (list, count) => `Archived ${list.toLowerCase()} (${count})`,
-      added: (label) => `${label} added.`,
-      renamed: (label) => `Renamed to ${label}.`,
-      archivedDone: (label) => `${label} archived: the games that use it keep it.`,
-      unarchivedDone: (label) => `${label} is offered again.`,
-      nameRefused: {
-        message: 'This name cannot be used.',
-        action: 'Enter a name that no other value of the list has, archived ones included.',
-      },
+  values: {
+    back: '← Back to Lists',
+    names: { platforms: 'Platforms', sources: 'Sources', genres: 'Genres' },
+    dragHint: 'Drag a value to change its place.',
+    empty: 'No value yet.',
+    newValue: (list) => `New value in ${list}`,
+    add: 'Add',
+    rename: 'Rename',
+    renameLabel: (label) => `New name for ${label}`,
+    renameAction: (label) => `Rename ${label}`,
+    archive: 'Archive',
+    archiveAction: (label) => `Archive ${label}`,
+    unarchive: 'Unarchive',
+    unarchiveAction: (label) => `Unarchive ${label}`,
+    archivedTitle: (list, count) => `Archived ${list.toLowerCase()} (${count})`,
+    added: (label) => `${label} added.`,
+    renamed: (label) => `Renamed to ${label}.`,
+    archivedDone: (label) => `${label} archived: the games that use it keep it.`,
+    unarchivedDone: (label) => `${label} is offered again.`,
+    nameRefused: {
+      message: 'This name cannot be used.',
+      action: 'Enter a name that no other value of the list has, archived ones included.',
     },
+  },
+  settings: {
+    sections: { api: 'Access to the APIs', data: 'Data', about: 'About' },
     api: {
       intro: 'RAWG finds the games you add; IGDB completes a game on demand. Both need free access keys.',
       storage: (folder) =>

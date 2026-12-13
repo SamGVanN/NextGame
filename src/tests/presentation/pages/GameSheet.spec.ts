@@ -46,6 +46,19 @@ describe('Game sheet', () => {
     expect(within(sheet).getByLabelText<HTMLSelectElement>(EN.fields.platform).value).toBe(PLATFORM_PC);
   });
 
+  it('shows the cover large and whole, where the card shows a small cropped thumbnail', async () => {
+    const url = 'https://media.rawg.io/1.jpg';
+    await renderPages([ListsPage], [storedGame(1, { coverUrl: url })], ready);
+    const thumbnail = within(screen.getByRole('button', { name: EN.lists.open('Game 1') })).getByRole('img');
+    expect(thumbnail.getAttribute('data-fit')).toBe('cover');
+    const sheet = await openSheet('Game 1');
+    const cover = within(sheet).getByRole('img', { name: EN.lists.coverAlt('Game 1') });
+    expect(cover.getAttribute('src')).toBe(url);
+    expect(cover.getAttribute('data-fit')).toBe('contain');
+    expect(cover.classList).toContain('object-contain');
+    expect(cover.classList).toContain('w-64');
+  });
+
   it('saves what changed, in minutes, and closes', async () => {
     const { deps } = await renderPages([ListsPage], collection(), ready);
     const sheet = await openSheet('Game 2');
@@ -105,6 +118,15 @@ describe('Game sheet', () => {
     await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
     await waitFor(() => expect(cardTitles(EN.gameLists.wishlist)).toEqual(['Game 11', 'Game 12', 'Game 1']));
     expect(stored(deps, 1)).toMatchObject({ owned: false, sourceId: null });
+  });
+
+  it('moves a wish-list game to the top of Owned, as "Got it" does', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 11');
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.list), { target: { value: 'owned' } });
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(cardTitles(EN.gameLists.owned)).toEqual(['Game 11', 'Game 1', 'Game 2', 'Game 3']));
+    expect(cardTitles(EN.gameLists.wishlist)).toEqual(['Game 12']);
   });
 
   it('keeps the sheet open with the typed values when saving fails', async () => {

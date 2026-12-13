@@ -6,5 +6,11 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		sveltekit()
-	]
+	],
+	server: {
+		watch: {
+			// The Rust build folder holds thousands of files: watching it stalls the dev server
+			ignored: ['**/src-tauri/**']
+		}
+	}
 });

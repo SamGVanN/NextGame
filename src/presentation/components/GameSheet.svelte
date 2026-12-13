@@ -173,7 +173,12 @@
       {/if}
 
       <section class="flex gap-4">
-        <GameCover url={values.coverUrl === '' ? null : values.coverUrl} title={values.title} class="h-32 w-24" />
+        <GameCover
+          url={values.coverUrl === '' ? null : values.coverUrl}
+          title={values.title}
+          class="h-40 w-64"
+          fit="contain"
+        />
         <div class="grid flex-1 grid-cols-2 gap-3">
           <div class="col-span-2">
             <TextField label={t.fields.title} bind:value={values.title} required />

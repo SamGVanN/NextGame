@@ -10,9 +10,14 @@
     title: string;
     /** Classes giving the size of the cover */
     class?: string;
+    /**
+     * cover: the image fills the box, cropped (small thumbnails); contain: the whole image shows,
+     * landscape (RAWG) or portrait (IGDB), on a plain background
+     */
+    fit?: 'cover' | 'contain';
   }
 
-  let { url, title, class: className = 'h-16 w-12' }: Props = $props();
+  let { url, title, class: className = 'h-16 w-12', fit = 'cover' }: Props = $props();
 
   // The URL that failed to load; another URL is tried again
   let failedUrl = $state<string | null>(null);
@@ -25,7 +30,8 @@
     alt={t.lists.coverAlt(title)}
     loading="lazy"
     onerror={() => (failedUrl = shown)}
-    class={['shrink-0 rounded object-cover', className]}
+    data-fit={fit}
+    class={['shrink-0 rounded', fit === 'cover' ? 'object-cover' : 'bg-surface object-contain', className]}
   />
 {:else}
   <div

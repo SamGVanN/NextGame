@@ -89,6 +89,26 @@ describe('reference lists store', () => {
     expect((await deps.platforms.findById(PLATFORM_SWITCH))?.archived).toBe(true);
   });
 
+  it('shows the new order before it is saved, so a dropped value does not jump back (R08-4)', async () => {
+    const started = startTestApplication();
+    const notifications = createNotifications({ logger: started.logger, t: EN });
+    let save = (): void => undefined;
+    const reorderReferenceItems = () => new Promise<never[]>((resolve) => (save = () => resolve([])));
+    const lists = createReferenceListsStore({
+      useCases: { ...started.app.useCases, reorderReferenceItems },
+      notifications,
+      t: EN,
+    });
+    await lists.refresh();
+    const switchId = lists.active('platforms')[1]!.id;
+    const moving = lists.move('platforms', switchId, 0);
+    expect(lists.entries.platforms.map((item) => item.label)).toEqual(['Switch', 'PC', 'Dreamcast']);
+    save();
+    await moving;
+    // Read again from the storage, where nothing moved
+    expect(lists.entries.platforms.map((item) => item.label)).toEqual(['PC', 'Switch', 'Dreamcast']);
+  });
+
   it('moves an active entry and keeps the archived ones after the active ones, in their order', async () => {
     const { lists, deps } = setup();
     await lists.refresh();
@@ -112,8 +132,8 @@ describe('reference lists store', () => {
     await expect(lists.add('platforms', 'pc')).resolves.toEqual({ ok: false });
     await expect(lists.rename('platforms', PLATFORM_PC, '  ')).resolves.toEqual({ ok: false });
     expect(notifications.toasts.map((toast) => toast.message)).toEqual([
-      EN.settings.lists.nameRefused.message,
-      EN.settings.lists.nameRefused.message,
+      EN.values.nameRefused.message,
+      EN.values.nameRefused.message,
     ]);
     expect(notifications.toasts[0]?.detail).toMatch(/PC|pc/);
     expect(logger.entries.map((entry) => entry.level)).toEqual(['info', 'info']);

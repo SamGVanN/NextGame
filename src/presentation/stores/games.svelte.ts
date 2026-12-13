@@ -6,8 +6,9 @@
 
 import type { UseCases } from '../../application/createUseCases';
 import type { Game } from '../../domain/entities/Game';
+import { createManualRank } from '../../domain/value-objects/ManualRank';
 import type { GameEdit } from '../forms/gameForm';
-import type { GameLists } from '../../application/use-cases/listGames.useCase';
+import type { GameList, GameLists } from '../../application/use-cases/listGames.useCase';
 import type { Ranking } from '../../application/use-cases/getRanking.useCase';
 import type { Attempt, Notifications } from './notifications.svelte';
 
@@ -31,6 +32,22 @@ type GameUseCases = Pick<
 interface GamesDeps {
   useCases: GameUseCases;
   notifications: Notifications;
+}
+
+/**
+ * The list with one ranked game moved: what the drag and drop shows at once, before the use case
+ * saves it and the lists are read again. A preview only: the stored order replaces it.
+ * @param list One list
+ * @param gameId The game moved
+ * @param newRank Its new rank, from 1
+ * @returns The same list if it does not have the game
+ */
+function withGameMoved(list: GameList, gameId: string, newRank: number): GameList {
+  const moved = list.ranked.find((game) => game.id === gameId);
+  if (moved === undefined) return list;
+  const ranked = list.ranked.filter((game) => game !== moved);
+  ranked.splice(newRank - 1, 0, moved);
+  return { ...list, ranked: ranked.map((game, index) => ({ ...game, manualRank: createManualRank(index + 1) })) };
 }
 
 /**
@@ -124,7 +141,19 @@ function createGamesStore(deps: GamesDeps) {
     addGame: (input: Parameters<GameUseCases['addGame']>[0]) => change(() => useCases.addGame(input)),
     updateGame: (input: Parameters<GameUseCases['updateGame']>[0]) => change(() => useCases.updateGame(input)),
     deleteGame: (input: Parameters<GameUseCases['deleteGame']>[0]) => change(() => useCases.deleteGame(input)),
-    moveGame: (input: Parameters<GameUseCases['moveGame']>[0]) => change(() => useCases.moveGame(input)),
+    /**
+     * Moves a game in its list. The new order shows at once, so that a dropped card does not jump
+     * back to its place while the move is saved; the lists are then read again.
+     */
+    moveGame(input: Parameters<GameUseCases['moveGame']>[0]): Promise<Attempt<void>> {
+      if (lists !== null) {
+        lists = {
+          owned: withGameMoved(lists.owned, input.gameId, input.newRank),
+          wishlist: withGameMoved(lists.wishlist, input.gameId, input.newRank),
+        };
+      }
+      return change(() => useCases.moveGame(input));
+    },
     setOwned: (input: Parameters<GameUseCases['setOwned']>[0]) => change(() => useCases.setOwned(input)),
     setStatus: (input: Parameters<GameUseCases['setStatus']>[0]) => change(() => useCases.setStatus(input)),
     applyMetadata: (input: Parameters<GameUseCases['applyMetadata']>[0]) => change(() => useCases.applyMetadata(input)),

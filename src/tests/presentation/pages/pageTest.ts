@@ -51,13 +51,14 @@ async function restartOn(pages: Component[], deps: TestDependencies, ready: Read
 }
 
 /**
- * The titles of the cards of a list, in order
+ * The titles of the cards of a list, in order (each card opens its game; a wish-list card also
+ * has "Got it")
  * @param name The name of the list (Owned, Wish list)
  */
 function cardTitles(name: string): string[] {
   const list = screen.getByRole('list', { name });
   return within(list)
-    .queryAllByRole('button')
+    .queryAllByRole('button', { name: /^Open / })
     .map((card) => card.getAttribute('aria-label')?.replace(/^Open /, '') ?? '');
 }
 

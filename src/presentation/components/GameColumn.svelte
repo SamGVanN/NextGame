@@ -1,7 +1,8 @@
 <!--
   GameColumn
   One list of games: the ranked ones in their order, sortable by drag and drop inside the list,
-  then the finished and abandoned ones, folded and not sortable.
+  then the finished and abandoned ones, folded and not sortable. On the wish list, each card can
+  move its game to the owned games.
 -->
 <script lang="ts">
   import type { GameList } from '../../application/use-cases/listGames.useCase';
@@ -22,9 +23,11 @@
      */
     onmove: (gameId: string, newRank: number) => void;
     onopen: (game: Game) => void;
+    /** Given only on the wish list: each card gets a "Got it" button */
+    onowned?: ((game: Game) => void) | undefined;
   }
 
-  let { title, group, list, onmove, onopen }: Props = $props();
+  let { title, group, list, onmove, onopen, onowned }: Props = $props();
 
   const headingId = $props.id();
 </script>
@@ -43,7 +46,7 @@
   >
     {#each list.ranked as game (game.id)}
       <li data-id={game.id}>
-        <GameCard {game} {onopen} />
+        <GameCard {game} {onopen} {onowned} />
       </li>
     {/each}
   </ol>
@@ -52,7 +55,7 @@
       <summary class="cursor-pointer text-sm text-ink-muted">{t.lists.finished(list.unranked.length)}</summary>
       <ul class="mt-2 flex flex-col gap-2">
         {#each list.unranked as game (game.id)}
-          <li><GameCard {game} {onopen} /></li>
+          <li><GameCard {game} {onopen} {onowned} /></li>
         {/each}
       </ul>
     </details>

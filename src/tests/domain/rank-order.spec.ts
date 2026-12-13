@@ -217,11 +217,21 @@ describe('changeOwned', () => {
     expectContiguous(result);
   });
 
-  it('moves a wish-list game to the end of the owned games', () => {
-    const result = changeOwned(collection(), id(11), true, NOW);
-    expect(byId(result, 11)).toMatchObject({ owned: true, sourceId: null, manualRank: 4 });
-    expect(listOf(result, true)).toEqual([id(1), id(2), id(3), id(11)]);
-    expect(listOf(result, false)).toEqual([id(12)]);
+  it('moves a wish-list game to the top of the owned games: the others shift down by one', () => {
+    const result = changeOwned(collection(), id(12), true, NOW);
+    expect(byId(result, 12)).toMatchObject({ owned: true, sourceId: null, manualRank: 1, updatedAt: NOW });
+    expect(listOf(result, true)).toEqual([id(12), id(1), id(2), id(3)]);
+    expect(byId(result, 3)).toMatchObject({ manualRank: 4, updatedAt: NOW });
+    expect(listOf(result, false)).toEqual([id(11)]);
+    expectContiguous(result);
+  });
+
+  it('moves a finished wish-list game to the owned games without giving it a rank', () => {
+    const games = [...collection(), game(21, { owned: false, status: 'abandoned', manualRank: null })];
+    const result = changeOwned(games, id(21), true, NOW);
+    expect(byId(result, 21)).toMatchObject({ owned: true, manualRank: null });
+    expect(listOf(result, true)).toEqual([id(1), id(2), id(3)]);
+    expect(byId(result, 1)).toBe(games[0]);
     expectContiguous(result);
   });
 

@@ -19,6 +19,27 @@ const CAPABILITIES = JSON.parse(read('capabilities/default.json'));
 const MAIN_RS = read('src/main.rs');
 const BACKUP_RS = read('src/pre_migration_backup.rs');
 
+describe('drag and drop in the main window', () => {
+  // On Windows, the native drop handler of the webview (files dropped on the window) swallows the
+  // HTML5 drag and drop that SortableJS uses: the lists could not be reordered (phase 09, R07-2)
+  it('leaves the drag and drop to the page: the native file drop handler is off', () => {
+    expect(CONFIG.app.windows[0]).toMatchObject({ dragDropEnabled: false });
+  });
+
+  it('builds the window from that config', () => {
+    expect(MAIN_RS).toContain('WebviewWindowBuilder::from_config(&handle, &app.config().app.windows[0])');
+  });
+});
+
+describe('dev server', () => {
+  // Vite watched src-tauri/target too: once it held thousands of build files, `npm run dev` and
+  // `npm run tauri dev` answered 500 (SSR transport invoke timed out) (phase 09, A4)
+  it('does not watch the Rust folder', () => {
+    const viteConfig = readFileSync(new URL('../../../vite.config.ts', import.meta.url), 'utf8');
+    expect(viteConfig).toMatch(/server:\s*\{\s*watch:\s*\{[^}]*ignored:\s*\[\s*'\*\*\/src-tauri\/\*\*'\s*\]/);
+  });
+});
+
 describe('copy of the database before pending migrations', () => {
   it('runs before the main window exists: the config does not create it', () => {
     expect(CONFIG.app.windows).toHaveLength(1);

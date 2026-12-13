@@ -1,7 +1,8 @@
 <!--
   RankingPage
   The "Ranking" page: both lists ranked together (ranking-rules.md), with filters, and on demand
-  the finished and abandoned games in a section of their own. A click on a title opens its sheet.
+  the finished and abandoned games in a section of their own. The top 3 of the view stands on a
+  podium above the filters. A click on a title opens its sheet.
 -->
 <script lang="ts">
   import type { Game } from '../../domain/entities/Game';
@@ -9,6 +10,7 @@
   import GameSheet from '$presentation/components/GameSheet.svelte';
   import PageHeader from '$presentation/components/PageHeader.svelte';
   import RankingFilters from '$presentation/components/RankingFilters.svelte';
+  import RankingPodium from '$presentation/components/RankingPodium.svelte';
   import RankingTable from '$presentation/components/RankingTable.svelte';
   import RawgCredit from '$presentation/components/RawgCredit.svelte';
   import { t } from '$presentation/i18n/locale';
@@ -29,6 +31,10 @@
   <PageHeader title={t.pages.ranking.title} intro={t.pages.ranking.intro} />
   <Checkbox label={t.ranking.showFinished} checked={games.showFinished} onchange={(checked) => games.setShowFinished(checked)} />
 </div>
+
+{#if view !== null && view.ranked.length > 0}
+  <RankingPodium rows={view.ranked} filtered={filters.isActive} onopen={open} />
+{/if}
 
 <RankingFilters />
 

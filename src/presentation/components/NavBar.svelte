@@ -7,15 +7,16 @@
 
   let { currentPath }: { currentPath: string } = $props();
 
+  /** section: the path prefix of the sub-pages of the page (Lists is at "/", its sub-pages under "/lists") */
   const LINKS = [
-    { href: '/', label: t.nav.lists },
-    { href: '/ranking', label: t.nav.ranking },
-    { href: '/settings', label: t.nav.settings },
+    { href: '/', label: t.nav.lists, section: '/lists' },
+    { href: '/ranking', label: t.nav.ranking, section: '/ranking' },
+    { href: '/settings', label: t.nav.settings, section: '/settings' },
   ];
 
   /** Tells whether a link leads to the current page or one of its sub-pages */
-  function isCurrent(href: string): boolean {
-    return href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`);
+  function isCurrent(link: (typeof LINKS)[number]): boolean {
+    return currentPath === link.href || currentPath === link.section || currentPath.startsWith(`${link.section}/`);
   }
 </script>
 
@@ -26,10 +27,10 @@
       <li>
         <a
           href={link.href}
-          aria-current={isCurrent(link.href) ? 'page' : undefined}
+          aria-current={isCurrent(link) ? 'page' : undefined}
           class={[
             'block border-b-2 px-3 py-3 text-sm font-medium',
-            isCurrent(link.href)
+            isCurrent(link)
               ? 'border-accent text-accent'
               : 'border-transparent text-ink-muted hover:text-ink',
           ]}

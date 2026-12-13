@@ -27,6 +27,7 @@ describe('NavBar', () => {
 
   it.each([
     ['/', EN.nav.lists],
+    ['/lists/values', EN.nav.lists],
     ['/ranking', EN.nav.ranking],
     ['/settings', EN.nav.settings],
     ['/settings/lists', EN.nav.settings],
@@ -35,8 +36,8 @@ describe('NavBar', () => {
     expect(currentLinks()).toEqual([label]);
   });
 
-  it('marks no page for an unknown path', () => {
-    render(NavBar, { props: { currentPath: '/rankingx' } });
+  it.each(['/rankingx', '/listsx'])('marks no page for the unknown path %s', (path) => {
+    render(NavBar, { props: { currentPath: path } });
     expect(currentLinks()).toEqual([]);
   });
 });

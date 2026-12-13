@@ -76,8 +76,8 @@ describe('AppRoot', () => {
     expect(alert.textContent).toContain(EN.errors.unexpected.action);
     expect(alert.textContent).toContain('Simulated saveAll failure');
     expect(logger.entries).toEqual([{ level: 'error', message: 'Error shown to the user: Simulated saveAll failure' }]);
-    // Nothing changed, and the screen still says so
-    expect(screen.getByTestId('owned').textContent).toBe('Game 1,Game 2,Game 3');
+    // Nothing changed: once the lists are read again, the screen says so (the move showed at once)
+    await waitFor(() => expect(screen.getByTestId('owned').textContent).toBe('Game 1,Game 2,Game 3'));
   });
 
   it('shows an input refused by a use case in a toast', async () => {

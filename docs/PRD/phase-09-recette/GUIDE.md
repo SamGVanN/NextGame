@@ -13,6 +13,13 @@ l'anomalie constatée (ce qui a été fait, ce qui était attendu, ce qui s'est 
   `%APPDATA%\com.nextgame.app\backups\`.
 - Les scénarios marqués **[dev]** se jouent dans `npm run tauri dev` avec une modification
   temporaire du code, jamais commitée.
+- **Console (F12)** : l'application installée n'a pas d'outils de développement (Tauri les
+  retire de la version de production). Les vérifications « dans la console (F12) » se font avec
+  la **version de débogage** : `src-tauri\target\debug\nextgame.exe`, construite par
+  `npm run tauri build -- --debug` et lancée directement, sans l'installer. Elle embarque la même
+  interface que l'application installée (sans serveur Vite) et partage ses données ; fermer
+  l'application installée avant de la lancer. Le reste du scénario se joue sur l'application
+  installée.
 - L'interface de la V1 est en anglais (décision du 2026-12-13, traduction après la V1). Les
   libellés entre guillemets sont ceux de l'interface ; les phases 07 et 08 ont aligné sur eux
   les scénarios écrits avant cette décision (R04, R05). Les titres des sections du guide
@@ -110,13 +117,17 @@ une clé RAWG (https://rawg.io/apidocs) et une application Twitch (https://dev.t
 
 ### R05-1 Recherche RAWG réelle, sans blocage CORS
 
+Les étapes se jouent sur l'application installée, puis la vérification de la console sur la
+version de débogage (voir « Avant de commencer ») ; de même pour R05-2.
+
 1. Saisir la clé RAWG, « Save », puis « Test RAWG ».
 2. Page « Lists », « Add a game », taper « Hollow Knight », puis « Search RAWG ».
 
 Attendu : sous le bouton, « RAWG accepted the keys. » ; la recherche aboutit en quelques secondes,
 sans erreur CORS ni « url not allowed » dans la console (F12). « Hollow Knight » est le seul
 résultat de ce titre : il est retenu sans fenêtre de choix, et la fiche « New game » s'ouvre
-remplie (titre, Metascore, URL de la jaquette, date, RAWG id). Fermer par « Cancel ».
+remplie (titre, Metascore, URL de la jaquette, date, RAWG id). La jaquette s'affiche en grand
+(environ 256 × 160 px), entière, sans recadrage (ajout de la phase 09). Fermer par « Cancel ».
 
 3. Rechercher de même « Doom », puis « witcher 3 ».
 
@@ -164,9 +175,10 @@ tard). `settings.json` contient les clés en clair, comme l'annonce la page Sett
 
 ## Phase 06 — Fondations UI
 
-Les pages sont encore vides : leur contenu arrive en phases 07 et 08. L'affichage d'une erreur
-de use case dans un toast est couvert par un test automatique (`AppRoot.spec.ts`) ; il se
-constate en vrai dans les scénarios des phases 07 et 08.
+Ces scénarios vérifient le démarrage et la navigation ; le contenu des pages est vérifié par
+les scénarios des phases 07 et 08. L'affichage d'une erreur de use case dans un toast est
+couvert par un test automatique (`AppRoot.spec.ts`) ; il se constate en vrai dans les scénarios
+des phases 07 et 08.
 
 ### R06-1 Ouverture et navigation entre les trois pages
 
@@ -174,8 +186,9 @@ constate en vrai dans les scénarios des phases 07 et 08.
 
 Attendu : la fenêtre s'ouvre ; « Opening your library… » s'affiche au plus un instant, puis la
 page « Lists » avec la barre de navigation **Lists**, **Ranking**, **Settings** ; « Lists »
-est mis en évidence. Aucun toast. Dans la console (F12), aucune erreur, et
-`window.__nextgame` vaut `undefined` (réservé au développement).
+est mis en évidence. Aucun toast. Dans la console (F12, version de débogage : voir « Avant de
+commencer »), aucune erreur, et `window.__nextgame` vaut `undefined` (réservé au
+développement).
 
 2. Cliquer sur « Ranking », puis « Settings », puis « Lists ».
 
@@ -325,23 +338,75 @@ les genres.
 Attendu : 1. le jeu est toujours là, la fiche reste ouverte ; 2. la fiche se ferme,
 « Starfield » disparaît de **Wish list**, un message confirme la suppression.
 
+### R07-9 « Got it » : un jeu de la wish list passe dans Owned
+
+Ajouté en phase 09 (changement de périmètre). Données de R07-0, réimportées au besoin.
+
+1. Sur « Lists », vérifier les cartes de **Owned**, puis cliquer « Got it » sur « Outer Wilds »
+   (3ᵉ de **Wish list**).
+2. Ouvrir « Outer Wilds ».
+3. Déplier « Finished and abandoned (1) » sous **Wish list**, « Got it » sur « Cyberpunk 2077 ».
+4. Ouvrir « Baldur's Gate 3 », « List » : « Owned », « Save ».
+5. Fermer NextGame, le relancer.
+
+Attendu : 1. aucune carte de **Owned** n'a « Got it » ; le clic n'ouvre pas la fiche ;
+« Outer Wilds » est 1ᵉʳ de **Owned** (rangs 1 à 9 sans trou, « Hades » 2ᵉ) ; **Wish list**
+garde 7 jeux classés, numérotés 1 à 7 ; le message « Outer Wilds moved to the top of Owned.
+Open it to set its source. » ; 2. « Source » est vide et modifiable ; 3. « Cyberpunk 2077
+moved to Owned. Open it to set its source. » ; il passe dans « Finished and abandoned (4) »
+sous **Owned**, sans rang ; **Wish list** n'a plus de section repliée ; 4. « Baldur's Gate 3 »
+devient 1ᵉʳ de **Owned**, comme avec « Got it » ; 5. l'ordre est le même qu'avant la
+fermeture.
+
+### R07-10 Podium
+
+Ajouté en phase 09 (changement de périmètre). Données de R07-0, réimportées au besoin.
+
+1. Page « Ranking ».
+2. Filtre « Source » : « Steam ».
+3. « Clear filters », puis page « Lists » : glisser « It Takes Two » en tête de **Owned** ;
+   revenir sur « Ranking ».
+4. Cliquer sur la marche du 2ᵉ.
+5. Fermer la fiche ; dans « Search in titles », taper « hades ».
+
+Attendu : 1. au-dessus des filtres, un podium : « Hades » au centre, plus haut, marqué « 1st » ;
+« Celeste » à gauche (« 2nd ») ; « Hollow Knight: Silksong » à droite (« 3rd ») ; chacun avec son
+image (ici l'initiale), sa plateforme et son Metascore ; 2. le podium devient « Hades »,
+« Divinity: Original Sin 2 » (« #5 overall ») et « Return of the Obra Dinn » (« #8 overall ») ;
+3. « It Takes Two » est sur la 1ʳᵉ marche, « Hades » sur la 2ᵉ ; 4. la fiche du jeu s'ouvre ;
+5. « Hades » reste au centre, sur la 1ʳᵉ marche ; les 2ᵉ et 3ᵉ places disent « N/A ».
+
 Ensuite : remettre les données réelles (voir « Avant de commencer »).
 
 ## Phase 08 — Paramètres
 
-Page « Settings » : sections « Lists of values », « Access to the APIs », « Data » et
-« About ». Les scénarios de sauvegarde (export, import, restauration) sont R04-2 à R04-5 ;
+Les listes de valeurs ont leur propre page, « Platforms, sources & genres », ouverte par le bouton
+du même nom de la page « Lists » (changement de périmètre de la phase 09) ; la page
+« Settings » garde les sections « Access to the APIs », « Data » et « About ». Les scénarios de
+sauvegarde (export, import, restauration) sont R04-2 à R04-5 ;
 ceux du test des API sont R05-1, R05-2 et R05-4. Ces scénarios partent de
 `recette-20-jeux.json`, importé comme en R07-0.
 
+### R08-0 Page des listes de valeurs
+
+1. Page « Lists », « Platforms, sources & genres ».
+2. « ← Back to Lists ».
+3. Ouvrir « Settings ».
+
+Attendu : 1. la page « Platforms, sources & genres » montre les trois listes (Platforms,
+Sources, Genres) ; « Lists » reste mis en évidence dans la navigation ; 2. retour sur
+« Lists » ; 3. seules les sections « Access to the APIs », « Data » et « About » s'affichent.
+
 ### R08-1 Ajouter, renommer, archiver une valeur
+
+Sur la page « Platforms, sources & genres » (R08-0).
 
 1. Section « Platforms » : taper « Steam Deck » dans « New value in Platforms », « Add ».
 2. « Rename » sur « Steam Deck », taper « Steam Deck OLED », « Save ».
 3. Sans redémarrer, page « Lists » : ouvrir « Hades » ; page « Ranking » : déplier le filtre
    « Platform ».
 4. Ouvrir la fiche de « Hades », choisir « Steam Deck OLED », « Save ».
-5. Retour sur « Settings », « Archive » sur « Steam Deck OLED ».
+5. Retour sur « Platforms, sources & genres », « Archive » sur « Steam Deck OLED ».
 6. Ouvrir « Celeste », puis « Hades » ; déplier le filtre « Platform ».
 
 Attendu : 1. « Steam Deck » apparaît à la fin des plateformes, un message confirme l'ajout,
@@ -353,14 +418,14 @@ l'utilisent la gardent ; 6. Celeste ne la propose plus ; Hades affiche « Steam 
 
 ### R08-2 Désarchiver
 
-1. Déplier « Archived platforms (2) », « Unarchive » sur « Steam Deck OLED ».
+1. Sur « Platforms, sources & genres », déplier « Archived platforms (2) », « Unarchive » sur « Steam Deck OLED ».
 
 Attendu : elle revient à la fin des plateformes actives, et la fiche de Celeste la propose de
 nouveau. Ensuite, remettre Hades sur « PC ».
 
 ### R08-3 Nom refusé
 
-1. Section « Genres » : taper « rpg » dans « New value in Genres », « Add ».
+1. Sur « Platforms, sources & genres », section « Genres » : taper « rpg » dans « New value in Genres », « Add ».
 2. Taper « zombies », « Add ».
 3. Vider le champ.
 
@@ -370,19 +435,18 @@ ajouté. 3. « Add » est grisé.
 
 ### R08-4 Réordonner
 
-1. Section « Platforms », glisser « PlayStation » tout en haut.
+1. Sur « Platforms, sources & genres », section « Platforms », glisser « PlayStation » tout en haut.
 2. Essayer de glisser une plateforme dans la liste des genres.
 3. Page « Lists », ouvrir un jeu ; fermer NextGame, le relancer, rouvrir le jeu.
 
 Attendu : 1. la liste devient PlayStation, PC, Switch, Steam Deck OLED (Xbox, archivée,
-reste à part) ; 2.
-impossible ; 3. la liste « Platform » de la fiche suit le nouvel ordre, avant comme après le
+reste à part) ; 2. impossible ; 3. la liste « Platform » de la fiche suit le nouvel ordre, avant comme après le
 redémarrage. Noter si la valeur glissée revient un instant à sa place avant de se placer (même
 risque que R07-2).
 
 ### R08-5 Aucune suppression
 
-1. Parcourir les trois listes, valeurs actives et archivées, et le menu du clic droit.
+1. Sur « Platforms, sources & genres », parcourir les trois listes, valeurs actives et archivées, et le menu du clic droit.
 
 Attendu : aucune action ne supprime une valeur ; seules « Rename », « Archive »,
 « Unarchive », « Add » et le glisser-déposer existent.
