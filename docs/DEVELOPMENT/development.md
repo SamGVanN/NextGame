@@ -99,7 +99,7 @@ npm run dev
 ## Vérifications
 
 ```bash
-npm run typecheck      # svelte-kit sync && tsc --noEmit
+npm run typecheck      # svelte-kit sync && svelte-check (fichiers .ts et .svelte, avertissements bloquants)
 npm run test           # vitest run
 npm run test:coverage  # tests + couverture (100 % exigé sur le classement)
 npm run check          # typecheck + tests
