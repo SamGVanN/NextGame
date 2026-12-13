@@ -1,0 +1,277 @@
+/*
+ * Game sheet, opened from the Lists page: saving what changed, the verdict of a finished game,
+ * the choices of the reference lists, metadata from RAWG and IGDB, deletion and the RAWG link.
+ */
+
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
+import { describe, it, expect } from 'vitest';
+import { createMetascore } from '../../../domain/value-objects/Metascore';
+import { createMinutes } from '../../../domain/value-objects/Minutes';
+import { EN } from '../../../presentation/i18n/en';
+import { RAWG_HOME } from '../../../presentation/links';
+import ListsPage from '../../../presentation/pages/ListsPage.svelte';
+import { GENRE_RPG, PLATFORM_PC, SOURCE_STEAM } from '../../domain/gameFactory';
+import {
+  GENRE_ARCHIVED,
+  PLATFORM_ARCHIVED,
+  PLATFORM_SWITCH,
+  SOURCE_ARCHIVED,
+  collection,
+  storedGame,
+  testId,
+} from '../../application/testDependencies';
+import { candidate, cardTitles, renderPages } from './pageTest';
+
+const ready = () => screen.getByRole('list', { name: EN.gameLists.owned });
+
+async function openSheet(title: string): Promise<HTMLElement> {
+  await fireEvent.click(screen.getByRole('button', { name: EN.lists.open(title) }));
+  return screen.getByRole('dialog', { name: title });
+}
+
+function optionLabels(sheet: HTMLElement, label: string): string[] {
+  return [...within(sheet).getByLabelText<HTMLSelectElement>(label).options].map((option) => option.text);
+}
+
+function stored(deps: { games: { all(): { id: string }[] } }, n: number) {
+  return deps.games.all().find((game) => game.id === testId(n));
+}
+
+describe('Game sheet', () => {
+  it('shows the stored values, durations in hours', async () => {
+    await renderPages([ListsPage], [storedGame(1, { hltbMain: createMinutes(750), notes: 'Great' })], ready);
+    const sheet = await openSheet('Game 1');
+    expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.hltbMain).value).toBe('12.5');
+    expect(within(sheet).getByLabelText<HTMLTextAreaElement>(EN.fields.notes).value).toBe('Great');
+    expect(within(sheet).getByLabelText<HTMLSelectElement>(EN.fields.platform).value).toBe(PLATFORM_PC);
+  });
+
+  it('saves what changed, in minutes, and closes', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 2');
+    await fireEvent.input(within(sheet).getByLabelText(EN.fields.hltbMainExtra), { target: { value: '30.5' } });
+    await fireEvent.input(within(sheet).getByLabelText(EN.fields.notes), { target: { value: 'Next one' } });
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.platform), { target: { value: PLATFORM_SWITCH } });
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Game 2' })).toBeNull());
+    expect(stored(deps, 2)).toMatchObject({ hltbMainExtra: 1830, notes: 'Next one', platformId: PLATFORM_SWITCH });
+    expect(screen.getByText(EN.gameSheet.saved)).toBeTruthy();
+    expect(screen.getByRole('button', { name: EN.lists.open('Game 2') }).textContent).toContain('30.5 h');
+  });
+
+  it('discards the changes when cancelled', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 2');
+    await fireEvent.input(within(sheet).getByLabelText(EN.fields.notes), { target: { value: 'Lost' } });
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.cancel }));
+    expect(stored(deps, 2)).toMatchObject({ notes: '' });
+  });
+
+  it('closes without saving when nothing changed', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const before = stored(deps, 2);
+    const sheet = await openSheet('Game 2');
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Game 2' })).toBeNull());
+    expect(stored(deps, 2)).toEqual(before);
+  });
+
+  it('puts the rating and time played first once the game is finished, then moves it out of the ranked games', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 2');
+    const title = within(sheet).getByRole('textbox', { name: /Title/ });
+    const verdictBefore = within(sheet).getByRole('region', { name: EN.gameSheet.sections.verdict });
+    expect(title.compareDocumentPosition(verdictBefore) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.status), { target: { value: 'finished' } });
+    const verdict = within(sheet).getByRole('region', { name: EN.gameSheet.sections.verdict });
+    expect(title.compareDocumentPosition(verdict) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    await fireEvent.input(within(verdict).getByLabelText(EN.fields.rating), { target: { value: '8.5' } });
+    await fireEvent.input(within(verdict).getByLabelText(EN.fields.timePlayed), { target: { value: '40' } });
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(cardTitles(EN.gameLists.owned)).toEqual(['Game 1', 'Game 3']));
+    expect(stored(deps, 2)).toMatchObject({ status: 'finished', manualRank: null, rating: 8.5, timePlayed: 2400 });
+    expect(screen.getByText(EN.lists.finished(2))).toBeTruthy();
+  });
+
+  it('moves a game to the wish list and drops its source', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    const source = within(sheet).getByLabelText<HTMLSelectElement>(EN.fields.source);
+    expect(source.value).toBe(SOURCE_STEAM);
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.list), { target: { value: 'wishlist' } });
+    expect(source.disabled).toBe(true);
+    expect(source.value).toBe('');
+    expect(within(sheet).getByText(EN.gameSheet.sourceNeedsOwned)).toBeTruthy();
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(cardTitles(EN.gameLists.wishlist)).toEqual(['Game 11', 'Game 12', 'Game 1']));
+    expect(stored(deps, 1)).toMatchObject({ owned: false, sourceId: null });
+  });
+
+  it('keeps the sheet open with the typed values when saving fails', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 2');
+    await fireEvent.input(within(sheet).getByLabelText(EN.fields.notes), { target: { value: 'Keep me' } });
+    deps.games.failNext('save');
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    expect((await screen.findByRole('alert')).textContent).toContain('Simulated save failure');
+    expect(screen.getByRole('dialog', { name: 'Game 2' })).toBeTruthy();
+    expect(within(sheet).getByLabelText<HTMLTextAreaElement>(EN.fields.notes).value).toBe('Keep me');
+  });
+});
+
+describe('Archived values in the sheet', () => {
+  const usingArchived = storedGame(1, {
+    platformId: PLATFORM_ARCHIVED,
+    sourceId: SOURCE_ARCHIVED,
+    genreIds: [GENRE_ARCHIVED, GENRE_RPG],
+  });
+
+  it('are still offered, and shown as such, on the game that uses them', async () => {
+    await renderPages([ListsPage], [usingArchived, storedGame(2)], ready);
+    const sheet = await openSheet('Game 1');
+    expect(optionLabels(sheet, EN.fields.platform)).toEqual(['PC', 'Switch', 'Dreamcast (archived)']);
+    expect(within(sheet).getByLabelText<HTMLSelectElement>(EN.fields.platform).value).toBe(PLATFORM_ARCHIVED);
+    expect(optionLabels(sheet, EN.fields.source)).toEqual([EN.common.noSelection, 'Steam', 'Origin (archived)']);
+    expect(within(sheet).getByLabelText<HTMLInputElement>('Zombies (archived)').checked).toBe(true);
+  });
+
+  it('are not offered to the other games', async () => {
+    await renderPages([ListsPage], [usingArchived, storedGame(2)], ready);
+    const sheet = await openSheet('Game 2');
+    expect(optionLabels(sheet, EN.fields.platform)).toEqual(['PC', 'Switch']);
+    expect(optionLabels(sheet, EN.fields.source)).toEqual([EN.common.noSelection, 'Steam']);
+    expect(within(sheet).queryByLabelText(/Zombies/)).toBeNull();
+  });
+
+  it('are not offered to a new game', async () => {
+    await renderPages([ListsPage], [usingArchived], ready);
+    await fireEvent.click(screen.getByRole('button', { name: EN.lists.addGame }));
+    await fireEvent.input(screen.getByRole('textbox', { name: /Title/ }), { target: { value: 'Hades' } });
+    await fireEvent.click(screen.getByRole('button', { name: EN.addGame.byHand }));
+    const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
+    expect(optionLabels(sheet, EN.fields.platform)).toEqual(['', 'PC', 'Switch']);
+  });
+});
+
+describe('Metadata in the sheet', () => {
+  const filled = storedGame(1, { metascore: createMetascore(50) });
+
+  async function searchRawg(sheet: HTMLElement): Promise<HTMLElement> {
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.metadata.searchRawg }));
+    return screen.findByRole('dialog', { name: EN.metadata.reviewTitle('RAWG', 'Game 1') });
+  }
+
+  it('fills the empty fields and keeps a filled one that is not ticked', async () => {
+    const { deps } = await renderPages([ListsPage], [filled], ready);
+    deps.rawg.willAnswer([candidate(9767, 'Game 1', { metascore: createMetascore(87) })]);
+    const sheet = await openSheet('Game 1');
+    const review = await searchRawg(sheet);
+    expect(within(review).getByRole('row', { name: /Metascore/ }).textContent).toContain('50');
+    expect(within(review).getByRole('row', { name: /Cover URL/ }).textContent).toContain(EN.metadata.fill);
+    expect(within(review).getByLabelText<HTMLInputElement>(EN.metadata.replace).checked).toBe(false);
+    await fireEvent.click(within(review).getByRole('button', { name: EN.metadata.apply }));
+    await waitFor(() => expect(stored(deps, 1)).toMatchObject({ rawgId: 9767 }));
+    expect(stored(deps, 1)).toMatchObject({ metascore: 50, coverUrl: 'https://media.rawg.io/9767.jpg', releaseDate: '2017-02-24' });
+    // The sheet shows the stored game again, once read
+    await waitFor(() => expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.rawgId).value).toBe('9767'));
+    expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.metascore).value).toBe('50');
+    expect(screen.getByText(EN.metadata.applied)).toBeTruthy();
+  });
+
+  it('replaces a filled field only when its box is ticked', async () => {
+    const { deps } = await renderPages([ListsPage], [filled], ready);
+    deps.rawg.willAnswer([candidate(9767, 'Game 1', { metascore: createMetascore(87) })]);
+    const sheet = await openSheet('Game 1');
+    const review = await searchRawg(sheet);
+    await fireEvent.click(within(review).getByLabelText(EN.metadata.replace));
+    await fireEvent.click(within(review).getByRole('button', { name: EN.metadata.apply }));
+    await waitFor(() => expect(stored(deps, 1)).toMatchObject({ metascore: 87 }));
+    await waitFor(() => expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.metascore).value).toBe('87'));
+  });
+
+  it('changes nothing when the review is cancelled', async () => {
+    const { deps } = await renderPages([ListsPage], [filled], ready);
+    deps.rawg.willAnswer([candidate(9767, 'Game 1')]);
+    const before = stored(deps, 1);
+    const sheet = await openSheet('Game 1');
+    const review = await searchRawg(sheet);
+    await fireEvent.click(within(review).getByRole('button', { name: EN.common.cancel }));
+    expect(stored(deps, 1)).toEqual(before);
+  });
+
+  it('says when a result brings nothing new', async () => {
+    const same = storedGame(1, { metascore: createMetascore(87), rawgId: 9767, coverUrl: 'https://media.rawg.io/9767.jpg', releaseDate: '2017-02-24' });
+    const { deps } = await renderPages([ListsPage], [same], ready);
+    deps.rawg.willAnswer([candidate(9767, 'Game 1')]);
+    const review = await searchRawg(await openSheet('Game 1'));
+    expect(within(review).getByText(EN.metadata.nothingNew)).toBeTruthy();
+    expect(within(review).queryByRole('button', { name: EN.metadata.apply })).toBeNull();
+  });
+
+  it('cannot search while the sheet has unsaved changes', async () => {
+    await renderPages([ListsPage], [filled], ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.input(within(sheet).getByLabelText(EN.fields.notes), { target: { value: 'typed' } });
+    expect(within(sheet).getByRole<HTMLButtonElement>('button', { name: EN.metadata.searchRawg }).disabled).toBe(true);
+    expect(within(sheet).getByRole<HTMLButtonElement>('button', { name: EN.metadata.searchIgdb }).disabled).toBe(true);
+    expect(within(sheet).getByText(EN.metadata.saveFirst)).toBeTruthy();
+  });
+
+  it('completes from IGDB, after the user chose among the results', async () => {
+    const { deps } = await renderPages([ListsPage], [filled], ready);
+    deps.igdb.willAnswer([
+      candidate(14593, 'Game 1', { provider: 'igdb', metascore: null }),
+      candidate(14594, 'Game 1', { provider: 'igdb', metascore: null, platformNames: ['PlayStation Vita'] }),
+    ]);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.metadata.searchIgdb }));
+    const picker = await screen.findByRole('dialog', { name: EN.metadata.pickerTitle('IGDB') });
+    expect(within(picker).queryByText(EN.metadata.dataFrom)).toBeNull();
+    await fireEvent.click(within(picker).getAllByRole('button', { name: `${EN.metadata.choose} Game 1` })[0]!);
+    const review = await screen.findByRole('dialog', { name: EN.metadata.reviewTitle('IGDB', 'Game 1') });
+    await fireEvent.click(within(review).getByRole('button', { name: EN.metadata.apply }));
+    await waitFor(() => expect(stored(deps, 1)).toMatchObject({ igdbId: 14593, metascore: 50 }));
+    expect(deps.rawg.searches).toEqual([]);
+  });
+});
+
+describe('Deleting a game', () => {
+  it('asks first, then deletes and closes the sheet', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 2');
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.gameSheet.delete }));
+    const confirm = screen.getByRole('dialog', { name: EN.gameSheet.deleteConfirm.title });
+    expect(confirm.textContent).toContain(EN.gameSheet.deleteConfirm.message('Game 2'));
+    await fireEvent.click(within(confirm).getByRole('button', { name: EN.gameSheet.deleteConfirm.confirm }));
+    await waitFor(() => expect(cardTitles(EN.gameLists.owned)).toEqual(['Game 1', 'Game 3']));
+    expect(stored(deps, 2)).toBeUndefined();
+    expect(screen.queryByRole('dialog', { name: 'Game 2' })).toBeNull();
+    expect(screen.getByText(EN.gameSheet.deleted('Game 2'))).toBeTruthy();
+  });
+
+  it('keeps the game when the deletion is cancelled', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 2');
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.gameSheet.delete }));
+    const confirm = screen.getByRole('dialog', { name: EN.gameSheet.deleteConfirm.title });
+    await fireEvent.click(within(confirm).getByRole('button', { name: EN.common.cancel }));
+    expect(stored(deps, 2)).toBeDefined();
+    expect(screen.getByRole('dialog', { name: 'Game 2' })).toBeTruthy();
+  });
+});
+
+describe('Link to RAWG', () => {
+  it('opens the home page of RAWG in the browser', async () => {
+    const { links } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.click(within(sheet).getByRole('link', { name: 'RAWG' }));
+    expect(links.opened).toEqual([RAWG_HOME]);
+  });
+
+  it('shows why the page could not be opened', async () => {
+    const { links } = await renderPages([ListsPage], collection(), ready);
+    links.failNext(new Error('Could not open https://rawg.io/ in the browser: no browser'));
+    await fireEvent.click(screen.getByRole('link', { name: 'RAWG' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('no browser');
+  });
+});

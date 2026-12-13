@@ -13,7 +13,15 @@ import type { Attempt, Notifications } from './notifications.svelte';
 
 type GameUseCases = Pick<
   UseCases,
-  'listGames' | 'getRanking' | 'addGame' | 'updateGame' | 'deleteGame' | 'moveGame' | 'setOwned' | 'setStatus'
+  | 'listGames'
+  | 'getRanking'
+  | 'addGame'
+  | 'updateGame'
+  | 'deleteGame'
+  | 'moveGame'
+  | 'setOwned'
+  | 'setStatus'
+  | 'applyMetadata'
 >;
 
 /**
@@ -111,6 +119,7 @@ function createGamesStore(deps: GamesDeps) {
     moveGame: (input: Parameters<GameUseCases['moveGame']>[0]) => change(() => useCases.moveGame(input)),
     setOwned: (input: Parameters<GameUseCases['setOwned']>[0]) => change(() => useCases.setOwned(input)),
     setStatus: (input: Parameters<GameUseCases['setStatus']>[0]) => change(() => useCases.setStatus(input)),
+    applyMetadata: (input: Parameters<GameUseCases['applyMetadata']>[0]) => change(() => useCases.applyMetadata(input)),
   };
 }
 

@@ -69,11 +69,10 @@ const EN: Dictionary = {
   },
   gameLists: { owned: 'Owned', wishlist: 'Wish list' },
   gameSheet: {
-    addTitle: 'Add a game',
+    addTitle: 'New game',
     editTitle: (title) => title,
     sections: {
       game: 'Game',
-      progress: 'Progress',
       verdict: 'Your verdict',
       durations: 'Durations',
       metadata: 'Metadata',

@@ -1,0 +1,182 @@
+/*
+ * Lists page: both lists in their order, drag and drop inside a list, the finished games apart,
+ * and the addition of a game, searched on RAWG or entered by hand. On the real use cases over
+ * the in-memory storage.
+ */
+
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
+import { describe, it, expect } from 'vitest';
+import { EN } from '../../../presentation/i18n/en';
+import ListsPage from '../../../presentation/pages/ListsPage.svelte';
+import { PLATFORM_PC } from '../../domain/gameFactory';
+import { PLATFORM_ARCHIVED, collection, rankedIds, storedGame, testId } from '../../application/testDependencies';
+import { candidate, cardTitles, dragInList, renderPages, restartOn } from './pageTest';
+
+const OWNED = EN.gameLists.owned;
+const WISHLIST = EN.gameLists.wishlist;
+
+/** The lists are shown once the library is read */
+const ready = () => screen.getByRole('list', { name: OWNED });
+
+describe('Lists page', () => {
+  it('shows both lists in their order, with the rank, platform and status of each game', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']);
+    expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12']);
+    const card = screen.getByRole('button', { name: EN.lists.open('Game 2') });
+    expect(within(card).getByTestId('rank').textContent).toBe('2');
+    expect(card.textContent).toContain('PC');
+    expect(card.textContent).toContain(EN.playStatus.todo);
+  });
+
+  it('keeps the finished and abandoned games apart, without rank', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    const finished = screen.getByText(EN.lists.finished(1));
+    const card = within(finished.closest('details') as HTMLElement).getByRole('button', { name: EN.lists.open('Game 20') });
+    expect(within(card).queryByTestId('rank')).toBeNull();
+    expect(cardTitles(OWNED)).not.toContain('Game 20');
+  });
+
+  it('moves a game by drag and drop: the ranks change at once and are stored', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    dragInList(OWNED, 2, 0);
+    await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 3', 'Game 1', 'Game 2']));
+    const ranks = screen.getAllByTestId('rank').slice(0, 3).map((rank) => rank.textContent);
+    expect(ranks).toEqual(['1', '2', '3']);
+    expect(rankedIds(deps.games.all(), true)).toEqual([testId(3), testId(1), testId(2)]);
+    // The other list does not move
+    expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12']);
+  });
+
+  it('keeps the order after a restart', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    dragInList(WISHLIST, 0, 1);
+    await waitFor(() => expect(cardTitles(WISHLIST)).toEqual(['Game 12', 'Game 11']));
+    document.body.innerHTML = '';
+    await restartOn([ListsPage], deps, ready);
+    expect(cardTitles(WISHLIST)).toEqual(['Game 12', 'Game 11']);
+    expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']);
+  });
+
+  it('shows a failed move and keeps the stored order', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    deps.games.failNext('saveAll');
+    dragInList(OWNED, 0, 2);
+    expect((await screen.findByRole('alert')).textContent).toContain('Simulated saveAll failure');
+    expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']);
+  });
+
+  it('shows the label of an archived platform on the games that use it', async () => {
+    await renderPages([ListsPage], [storedGame(1, { platformId: PLATFORM_ARCHIVED })], ready);
+    expect(screen.getByRole('button', { name: EN.lists.open('Game 1') }).textContent).toContain('Dreamcast');
+  });
+
+  it('says when a list is empty', async () => {
+    await renderPages([ListsPage], [storedGame(1)], ready);
+    expect(screen.getByText(EN.lists.empty)).toBeTruthy();
+  });
+
+  it('opens the sheet of a game on a click', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    await fireEvent.click(screen.getByRole('button', { name: EN.lists.open('Game 2') }));
+    expect(screen.getByRole('dialog', { name: 'Game 2' })).toBeTruthy();
+  });
+});
+
+describe('Adding a game', () => {
+  async function startAdding(title: string) {
+    await fireEvent.click(screen.getByRole('button', { name: EN.lists.addGame }));
+    await fireEvent.input(screen.getByRole('textbox', { name: /Title/ }), { target: { value: title } });
+  }
+
+  async function pickPlatformAndSave() {
+    const sheet = screen.getByRole('dialog', { name: EN.gameSheet.addTitle });
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.platform), { target: { value: PLATFORM_PC } });
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+  }
+
+  it('takes the only result with exactly the typed title, without asking, and fills the sheet', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    deps.rawg.willAnswer([candidate(9767, 'Hollow Knight'), candidate(1, 'Hollow Knight: Silksong')]);
+    await startAdding('hollow knight');
+    await fireEvent.click(screen.getByRole('button', { name: EN.addGame.search }));
+    const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
+    expect(within(sheet).getByRole<HTMLInputElement>('textbox', { name: /Title/ }).value).toBe('Hollow Knight');
+    expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.metascore).value).toBe('87');
+    expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.rawgId).value).toBe('9767');
+    await pickPlatformAndSave();
+    await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Hollow Knight']));
+    expect(deps.games.all().find((game) => game.title === 'Hollow Knight')).toMatchObject({
+      rawgId: 9767,
+      metascore: 87,
+      coverUrl: 'https://media.rawg.io/9767.jpg',
+      releaseDate: '2017-02-24',
+    });
+    expect(screen.getByText(EN.gameSheet.added('Hollow Knight'))).toBeTruthy();
+  });
+
+  it('lets the user choose when the title does not designate one game, and applies nothing before', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    deps.rawg.willAnswer([candidate(1, 'DOOM', { releaseDate: '1993-12-10' }), candidate(2, 'DOOM', { releaseDate: '2016-05-13' })]);
+    await startAdding('Doom');
+    await fireEvent.click(screen.getByRole('button', { name: EN.addGame.search }));
+    const picker = await screen.findByRole('dialog', { name: EN.metadata.pickerTitle('RAWG') });
+    expect(within(picker).getByText(/1993-12-10/)).toBeTruthy();
+    // Nothing used yet: the first step is still there, no sheet
+    expect(screen.queryByRole('dialog', { name: EN.lists.addGame })).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: EN.gameSheet.addTitle })).toBeNull();
+    const choices = within(picker).getAllByRole('button', { name: `${EN.metadata.choose} DOOM` });
+    await fireEvent.click(choices[1]!);
+    const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
+    await waitFor(() => expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.rawgId).value).toBe('2'));
+    expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.releaseDate).value).toBe('2016-05-13');
+  });
+
+  it('closes the choice without using any result', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    deps.rawg.willAnswer([candidate(1, 'DOOM'), candidate(2, 'DOOM')]);
+    await startAdding('Doom');
+    await fireEvent.click(screen.getByRole('button', { name: EN.addGame.search }));
+    const picker = await screen.findByRole('dialog', { name: EN.metadata.pickerTitle('RAWG') });
+    await fireEvent.click(within(picker).getByRole('button', { name: EN.common.cancel }));
+    expect(screen.queryByRole('dialog', { name: EN.metadata.pickerTitle('RAWG') })).toBeNull();
+    expect(deps.games.all()).toHaveLength(6);
+  });
+
+  it('says when RAWG knows no such game', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    await startAdding('qxzvqxzv');
+    await fireEvent.click(screen.getByRole('button', { name: EN.addGame.search }));
+    expect(await screen.findByText(EN.metadata.noResult('RAWG', 'qxzvqxzv'))).toBeTruthy();
+  });
+
+  it('shows a failed search with what to do', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const { ProviderError } = await import('../../../application/errors/ProviderError');
+    deps.rawg.failNext(new ProviderError('rawg', 'not_configured', 'No RAWG API key'));
+    await startAdding('Hades');
+    await fireEvent.click(screen.getByRole('button', { name: EN.addGame.search }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(EN.errors.provider.not_configured('RAWG').action);
+  });
+
+  it('adds a game entered by hand, to the end of its list', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    await startAdding('Outer Wilds');
+    await fireEvent.click(screen.getByRole('button', { name: EN.addGame.byHand }));
+    const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
+    expect(within(sheet).getByRole<HTMLButtonElement>('button', { name: EN.common.save }).disabled).toBe(true);
+    expect(within(sheet).getByText(EN.gameSheet.required)).toBeTruthy();
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.list), { target: { value: 'wishlist' } });
+    await pickPlatformAndSave();
+    await waitFor(() => expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12', 'Outer Wilds']));
+    expect(deps.rawg.searches).toEqual([]);
+  });
+
+  it('needs a title before searching or going on', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    await fireEvent.click(screen.getByRole('button', { name: EN.lists.addGame }));
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: EN.addGame.search }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: EN.addGame.byHand }).disabled).toBe(true);
+  });
+});

@@ -22,8 +22,13 @@ class FakeMetadataProvider implements GameMetadataProvider {
    */
   constructor(
     readonly id: MetadataProviderId,
-    private readonly candidates: MetadataCandidate[] = []
+    private candidates: MetadataCandidate[] = []
   ) {}
+
+  /** Changes what the next searches answer */
+  willAnswer(candidates: MetadataCandidate[]): void {
+    this.candidates = candidates;
+  }
 
   /** Makes the next search reject with this error */
   failNext(error: Error): void {

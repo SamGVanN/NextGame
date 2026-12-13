@@ -89,7 +89,7 @@ interface Dictionary {
   gameSheet: {
     addTitle: string;
     editTitle: (title: string) => string;
-    sections: { game: string; progress: string; verdict: string; durations: string; metadata: string };
+    sections: { game: string; verdict: string; durations: string; metadata: string };
     hoursUnit: string;
     durationsHint: string;
     sourceNeedsOwned: string;

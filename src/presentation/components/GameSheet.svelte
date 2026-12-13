@@ -1,0 +1,318 @@
+<!--
+  GameSheet
+  The sheet of a game, in a modal window: every field of domain-model.md. For a stored game it
+  saves what changed, searches metadata and deletes the game; for a new one it adds it.
+  Rating and time played come first once the game is finished or abandoned.
+-->
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import type { MetadataCandidate } from '../../domain/types/MetadataCandidate';
+  import type { MetadataProviderId } from '../../domain/types/GameMetadata';
+  import { GAME_MODES, isGameMode } from '../../domain/value-objects/GameMode';
+  import { PLAY_STATUSES, isPlayStatus, isRankableStatus } from '../../domain/value-objects/PlayStatus';
+  import { RELEASE_STATES, isReleaseState } from '../../domain/value-objects/ReleaseState';
+  import { MAX_METASCORE, MAX_PERSONAL_RATING, MIN_METASCORE, MIN_PERSONAL_RATING, PERSONAL_RATING_STEP } from '../../domain/constants';
+  import {
+    formFromGame,
+    gameEdit,
+    isComplete,
+    isEmptyEdit,
+    toAddGameInput,
+    type GameFormValues,
+  } from '$presentation/forms/gameForm';
+  import type { MetadataField } from '$presentation/forms/metadataReview';
+  import { enumOptions, referenceOptions } from '$presentation/forms/options';
+  import { t } from '$presentation/i18n/locale';
+  import { getAppState } from '$presentation/stores/appState.svelte';
+  import { createMetadataSearch } from '$presentation/stores/metadataSearch.svelte';
+  import Button from './Button.svelte';
+  import CandidatePicker from './CandidatePicker.svelte';
+  import Checkbox from './Checkbox.svelte';
+  import ConfirmDialog from './ConfirmDialog.svelte';
+  import GameCover from './GameCover.svelte';
+  import MetadataReview from './MetadataReview.svelte';
+  import Modal from './Modal.svelte';
+  import MultiSelect from './MultiSelect.svelte';
+  import NumberField from './NumberField.svelte';
+  import RawgCredit from './RawgCredit.svelte';
+  import Select from './Select.svelte';
+  import TextArea from './TextArea.svelte';
+  import TextField from './TextField.svelte';
+
+  interface Props {
+    /** The stored game; null for a new one */
+    gameId: string | null;
+    /** The fields of a new game; ignored for a stored game */
+    initial?: GameFormValues | null;
+    /** Called once the window is closed: saved, deleted or cancelled */
+    onclose: () => void;
+  }
+
+  let { gameId, initial = null, onclose }: Props = $props();
+
+  const { games, referenceLists, notifications, useCases } = getAppState();
+  const search = createMetadataSearch({ useCases, notifications, t });
+
+  /** The stored game as last read; null for a new game */
+  const game = $derived(gameId === null ? null : games.find(gameId));
+  let values = $state<GameFormValues | null>(untrack(() => (game === null ? initial : formFromGame(game))));
+
+  let open = $state(true);
+  let saving = $state(false);
+  let confirmDelete = $state(false);
+  let review = $state.raw<MetadataCandidate | null>(null);
+
+  const edit = $derived(game !== null && values !== null ? gameEdit(game, values) : null);
+  /** A stored game whose sheet differs from what is stored */
+  const dirty = $derived(edit !== null && !isEmptyEdit(edit));
+  const finished = $derived(values !== null && !isRankableStatus(values.status));
+
+  const statusOptions = enumOptions(PLAY_STATUSES, t.playStatus);
+  const releaseOptions = enumOptions(RELEASE_STATES, t.releaseState);
+  const modeOptions = enumOptions(GAME_MODES, t.gameMode);
+  const listOptions = [
+    { value: 'owned', label: t.gameLists.owned },
+    { value: 'wishlist', label: t.gameLists.wishlist },
+  ];
+  // The active entries, plus the archived ones the stored game already uses (domain-model.md)
+  const platformOptions = $derived(
+    referenceOptions(referenceLists.choices('platforms', game === null ? [] : [game.platformId]), t)
+  );
+  const sourceOptions = $derived(
+    referenceOptions(referenceLists.choices('sources', game?.sourceId == null ? [] : [game.sourceId]), t)
+  );
+  const genreOptions = $derived(referenceOptions(referenceLists.choices('genres', game?.genreIds ?? []), t));
+
+  async function save(): Promise<void> {
+    if (values === null) return;
+    saving = true;
+    if (game === null) {
+      const input = toAddGameInput(values);
+      const added = input === null ? null : await games.addGame(input);
+      if (added?.ok) {
+        notifications.success(t.gameSheet.added(added.value.title));
+        open = false;
+      }
+    } else if (edit !== null && !isEmptyEdit(edit)) {
+      if (await games.saveGame(game.id, edit)) {
+        notifications.success(t.gameSheet.saved);
+        open = false;
+      }
+    } else {
+      open = false;
+    }
+    saving = false;
+  }
+
+  async function remove(): Promise<void> {
+    if (game === null) return;
+    const title = game.title;
+    const deleted = await games.deleteGame({ gameId: game.id });
+    if (deleted.ok) {
+      notifications.success(t.gameSheet.deleted(title));
+      open = false;
+    }
+  }
+
+  function searchMetadata(provider: MetadataProviderId): void {
+    if (game === null) return;
+    void search.search(provider, game.title, (candidate) => {
+      review = candidate;
+    });
+  }
+
+  async function applyMetadata(replace: MetadataField[]): Promise<void> {
+    const candidate = review;
+    review = null;
+    if (game === null || candidate === null) return;
+    const applied = await games.applyMetadata({ gameId: game.id, candidate, replace });
+    if (applied.ok) {
+      notifications.success(t.metadata.applied);
+      // The sheet had no unsaved change: it shows the stored game again
+      values = formFromGame(applied.value);
+    }
+  }
+
+  function setList(value: string | null): void {
+    if (values === null) return;
+    values.owned = value === 'owned';
+    if (!values.owned) values.sourceId = null;
+  }
+</script>
+
+{#if values !== null}
+  {#snippet verdict()}
+    {#if values !== null}
+      <div class="grid grid-cols-2 gap-3">
+        <NumberField
+          label={t.fields.rating}
+          bind:value={values.rating}
+          min={MIN_PERSONAL_RATING}
+          max={MAX_PERSONAL_RATING}
+          step={PERSONAL_RATING_STEP}
+        />
+        <NumberField label={t.fields.timePlayed} bind:value={values.timePlayed} min={0} step={0.5} unit={t.gameSheet.hoursUnit} />
+      </div>
+    {/if}
+  {/snippet}
+
+  <Modal bind:open title={game === null ? t.gameSheet.addTitle : t.gameSheet.editTitle(game.title)} size="xl" {onclose}>
+
+    <form
+      class="flex flex-col gap-5"
+      onsubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      {#if finished}
+        <section aria-labelledby="verdict-title" class="rounded-card border border-accent/30 bg-accent-soft p-3">
+          <h3 id="verdict-title" class="mb-2 text-sm font-semibold text-accent-strong">{t.gameSheet.sections.verdict}</h3>
+          {@render verdict()}
+        </section>
+      {/if}
+
+      <section class="flex gap-4">
+        <GameCover url={values.coverUrl === '' ? null : values.coverUrl} title={values.title} class="h-32 w-24" />
+        <div class="grid flex-1 grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <TextField label={t.fields.title} bind:value={values.title} required />
+          </div>
+          <Select label={t.fields.list} options={listOptions} value={values.owned ? 'owned' : 'wishlist'} onchange={setList} />
+          <Select
+            label={t.fields.status}
+            options={statusOptions}
+            value={values.status}
+            onchange={(value) => {
+              if (values !== null && value !== null && isPlayStatus(value)) values.status = value;
+            }}
+          />
+          <Select label={t.fields.platform} options={platformOptions} bind:value={values.platformId} />
+          <div class="flex flex-col gap-1">
+            <Select
+              label={t.fields.source}
+              options={sourceOptions}
+              bind:value={values.sourceId}
+              noneLabel={t.common.noSelection}
+              disabled={!values.owned}
+            />
+            {#if !values.owned}
+              <p class="text-xs text-ink-muted">{t.gameSheet.sourceNeedsOwned}</p>
+            {/if}
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="game-title" class="grid grid-cols-2 gap-3">
+        <h3 id="game-title" class="col-span-2 text-sm font-semibold">{t.gameSheet.sections.game}</h3>
+        <MultiSelect label={t.fields.genres} options={genreOptions} bind:values={values.genreIds} />
+        <MultiSelect
+          label={t.fields.gameModes}
+          options={modeOptions}
+          values={values.gameModes}
+          onchange={(picked) => {
+            if (values !== null) values.gameModes = picked.filter(isGameMode);
+          }}
+        />
+        <Select
+          label={t.fields.releaseState}
+          options={releaseOptions}
+          value={values.releaseState}
+          onchange={(value) => {
+            if (values !== null && value !== null && isReleaseState(value)) values.releaseState = value;
+          }}
+        />
+        <TextField label={t.fields.releaseDate} type="date" bind:value={values.releaseDate} />
+      </section>
+
+      {#if !finished}
+        <section aria-labelledby="verdict-title">
+          <h3 id="verdict-title" class="mb-2 text-sm font-semibold">{t.gameSheet.sections.verdict}</h3>
+          {@render verdict()}
+        </section>
+      {/if}
+
+      <section aria-labelledby="durations-title">
+        <h3 id="durations-title" class="text-sm font-semibold">{t.gameSheet.sections.durations}</h3>
+        <p class="mb-2 text-xs text-ink-muted">{t.gameSheet.durationsHint}</p>
+        <div class="grid grid-cols-3 gap-3">
+          <NumberField label={t.fields.hltbMain} bind:value={values.hltbMain} min={0} step={0.5} unit={t.gameSheet.hoursUnit} />
+          <NumberField
+            label={t.fields.hltbMainExtra}
+            bind:value={values.hltbMainExtra}
+            min={0}
+            step={0.5}
+            unit={t.gameSheet.hoursUnit}
+          />
+          <NumberField
+            label={t.fields.hltbCompletionist}
+            bind:value={values.hltbCompletionist}
+            min={0}
+            step={0.5}
+            unit={t.gameSheet.hoursUnit}
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="metadata-title" class="flex flex-col gap-3">
+        <h3 id="metadata-title" class="text-sm font-semibold">{t.gameSheet.sections.metadata}</h3>
+        {#if game !== null}
+          <div class="flex flex-wrap items-center gap-2">
+            <Button disabled={dirty || search.searching !== null} onclick={() => searchMetadata('rawg')}>
+              {search.searching === 'rawg' ? t.metadata.searching : t.metadata.searchRawg}
+            </Button>
+            <Button disabled={dirty || search.searching !== null} onclick={() => searchMetadata('igdb')}>
+              {search.searching === 'igdb' ? t.metadata.searching : t.metadata.searchIgdb}
+            </Button>
+            {#if dirty}
+              <p class="text-xs text-ink-muted">{t.metadata.saveFirst}</p>
+            {/if}
+          </div>
+        {/if}
+        <div class="grid grid-cols-4 gap-3">
+          <NumberField label={t.fields.metascore} bind:value={values.metascore} min={MIN_METASCORE} max={MAX_METASCORE} />
+          <div class="col-span-3">
+            <TextField label={t.fields.coverUrl} type="url" bind:value={values.coverUrl} />
+          </div>
+          <NumberField label={t.fields.rawgId} bind:value={values.rawgId} min={1} />
+          <NumberField label={t.fields.igdbId} bind:value={values.igdbId} min={1} />
+        </div>
+        <RawgCredit />
+      </section>
+
+      <TextArea label={t.fields.notes} bind:value={values.notes} />
+      <!-- Enter in a field saves, as the Save button does -->
+      <button type="submit" hidden aria-hidden="true" tabindex="-1"></button>
+    </form>
+
+    {#snippet footer()}
+      {#if game !== null}
+        <div class="mr-auto">
+          <Button variant="danger" onclick={() => (confirmDelete = true)}>{t.gameSheet.delete}</Button>
+        </div>
+      {/if}
+      {#if values !== null && !isComplete(values)}
+        <p class="self-center text-xs text-ink-muted">{t.gameSheet.required}</p>
+      {/if}
+      <Button onclick={() => (open = false)}>{t.common.cancel}</Button>
+      <Button variant="primary" disabled={saving || values === null || !isComplete(values)} onclick={save}>
+        {t.common.save}
+      </Button>
+    {/snippet}
+  </Modal>
+
+  {#if game !== null}
+    <ConfirmDialog
+      bind:open={confirmDelete}
+      title={t.gameSheet.deleteConfirm.title}
+      message={t.gameSheet.deleteConfirm.message(game.title)}
+      confirmLabel={t.gameSheet.deleteConfirm.confirm}
+      danger
+      onconfirm={remove}
+    />
+    {#if review !== null}
+      <MetadataReview game={game} candidate={review} onapply={applyMetadata} oncancel={() => (review = null)} />
+    {/if}
+  {/if}
+  <CandidatePicker {search} />
+{/if}
