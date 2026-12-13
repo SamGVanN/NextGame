@@ -24,7 +24,16 @@ type Ready = () => unknown;
  * @param ready Throws until the library is shown
  */
 async function renderPages(pages: Component[], games: readonly Game[], ready: Ready): Promise<TestApplication> {
-  const started = startTestApplication(games);
+  return renderStarted(pages, startTestApplication(games), ready);
+}
+
+/**
+ * Renders pages on an application already started, whose storage a test may have filled first
+ * @param pages The pages, one under the other
+ * @param started The application, from startTestApplication()
+ * @param ready Throws until the library is shown
+ */
+async function renderStarted(pages: Component[], started: TestApplication, ready: Ready): Promise<TestApplication> {
   render(PageHarness, { props: { app: started.app, pages } });
   await waitFor(ready);
   return started;
@@ -91,4 +100,4 @@ function candidate(externalId: number, title: string, overrides: Partial<Metadat
   };
 }
 
-export { candidate, cardTitles, dragInList, renderPages, restartOn };
+export { candidate, cardTitles, dragInList, renderPages, renderStarted, restartOn };

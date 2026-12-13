@@ -116,3 +116,28 @@ describe('Svelte 5 only', () => {
     expect(svelte4SyntaxIn(source)).toEqual([]);
   });
 });
+
+describe('the values of the lists are never deleted (AGENTS.md, rule 6)', () => {
+  /** The code of a source, without its comments: a comment may say "there is no delete" */
+  const codeOf = (path: string) =>
+    readFileSync(join(SRC, path), 'utf8')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '');
+  const DELETION = /\b(delete|remove)\w*\s*\(/i;
+
+  it.each([
+    'domain/ports/ReferenceListRepository.ts',
+    'infrastructure/database/repositories/SqliteReferenceListRepository.ts',
+    'presentation/stores/referenceLists.svelte.ts',
+    'presentation/components/ReferenceListEditor.svelte',
+  ])('%s has no deletion', (path) => {
+    expect(codeOf(path)).not.toMatch(DELETION);
+  });
+
+  it('recognises a deletion', () => {
+    expect('  delete(id: string): Promise<void>;').toMatch(DELETION);
+    expect('await repository.removeItem(id)').toMatch(DELETION);
+    expect('archive(item: ReferenceItem)').not.toMatch(DELETION);
+  });
+});
