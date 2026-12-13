@@ -7,11 +7,13 @@
 
 import { getVersion } from '@tauri-apps/api/app';
 import { isTauri } from '@tauri-apps/api/core';
+import { appDataDir } from '@tauri-apps/api/path';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { fetch } from '@tauri-apps/plugin-http';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { load } from '@tauri-apps/plugin-store';
 import { createUseCases, type UseCases } from './application/createUseCases';
+import type { FileDialog } from './application/ports/FileDialog';
 import type { LinkOpener } from './application/ports/LinkOpener';
 import type { Logger } from './application/ports/Logger';
 import { createGame } from './domain/entities/Game';
@@ -32,6 +34,7 @@ import { FsBackupFile } from './infrastructure/filesystem/FsBackupFile';
 import { FsBackupStorage } from './infrastructure/filesystem/FsBackupStorage';
 import { ConsoleLogger } from './infrastructure/logging/ConsoleLogger';
 import { SETTINGS_FILE, StoreSettingsRepository } from './infrastructure/settings/StoreSettingsRepository';
+import { createTauriFileDialog } from './infrastructure/tauri/TauriFileDialog';
 import { createTauriLinkOpener } from './infrastructure/tauri/TauriLinkOpener';
 
 /** Every repository of the application */
@@ -51,8 +54,14 @@ interface Application {
   useCases: UseCases;
   /** The log of the application, for the errors the interface shows */
   logger: Logger;
-  /** Opens the pages the interface links to (RAWG) in the browser */
+  /** Opens the pages the interface links to (RAWG, Twitch) in the browser */
   links: LinkOpener;
+  /** The native dialogs to choose the file of an export or an import */
+  files: FileDialog;
+  /** Version of the application, from tauri.conf.json */
+  version: string;
+  /** Folder of the application data: database, settings, backups */
+  dataFolder: string;
 }
 
 /** What the developer console gets in development, to exercise the application by hand */
@@ -98,10 +107,11 @@ async function createRepositories(): Promise<Repositories> {
  * generator
  * @param repositories The repositories, from createRepositories()
  * @param logger The log of the application
+ * @param appVersion Version of the application, written in the backups
  */
-async function createUseCasesOn(repositories: Repositories, logger: Logger): Promise<UseCases> {
+function createUseCasesOn(repositories: Repositories, logger: Logger, appVersion: string): UseCases {
   const now = () => new Date();
-  const meta = { appVersion: await getVersion(), now };
+  const meta = { appVersion, now };
   const settings = new StoreSettingsRepository(() => load(SETTINGS_FILE, { autoSave: false }));
   return createUseCases({
     ...repositories,
@@ -141,9 +151,17 @@ async function startApplication(): Promise<Application> {
   const logger = new ConsoleLogger();
   try {
     const repositories = await createRepositories();
-    const useCases = await createUseCasesOn(repositories, logger);
+    const version = await getVersion();
+    const useCases = createUseCasesOn(repositories, logger, version);
     exposeForDebugging(repositories, useCases);
-    return { useCases, logger, links: createTauriLinkOpener(openUrl) };
+    return {
+      useCases,
+      logger,
+      links: createTauriLinkOpener(openUrl),
+      files: createTauriFileDialog({ open, save }),
+      version,
+      dataFolder: await appDataDir(),
+    };
   } catch (error) {
     logger.error(`Startup failed: ${error instanceof Error ? error.message : String(error)}`);
     throw error;

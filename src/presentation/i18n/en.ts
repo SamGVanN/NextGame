@@ -149,6 +149,102 @@ const EN: Dictionary = {
       reset: 'Clear filters',
     },
   },
+  settings: {
+    sections: { lists: 'Lists of values', api: 'Access to the APIs', data: 'Data', about: 'About' },
+    lists: {
+      intro:
+        'The values offered in the game sheets and the filters. A value is never deleted: archive it, ' +
+        'and the games that use it keep it.',
+      names: { platforms: 'Platforms', sources: 'Sources', genres: 'Genres' },
+      dragHint: 'Drag a value to change its place.',
+      empty: 'No value yet.',
+      newValue: (list) => `New value in ${list}`,
+      add: 'Add',
+      rename: 'Rename',
+      renameLabel: (label) => `New name for ${label}`,
+      renameAction: (label) => `Rename ${label}`,
+      archive: 'Archive',
+      archiveAction: (label) => `Archive ${label}`,
+      unarchive: 'Unarchive',
+      unarchiveAction: (label) => `Unarchive ${label}`,
+      archivedTitle: (list, count) => `Archived ${list.toLowerCase()} (${count})`,
+      added: (label) => `${label} added.`,
+      renamed: (label) => `Renamed to ${label}.`,
+      archivedDone: (label) => `${label} archived: the games that use it keep it.`,
+      unarchivedDone: (label) => `${label} is offered again.`,
+      nameRefused: {
+        message: 'This name cannot be used.',
+        action: 'Enter a name that no other value of the list has, archived ones included.',
+      },
+    },
+    api: {
+      intro: 'RAWG finds the games you add; IGDB completes a game on demand. Both need free access keys.',
+      storage: (folder) =>
+        `The keys are stored in clear (not encrypted) in the settings.json file of ${folder}. ` +
+        'They are never written in a backup.',
+      rawgKey: 'RAWG API key',
+      igdbClientId: 'IGDB Client ID',
+      igdbClientSecret: 'IGDB Client Secret',
+      getRawgKey: 'Get a free RAWG key',
+      twitchConsole: 'Open the Twitch developer console',
+      igdbHint: 'IGDB uses a Twitch account: register an application in the Twitch developer console to get them.',
+      test: (provider) => `Test ${provider}`,
+      testing: 'Testing…',
+      saveFirst: 'Save your changes first: the test uses the saved keys.',
+      saved: 'Access keys saved.',
+      result: {
+        ok: (provider) => `${provider} accepted the keys.`,
+        not_configured: (provider) => `${provider} is not set up: enter its keys, save, then test.`,
+        invalid_credentials: (provider) => `${provider} refused the keys: check them, save, then test again.`,
+        network_error: (provider) =>
+          `${provider} could not be reached: check your internet connection, then test again.`,
+        unexpected_response: (provider) =>
+          `${provider} gave an answer NextGame does not understand: try again later.`,
+      },
+      damaged: {
+        message: 'Your settings file is damaged: the access keys could not be read.',
+        action: 'Enter your keys again and save them: this replaces the damaged file.',
+      },
+    },
+    data: {
+      export: 'Export…',
+      exportHint: 'Saves all your games and lists to a file of your choice.',
+      exported: (path) => `Library exported to ${path}.`,
+      import: 'Import…',
+      importHint: 'Replaces your whole library with the content of a backup file.',
+      importConfirm: {
+        title: 'Import a backup?',
+        message: 'All your current data will be replaced. An automatic backup will be made first.',
+        confirm: 'Choose the file',
+      },
+      importRefused: {
+        message: 'This file cannot be imported. Nothing was changed.',
+        action: 'Choose a backup exported by NextGame. The details below say what is wrong with this one.',
+      },
+      autoBackups: 'Automatic backups',
+      autoBackupsIntro: 'Made before each import or restore. The 30 most recent are kept.',
+      noAutoBackup: 'No automatic backup yet: one is made before each import or restore.',
+      columns: { date: 'Date', games: 'Games', size: 'Size', action: 'Action' },
+      unreadable: (problem) => `Cannot be restored: ${problem}`,
+      restore: 'Restore',
+      restoreAction: (date) => `Restore the backup of ${date}`,
+      restoreConfirm: {
+        title: 'Restore this backup?',
+        message: (date) =>
+          `All your current data will be replaced by the backup of ${date}. An automatic backup will be made first.`,
+        confirm: 'Restore',
+      },
+      restoreRefused: {
+        message: 'This backup cannot be restored. Nothing was changed.',
+        action: 'Choose another backup. The details below say what is wrong with this one.',
+      },
+      replaced: (autoBackup) => `Library replaced. Your previous data is in the automatic backup ${autoBackup}.`,
+    },
+    about: {
+      intro: 'NextGame keeps and ranks your backlog of video games.',
+      version: (version) => `Version ${version}`,
+    },
+  },
   errors: {
     provider: {
       not_configured: (provider) => ({

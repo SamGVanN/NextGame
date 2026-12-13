@@ -13,7 +13,7 @@ import { EN } from '../../../presentation/i18n/en';
 describe('describeError', () => {
   it.each(PROVIDER_ERROR_KINDS)('names the API and what to do for a provider error "%s"', (kind) => {
     const described = describeError(new ProviderError('igdb', kind, 'IGDB answered HTTP 500'), EN);
-    expect(described).toEqual({ ...EN.errors.provider[kind]('IGDB'), detail: 'IGDB answered HTTP 500', log: false });
+    expect(described).toEqual({ ...EN.errors.provider[kind]('IGDB'), detail: 'IGDB answered HTTP 500', log: null });
     expect(described.message).toContain('IGDB');
     expect(described.action).not.toBe('');
   });
@@ -26,17 +26,34 @@ describe('describeError', () => {
 
   it('describes a refused value and keeps the reason as details', () => {
     const described = describeError(new ValidationError('title: Too small'), EN);
-    expect(described).toEqual({ ...EN.errors.validation, detail: 'title: Too small', log: true });
+    expect(described).toEqual({ ...EN.errors.validation, detail: 'title: Too small', log: 'error' });
+  });
+
+  it('describes a refused file with the given text, as an expected failure logged as info', () => {
+    const refusal = { message: 'This file cannot be imported.', action: 'Choose another file.' };
+    const described = describeError(new ValidationError('The file is not valid JSON'), EN, refusal);
+    expect(described).toEqual({ ...refusal, detail: 'The file is not valid JSON', log: 'info' });
+  });
+
+  it('keeps any other error of a file action as it is: only a refusal is expected', () => {
+    const refusal = { message: 'This file cannot be imported.', action: 'Choose another file.' };
+    expect(describeError(new Error('disk full'), EN, refusal)).toEqual({
+      ...EN.errors.unexpected,
+      detail: 'disk full',
+      log: 'error',
+    });
+    expect(describeError(new NotFoundError('Backup not found'), EN, refusal).log).toBe('error');
+    expect(describeError(new ProviderError('rawg', 'network_error', 'offline'), EN, refusal).log).toBeNull();
   });
 
   it('describes a missing item', () => {
     const described = describeError(new NotFoundError('Game x not found'), EN);
-    expect(described).toEqual({ ...EN.errors.notFound, detail: 'Game x not found', log: true });
+    expect(described).toEqual({ ...EN.errors.notFound, detail: 'Game x not found', log: 'error' });
   });
 
   it('describes any other error as unexpected, with its message', () => {
     const described = describeError(new TypeError('x is undefined'), EN);
-    expect(described).toEqual({ ...EN.errors.unexpected, detail: 'x is undefined', log: true });
+    expect(described).toEqual({ ...EN.errors.unexpected, detail: 'x is undefined', log: 'error' });
   });
 
   it.each([
@@ -45,6 +62,6 @@ describe('describeError', () => {
     ['undefined', undefined, ''],
     ['null', null, ''],
   ])('keeps whatever was thrown as details: %s', (_name, thrown, detail) => {
-    expect(describeError(thrown, EN)).toEqual({ ...EN.errors.unexpected, detail, log: true });
+    expect(describeError(thrown, EN)).toEqual({ ...EN.errors.unexpected, detail, log: 'error' });
   });
 });

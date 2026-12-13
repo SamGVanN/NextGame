@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { DB_URL } from '../../infrastructure/database/connection';
+import { EXTERNAL_LINKS } from '../../presentation/links';
 
 function read(path: string): string {
   return readFileSync(new URL(`../../../src-tauri/${path}`, import.meta.url), 'utf8');
@@ -92,8 +93,12 @@ describe('capabilities', () => {
     expect(named('store:')).toEqual(['store:allow-load', 'store:allow-get', 'store:allow-set', 'store:allow-save']);
   });
 
-  it('let the browser open the home page of RAWG only, the link its terms require', () => {
-    expect(scoped('opener:')).toEqual([{ identifier: 'opener:allow-open-url', allow: [{ url: 'https://rawg.io/' }] }]);
+  it('let the browser open the pages the interface links to, and no other', () => {
+    // RAWG home (the link its terms require), its API key page, and the Twitch console for IGDB
+    expect(scoped('opener:')).toEqual([
+      { identifier: 'opener:allow-open-url', allow: EXTERNAL_LINKS.map((url) => ({ url })) },
+    ]);
+    expect(EXTERNAL_LINKS).toEqual(['https://rawg.io/', 'https://rawg.io/apidocs', 'https://dev.twitch.tv/console']);
     expect(named('opener:')).toEqual([]);
   });
 

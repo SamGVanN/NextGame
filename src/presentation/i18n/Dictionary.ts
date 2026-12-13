@@ -5,6 +5,8 @@
  * Logs never go through it: they stay in English.
  */
 
+import type { ReferenceListName } from '../../application/dependencies';
+import type { ConnectionTestResult } from '../../application/use-cases/testProviderConnection.useCase';
 import type { MetadataProviderId } from '../../domain/types/GameMetadata';
 import type { GameMode } from '../../domain/value-objects/GameMode';
 import type { PlayStatus } from '../../domain/value-objects/PlayStatus';
@@ -157,6 +159,70 @@ interface Dictionary {
       noSource: string;
       reset: string;
     };
+  };
+  settings: {
+    sections: { lists: string; api: string; data: string; about: string };
+    lists: {
+      intro: string;
+      names: Record<ReferenceListName, string>;
+      dragHint: string;
+      empty: string;
+      newValue: (list: string) => string;
+      add: string;
+      rename: string;
+      renameLabel: (label: string) => string;
+      renameAction: (label: string) => string;
+      archive: string;
+      archiveAction: (label: string) => string;
+      unarchive: string;
+      unarchiveAction: (label: string) => string;
+      archivedTitle: (list: string, count: number) => string;
+      added: (label: string) => string;
+      renamed: (label: string) => string;
+      archivedDone: (label: string) => string;
+      unarchivedDone: (label: string) => string;
+      /** The label typed is empty, or another entry of the list has it */
+      nameRefused: ErrorText;
+    };
+    api: {
+      intro: string;
+      storage: (folder: string) => string;
+      rawgKey: string;
+      igdbClientId: string;
+      igdbClientSecret: string;
+      getRawgKey: string;
+      twitchConsole: string;
+      igdbHint: string;
+      test: (provider: string) => string;
+      testing: string;
+      saveFirst: string;
+      saved: string;
+      result: Record<ConnectionTestResult['status'], (provider: string) => string>;
+      /** The settings file could not be read */
+      damaged: ErrorText;
+    };
+    data: {
+      export: string;
+      exportHint: string;
+      exported: (path: string) => string;
+      import: string;
+      importHint: string;
+      importConfirm: { title: string; message: string; confirm: string };
+      /** The chosen file is not a valid backup */
+      importRefused: ErrorText;
+      autoBackups: string;
+      autoBackupsIntro: string;
+      noAutoBackup: string;
+      columns: { date: string; games: string; size: string; action: string };
+      unreadable: (problem: string) => string;
+      restore: string;
+      restoreAction: (date: string) => string;
+      restoreConfirm: { title: string; message: (date: string) => string; confirm: string };
+      /** The automatic backup turned out to be invalid */
+      restoreRefused: ErrorText;
+      replaced: (autoBackup: string) => string;
+    };
+    about: { intro: string; version: (version: string) => string };
   };
   errors: {
     provider: Record<'not_configured' | 'invalid_credentials' | 'network_error' | 'unexpected_response', (provider: string) => ErrorText>;

@@ -6,7 +6,7 @@
 
 import type { Logger } from '../../application/ports/Logger';
 import { describeError } from '../errors/describeError';
-import type { Dictionary } from '../i18n/Dictionary';
+import type { Dictionary, ErrorText } from '../i18n/Dictionary';
 
 /** Kind of a toast: an error stays until the user closes it, the others go away by themselves */
 type ToastTone = 'error' | 'success' | 'info';
@@ -65,13 +65,14 @@ function createNotifications(deps: NotificationsDeps) {
   /**
    * Shows an error with what to do, and logs it unless its source already did
    * @param caught What a use case threw
+   * @param refusal What to say if the action refused a file the user chose (see describeError)
    */
-  function error(caught: unknown): void {
-    const described = describeError(caught, deps.t);
+  function error(caught: unknown, refusal?: ErrorText): void {
+    const described = describeError(caught, deps.t, refusal);
     // The log takes the original message, never the dictionary: logs stay in English
-    if (described.log) {
+    if (described.log !== null) {
       const name = caught instanceof Error ? caught.name : 'Error';
-      deps.logger.error(`${name} shown to the user: ${described.detail || '(no message)'}`);
+      deps.logger[described.log](`${name} shown to the user: ${described.detail || '(no message)'}`);
     }
     push('error', described.message, described.action, described.detail);
   }
@@ -79,12 +80,13 @@ function createNotifications(deps: NotificationsDeps) {
   /**
    * Runs an action; if it fails, shows the error instead of letting it go unnoticed
    * @param action Usually a use case call
+   * @param refusal What to say if the action refuses a file the user chose (ValidationError)
    */
-  async function attempt<T>(action: () => Promise<T>): Promise<Attempt<T>> {
+  async function attempt<T>(action: () => Promise<T>, refusal?: ErrorText): Promise<Attempt<T>> {
     try {
       return { ok: true, value: await action() };
     } catch (caught) {
-      error(caught);
+      error(caught, refusal);
       return { ok: false };
     }
   }

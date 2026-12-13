@@ -11,9 +11,7 @@ import type { Game } from '../../../domain/entities/Game';
 import type { MetadataCandidate } from '../../../domain/types/MetadataCandidate';
 import { createMetascore } from '../../../domain/value-objects/Metascore';
 import type { TestDependencies } from '../../application/testDependencies';
-import { FakeLinkOpener } from '../../fakes/FakeLinkOpener';
-import { MemoryLogger } from '../../fakes/MemoryLogger';
-import { startTestApplication, type TestApplication } from '../startedApp';
+import { startTestApplication, startedOn, type TestApplication } from '../startedApp';
 import PageHarness from './PageHarness.test.svelte';
 
 /** Throws until the page shows the library: what waitFor() retries */
@@ -39,8 +37,7 @@ async function renderPages(pages: Component[], games: readonly Game[], ready: Re
  * @param ready Throws until the library is shown
  */
 async function restartOn(pages: Component[], deps: TestDependencies, ready: Ready): Promise<void> {
-  const app = { useCases: createUseCases(deps), logger: new MemoryLogger(), links: new FakeLinkOpener() };
-  render(PageHarness, { props: { app, pages } });
+  render(PageHarness, { props: { app: startedOn(createUseCases(deps)).app, pages } });
   await waitFor(ready);
 }
 
