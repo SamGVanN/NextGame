@@ -31,6 +31,15 @@ describe('drag and drop in the main window', () => {
   });
 });
 
+describe('dev server', () => {
+  // Vite watched src-tauri/target too: once it held thousands of build files, `npm run dev` and
+  // `npm run tauri dev` answered 500 (SSR transport invoke timed out) (phase 09, A4)
+  it('does not watch the Rust folder', () => {
+    const viteConfig = readFileSync(new URL('../../../vite.config.ts', import.meta.url), 'utf8');
+    expect(viteConfig).toMatch(/server:\s*\{\s*watch:\s*\{[^}]*ignored:\s*\[\s*'\*\*\/src-tauri\/\*\*'\s*\]/);
+  });
+});
+
 describe('copy of the database before pending migrations', () => {
   it('runs before the main window exists: the config does not create it', () => {
     expect(CONFIG.app.windows).toHaveLength(1);

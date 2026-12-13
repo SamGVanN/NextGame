@@ -7,7 +7,8 @@ construits ; le propriétaire joue le guide, session par session (feuille de rou
 Sessions S1 et S2 jouées : conformes, après correction des anomalies A1 et A2 (glisser-déposer)
 et A3 (podium). Quatre changements de périmètre demandés pendant la recette et livrés (C1 à C4).
 Sessions S3 et S4 jouées aussi : conformes. Toutes sur la version installée : les vérifications
-de la console de R05-1, R05-2 et R06-1 restent à faire sur la version de débogage. Reste S5.
+de la console de R05-1, R05-2 et R06-1 ont été faites ensuite sur la version de débogage. S5 en
+cours : R04-6 conforme ; anomalie A4 (serveur de développement) corrigée.
 
 ## Décisions du plan (validées par le propriétaire, 2026-12-13)
 
@@ -68,7 +69,7 @@ de la console de R05-1, R05-2 et R06-1 restent à faire sur la version de débog
 | Scénario | Session | Résultat | Remarque |
 |---|---|---|---|
 | Installation | S1 | ✅ Conforme | `-setup.exe` installé dans `%LOCALAPPDATA%\NextGame` |
-| R06-1 Ouverture et navigation | S1 | 🟡 Conforme, console à vérifier | joué sur la version installée, sans F12 : reste « aucune erreur, `window.__nextgame` vaut `undefined` » sur la version de débogage |
+| R06-1 Ouverture et navigation | S1 | ✅ Conforme | console vérifiée ensuite sur la version de débogage : aucune erreur, `window.__nextgame` vaut `undefined` |
 | R04-1 Premier lancement | S1 | ✅ Conforme | dossier d'origine remis en place ensuite |
 | R07-0 Préparation | S2 | ✅ Conforme | |
 | R07-1 Les deux listes | S2 | ✅ Conforme | |
@@ -100,7 +101,7 @@ de la console de R05-1, R05-2 et R06-1 restent à faire sur la version de débog
 | R04-4 Import d'un fichier invalide | S4 | ✅ Conforme | |
 | R04-5 Restauration | S4 | ✅ Conforme | |
 | R08-8 Dialogues annulés | S4 | ✅ Conforme | |
-| R04-6 Copie avant migration [dev] | S5 | — | |
+| R04-6 Copie avant migration [dev] | S5 | ✅ Conforme | `pre-migration_2026-12-13T23-43-05_v2.db` : migrations 1 et 2, sans `recette_test` ; la base : migrations 1 à 3, avec `recette_test`, 20 jeux ; aucune copie au deuxième lancement (vérifié avec better-sqlite3). Le deuxième lancement a révélé A4 |
 | R04-7 Échec de la copie avant migration [dev] | S5 | — | |
 | R06-2 Bibliothèque impossible à ouvrir [dev] | S5 | — | |
 | R06-3 Page ouverte dans un navigateur | S5 | — | |
@@ -129,7 +130,7 @@ de la console de R05-1, R05-2 et R06-1 restent à faire sur la version de débog
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 32 / 37 entièrement (installation comprise) ; R06-1 joué sauf `window.__nextgame` dans la console ; R04-6, R04-7, R06-2 et R06-3 (S5) à jouer.
+- [ ] Chaque scénario du guide a été joué — 34 / 37 (installation comprise) ; R04-7, R06-2 et R06-3 (S5) à jouer.
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
@@ -165,6 +166,22 @@ de la console de R05-1, R05-2 et R06-1 restent à faire sur la version de débog
   « keeps the second and third places when a single game is ranked » ; ils échouaient sur
   l'ancien podium.
 - **Rejeu** : R07-10, étape ajoutée au guide.
+
+### A4 Le serveur de développement répond 500 (R04-6, deuxième lancement)
+
+- **Constaté** (2026-12-14, `npm run tauri dev`) : la page affiche « Error: transport invoke
+  timed out after 60000ms » (module runner SSR de Vite). Reproduit par moi avec `npm run dev`
+  seul : la première requête dépasse 90 s, les suivantes répondent 500. Vider le cache de Vite
+  (`node_modules/.vite/deps`) n'y change rien.
+- **Cause** : Vite surveillait tout le projet, `src-tauri/target` compris. Après les builds de
+  la recette, ce dossier contient environ 18 000 fichiers (11 Go) et le serveur se bloque. La
+  configuration que Tauri recommande pour Vite exclut `src-tauri` de la surveillance ; elle
+  manquait depuis la phase 00. L'application installée n'est pas touchée (pas de serveur Vite).
+- **Correction** : `vite.config.ts`, `server.watch.ignored: ['**/src-tauri/**']`. Ensuite la
+  page répond 200 en 3 s.
+- **Test** : `tauri-config.spec.ts`, « dev server › does not watch the Rust folder » ; il échoue
+  sans la correction.
+- **Rejeu** : la suite de S5 (R04-7, R06-2, R06-3) se joue avec la correction.
 
 ## Changements de périmètre livrés
 
