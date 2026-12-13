@@ -71,7 +71,7 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
 | R04-1 Premier lancement | S1 | ✅ Conforme | dossier d'origine remis en place ensuite |
 | R07-0 Préparation | S2 | — | |
 | R07-1 Les deux listes | S2 | — | |
-| R07-2 Glisser-déposer | S2 | ❌ Anomalie A1 | aucune carte ne se déplace ; à rejouer avec l'installateur corrigé |
+| R07-2 Glisser-déposer | S2 | 🔁 A1 corrigée | rejoué : le glisser-déposer dans une liste marche et le classement suit (étapes 1 et 3) ; étapes 2 et 4 à confirmer |
 | R07-3 Jeu terminé | S2 | — | |
 | R07-4 Filtres | S2 | — | |
 | R07-6 Fiche et métadonnées | S2 | — | |
@@ -119,7 +119,8 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
   NextGame ne reçoit aucun fichier déposé : rien n'utilise ce gestionnaire.
 - **Test** : `tauri-config.spec.ts`, « leaves the drag and drop to the page » ; il échouait
   avant la correction, passe après.
-- **Rejeu** : R07-2 et R08-4, avec l'installateur reconstruit.
+- **Rejeu** : R07-2 et R08-4, avec l'installateur reconstruit. R07-2 rejoué le 2026-12-13 :
+  le glisser-déposer dans une liste marche, le classement suit.
 
 ## Critères d'acceptation
 
@@ -135,7 +136,7 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
 ## Changements de périmètre livrés
 
 Validés par le propriétaire le 2026-12-13, notés dans le PRD de la phase 09 et, comme révision,
-dans ceux des phases 03 et 08.
+dans ceux des phases 03 et 08 (C1, C2).
 
 ### C1 « Got it » : un jeu de la liste de souhaits passe dans Owned, en tête
 
@@ -173,6 +174,16 @@ dans ceux des phases 03 et 08.
   de `architecture.spec.ts` couvre aussi `ValuesPage.svelte`.
 - **Guide** : nouveau scénario R08-0 ; R08-1 à R08-5 partent de la nouvelle page ; en-tête de la
   section Phase 08 mis à jour.
+
+### C3 Jaquette plus grande dans la fiche
+
+- `GameCover` reçoit `fit` : `cover` (recadrée, par défaut, pour les miniatures des cartes et du
+  choix RAWG) ou `contain` (entière, sur fond uni). La fiche l'affiche en 256 × 160 px avec
+  `contain` : l'image de RAWG est en paysage, celle d'IGDB en portrait, et les deux restent
+  entières.
+- **Test** : `GameSheet.spec.ts`, « shows the cover large and whole… » (miniature `cover` sur la
+  carte, `contain` et `w-64` dans la fiche).
+- **Guide** : l'attendu de R05-1 vérifie la jaquette de la fiche.
 
 ## Écarts avec le PRD
 

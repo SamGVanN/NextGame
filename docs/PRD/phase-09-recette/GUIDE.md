@@ -126,7 +126,8 @@ version de débogage (voir « Avant de commencer ») ; de même pour R05-2.
 Attendu : sous le bouton, « RAWG accepted the keys. » ; la recherche aboutit en quelques secondes,
 sans erreur CORS ni « url not allowed » dans la console (F12). « Hollow Knight » est le seul
 résultat de ce titre : il est retenu sans fenêtre de choix, et la fiche « New game » s'ouvre
-remplie (titre, Metascore, URL de la jaquette, date, RAWG id). Fermer par « Cancel ».
+remplie (titre, Metascore, URL de la jaquette, date, RAWG id). La jaquette s'affiche en grand
+(environ 256 × 160 px), entière, sans recadrage (ajout de la phase 09). Fermer par « Cancel ».
 
 3. Rechercher de même « Doom », puis « witcher 3 ».
 

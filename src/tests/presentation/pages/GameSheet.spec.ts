@@ -46,6 +46,19 @@ describe('Game sheet', () => {
     expect(within(sheet).getByLabelText<HTMLSelectElement>(EN.fields.platform).value).toBe(PLATFORM_PC);
   });
 
+  it('shows the cover large and whole, where the card shows a small cropped thumbnail', async () => {
+    const url = 'https://media.rawg.io/1.jpg';
+    await renderPages([ListsPage], [storedGame(1, { coverUrl: url })], ready);
+    const thumbnail = within(screen.getByRole('button', { name: EN.lists.open('Game 1') })).getByRole('img');
+    expect(thumbnail.getAttribute('data-fit')).toBe('cover');
+    const sheet = await openSheet('Game 1');
+    const cover = within(sheet).getByRole('img', { name: EN.lists.coverAlt('Game 1') });
+    expect(cover.getAttribute('src')).toBe(url);
+    expect(cover.getAttribute('data-fit')).toBe('contain');
+    expect(cover.classList).toContain('object-contain');
+    expect(cover.classList).toContain('w-64');
+  });
+
   it('saves what changed, in minutes, and closes', async () => {
     const { deps } = await renderPages([ListsPage], collection(), ready);
     const sheet = await openSheet('Game 2');
