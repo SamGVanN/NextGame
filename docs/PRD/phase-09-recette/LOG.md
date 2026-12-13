@@ -4,9 +4,9 @@
 
 En cours. Le guide est relu et complété ; l'installateur et la version de débogage sont
 construits ; le propriétaire joue le guide, session par session (feuille de route ci-dessous).
-Session S1 jouée : conforme. Anomalie A1 (glisser-déposer) corrigée, à rejouer. Deux
-changements de périmètre demandés pendant la recette et livrés : le bouton « Got it » des cartes
-de la liste de souhaits, et la page « Platforms, sources & genres » ouverte depuis Lists.
+Sessions S1 et S2 jouées : conformes, après correction des anomalies A1 et A2 (glisser-déposer)
+et A3 (podium). Quatre changements de périmètre demandés pendant la recette et livrés (C1 à C4).
+Restent S3 à S5.
 
 ## Décisions du plan (validées par le propriétaire, 2026-12-13)
 
@@ -73,12 +73,12 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
 | R07-1 Les deux listes | S2 | ✅ Conforme | |
 | R07-2 Glisser-déposer | S2 | ✅ Conforme | après A1 et A2 : les 4 étapes conformes, la carte ne revient plus à sa place au dépôt |
 | R07-3 Jeu terminé | S2 | ✅ Conforme | |
-| R07-4 Filtres | S2 | — | |
-| R07-6 Fiche et métadonnées | S2 | — | |
-| R07-7 Valeurs archivées | S2 | — | |
-| R07-8 Suppression | S2 | — | |
-| R07-9 « Got it » vers Owned | S2 | — | ajouté en phase 09 |
-| R07-10 Podium | S2 | 🔁 A3 corrigée | ajouté en phase 09 ; avec deux résultats, le 1ᵉʳ n'était pas centré (A3), à rejouer |
+| R07-4 Filtres | S2 | ✅ Conforme | |
+| R07-6 Fiche et métadonnées | S2 | ✅ Conforme | |
+| R07-7 Valeurs archivées | S2 | ✅ Conforme | |
+| R07-8 Suppression | S2 | ✅ Conforme | |
+| R07-9 « Got it » vers Owned | S2 | ✅ Conforme | ajouté en phase 09 ; la source vide n'est pas signalée dans la fiche : conforme au guide, idée notée dans les Suites |
+| R07-10 Podium | S2 | ✅ Conforme | ajouté en phase 09 ; conforme après A3 (avec deux résultats, le 1ᵉʳ n'était pas centré) |
 | R08-6 Accès aux API | S3 | — | |
 | R05-1 Recherche RAWG réelle | S3 | — | |
 | R05-2 Clé absente, invalide, pas de réseau | S3 | — | |
@@ -128,7 +128,7 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 7 / 37 (installation comprise).
+- [ ] Chaque scénario du guide a été joué — 13 / 37 (installation comprise).
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
@@ -276,6 +276,10 @@ corrigées dans la phase (changement de périmètre validé par le propriétaire
   fait par le bouton « Got it » (changement de périmètre C1).
 - « Got it » pourrait demander la source au moment du clic (petit menu), au lieu de renvoyer
   vers la fiche.
+- Signaler une source manquante (R07-9, 2026-12-13) : un jeu possédé sans source ne se voit
+  pas. La fiche pourrait mettre le champ « Source » en évidence (« Not set yet »), et la carte
+  porter une marque discrète. Comportement actuel conforme au guide, donc pas une anomalie ;
+  à regrouper avec l'idée précédente.
 - Tauri avertit que l'identifiant `com.nextgame.app` se termine par `.app`, ce qui gêne sur
   macOS (extension des applications). Sans effet sur Windows ; le changer déplacerait le dossier
   de données (`%APPDATA%\<identifiant>`) et demanderait une reprise des données. À trancher
