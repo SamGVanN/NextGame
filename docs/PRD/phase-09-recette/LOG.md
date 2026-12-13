@@ -6,7 +6,7 @@ En cours. Le guide est relu et complété ; l'installateur et la version de déb
 construits ; le propriétaire joue le guide, session par session (feuille de route ci-dessous).
 Sessions S1 et S2 jouées : conformes, après correction des anomalies A1 et A2 (glisser-déposer)
 et A3 (podium). Quatre changements de périmètre demandés pendant la recette et livrés (C1 à C4).
-Restent S3 à S5.
+Sessions S3 jouée aussi : conforme. Restent S4 et S5.
 
 ## Décisions du plan (validées par le propriétaire, 2026-12-13)
 
@@ -91,9 +91,9 @@ Restent S3 à S5.
 | R08-3 Nom refusé | S3 | ✅ Conforme | |
 | R08-4 Réordonner | S3 | ✅ Conforme | |
 | R08-5 Aucune suppression | S3 | ✅ Conforme | |
-| R08-7 Fichier de paramètres abîmé | S3 | — | |
-| R08-9 Sauvegarde automatique illisible | S3 | — | |
-| R08-10 À propos | S3 | — | |
+| R08-7 Fichier de paramètres abîmé | S3 | ✅ Conforme | |
+| R08-9 Sauvegarde automatique illisible | S3 | ✅ Conforme | |
+| R08-10 À propos | S3 | ✅ Conforme | |
 | R04-2 Export | S4 | — | |
 | R04-3 Import d'un export | S4 | — | |
 | R04-4 Import d'un fichier invalide | S4 | — | essai libre en S3 : un fichier cassé est bien refusé avec un message ; restent le cas « version 2 » et les vérifications « aucune donnée ne change, aucune sauvegarde automatique » |
@@ -128,7 +128,7 @@ Restent S3 à S5.
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 25 / 37 (installation comprise).
+- [ ] Chaque scénario du guide a été joué — 28 / 37 (installation comprise).
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
