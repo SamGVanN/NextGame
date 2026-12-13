@@ -71,7 +71,7 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
 | R04-1 Premier lancement | S1 | ✅ Conforme | dossier d'origine remis en place ensuite |
 | R07-0 Préparation | S2 | — | |
 | R07-1 Les deux listes | S2 | — | |
-| R07-2 Glisser-déposer | S2 | 🔁 A1 corrigée | rejoué : le glisser-déposer dans une liste marche et le classement suit (étapes 1 et 3) ; étapes 2 et 4 à confirmer |
+| R07-2 Glisser-déposer | S2 | 🔁 A1 et A2 corrigées | rejoué après A1 : les 4 étapes conformes ; la carte revient un instant à sa place avant de se placer (A2), à revérifier |
 | R07-3 Jeu terminé | S2 | — | |
 | R07-4 Filtres | S2 | — | |
 | R07-6 Fiche et métadonnées | S2 | — | |
@@ -132,6 +132,24 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
   (voir Vérifications), à revérifier à la clôture.
+
+### A2 La carte glissée revient un instant à sa place (R07-2, et R08-4 par la même cause)
+
+- **Constaté** (2026-12-13, après A1) : « oui, mais très rapidement ». C'est le risque noté dans
+  le LOG de la phase 07 ; une anomalie selon la décision D5.
+- **Cause** : l'action `sortable` remet l'élément à sa place dans le DOM (Svelte en est le
+  maître), puis le store attend que le use case enregistre et que les listes soient relues avant
+  de redessiner : entre les deux, la carte est à son ancienne place.
+- **Correction** : le store des jeux montre le nouvel ordre tout de suite (`withGameMoved`, rangs
+  affichés 1..N), avant l'appel à `moveGame` ; la relecture qui suit remplace cet aperçu par
+  l'ordre enregistré, y compris après un échec. Même chose pour les valeurs des listes
+  (`referenceLists.move`). C'est la suite proposée par les LOG des phases 07 et 08.
+- **Tests** : `games.spec.ts` (« shows the new order before the move is saved… », avec un
+  `moveGame` qui ne répond pas encore ; liste de souhaits ; avant la première lecture) et
+  `referenceLists.spec.ts` (« shows the new order before it is saved… ») échouaient avant la
+  correction. Après un échec, `ListsPage.spec.ts` et `AppRoot.spec.ts` attendent la relecture
+  pour vérifier que l'ordre enregistré revient.
+- **Rejeu** : R07-2 et R08-4.
 
 ## Changements de périmètre livrés
 

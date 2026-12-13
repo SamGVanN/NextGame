@@ -63,7 +63,8 @@ describe('Lists page', () => {
     deps.games.failNext('saveAll');
     dragInList(OWNED, 0, 2);
     expect((await screen.findByRole('alert')).textContent).toContain('Simulated saveAll failure');
-    expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']);
+    // The card showed at its new place at once, then comes back once the lists are read again
+    await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']));
   });
 
   it('shows the label of an archived platform on the games that use it', async () => {

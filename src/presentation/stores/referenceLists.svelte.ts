@@ -128,6 +128,9 @@ function createReferenceListsStore(deps: ReferenceListsDeps) {
         .filter((other) => other !== id);
       activeIds.splice(newIndex, 0, id);
       const orderedIds = [...activeIds, ...entriesOf(list, true).map((item) => item.id)];
+      // The new order shows at once, so that a dropped value does not jump back while it is saved
+      const position = (item: ReferenceItem) => orderedIds.indexOf(item.id);
+      entries = { ...entries, [list]: [...entries[list]].sort((left, right) => position(left) - position(right)) };
       return change(() => useCases.reorderReferenceItems({ list, orderedIds }));
     },
   };
