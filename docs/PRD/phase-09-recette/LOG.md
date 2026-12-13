@@ -80,11 +80,11 @@ Restent S3 à S5.
 | R07-9 « Got it » vers Owned | S2 | ✅ Conforme | ajouté en phase 09 ; la source vide n'est pas signalée dans la fiche : conforme au guide, idée notée dans les Suites |
 | R07-10 Podium | S2 | ✅ Conforme | ajouté en phase 09 ; conforme après A3 (avec deux résultats, le 1ᵉʳ n'était pas centré) |
 | R08-6 Accès aux API | S3 | — | |
-| R05-1 Recherche RAWG réelle | S3 | — | |
-| R05-2 Clé absente, invalide, pas de réseau | S3 | — | |
-| R05-3 Application d'un candidat | S3 | — | |
-| R05-4 Complément IGDB, jeton | S3 | — | |
-| R07-5 Ajout d'un jeu | S3 | — | |
+| R05-1 Recherche RAWG réelle | S3 | ✅ Conforme | |
+| R05-2 Clé absente, invalide, pas de réseau | S3 | ✅ Conforme | |
+| R05-3 Application d'un candidat | S3 | ✅ Conforme | |
+| R05-4 Complément IGDB, jeton | S3 | ✅ Conforme | |
+| R07-5 Ajout d'un jeu | S3 | ✅ Conforme | plateforme obligatoire : conforme au guide, assouplissement demandé et noté dans les Suites |
 | R08-0 Page des listes de valeurs | S3 | — | ajouté en phase 09 |
 | R08-1 Ajouter, renommer, archiver | S3 | — | |
 | R08-2 Désarchiver | S3 | — | |
@@ -128,7 +128,7 @@ Restent S3 à S5.
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 13 / 37 (installation comprise).
+- [ ] Chaque scénario du guide a été joué — 18 / 37 (installation comprise).
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
@@ -280,6 +280,13 @@ corrigées dans la phase (changement de périmètre validé par le propriétaire
   pas. La fiche pourrait mettre le champ « Source » en évidence (« Not set yet »), et la carte
   porter une marque discrète. Comportement actuel conforme au guide, donc pas une anomalie ;
   à regrouper avec l'idée précédente.
+- Plateforme facultative (R07-5, demandé par le propriétaire le 2026-12-13) : pouvoir ajouter
+  un jeu vite, sans plateforme, et le détailler plus tard. La liste (Owned ou wish list) reste
+  obligatoire à l'ajout. Aujourd'hui `platformId` est obligatoire dans le modèle du domaine :
+  il faut le rendre facultatif dans le domaine, la base (migration), le format d'export (les
+  anciens exports restent importables), la fiche, les cartes et le filtre Platform (une entrée
+  « No platform », comme « No source »). À regrouper avec la signalisation des champs manquants
+  (idée précédente).
 - Tauri avertit que l'identifiant `com.nextgame.app` se termine par `.app`, ce qui gêne sur
   macOS (extension des applications). Sans effet sur Windows ; le changer déplacerait le dossier
   de données (`%APPDATA%\<identifiant>`) et demanderait une reprise des données. À trancher
