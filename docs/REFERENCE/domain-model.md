@@ -67,7 +67,8 @@ les décimales non prévues sont toujours refusés.
 ## Énumérations fixes
 
 Ces listes sont **fixes** : la logique de l'application dépend de leurs valeurs. Le code stocke
-un identifiant technique stable (anglais) ; l'interface affiche le libellé (français).
+un identifiant technique stable (anglais) ; l'interface affiche un libellé, tiré de son
+dictionnaire : en anglais en V1, en français après la V1 (libellés français ci-dessous).
 
 ### `PlayStatus` — progression
 

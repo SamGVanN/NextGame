@@ -35,7 +35,15 @@ Le code existant suit ces règles ; en cas de doute, s'aligner sur lui.
 | Fonctions, variables | camelCase | `rankGames` |
 | Constantes | UPPER_SNAKE_CASE | `MIN_MANUAL_RANK` |
 | Codes stockés (statuts, modes) | snake_case anglais | `early_access` |
-| Libellés affichés | français | « Early Access » |
+| Libellés affichés | anglais en V1, dans le dictionnaire `src/presentation/i18n/` (français après la V1) | « Early Access » |
+| Messages de log et d'erreur | anglais, toujours | `RAWG answered HTTP 500` |
+
+## Textes de l'interface
+
+Aucun texte affiché n'est écrit en dur dans un composant : il vient du dictionnaire
+`src/presentation/i18n/`. La V1 n'a que l'anglais ; ajouter le français consistera à écrire un
+second dictionnaire du même type, sans toucher aux composants. Les logs ne passent pas par le
+dictionnaire : ils restent en anglais.
 
 ## Imports
 
