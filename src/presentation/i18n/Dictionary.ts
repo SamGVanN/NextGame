@@ -50,6 +50,113 @@ interface Dictionary {
     noSelection: string;
     selected: (count: number) => string;
     notifications: string;
+    cancel: string;
+    save: string;
+    /** An empty value in a card or a table */
+    notSet: string;
+    /** An archived entry of a list, still used by a game */
+    archived: (label: string) => string;
+  };
+  format: {
+    /** A duration in hours, already formatted */
+    hours: (value: string) => string;
+  };
+  /** Labels of the fields of a game */
+  fields: {
+    title: string;
+    list: string;
+    platform: string;
+    source: string;
+    genres: string;
+    gameModes: string;
+    status: string;
+    releaseState: string;
+    metascore: string;
+    hltbMain: string;
+    hltbMainExtra: string;
+    hltbCompletionist: string;
+    rating: string;
+    timePlayed: string;
+    notes: string;
+    coverUrl: string;
+    releaseDate: string;
+    rawgId: string;
+    igdbId: string;
+    manualRank: string;
+  };
+  /** The two lists of games */
+  gameLists: { owned: string; wishlist: string };
+  gameSheet: {
+    addTitle: string;
+    editTitle: (title: string) => string;
+    sections: { game: string; progress: string; verdict: string; durations: string; metadata: string };
+    hoursUnit: string;
+    durationsHint: string;
+    sourceNeedsOwned: string;
+    required: string;
+    added: (title: string) => string;
+    saved: string;
+    delete: string;
+    deleteConfirm: { title: string; message: (title: string) => string; confirm: string };
+    deleted: (title: string) => string;
+  };
+  addGame: {
+    intro: string;
+    search: string;
+    byHand: string;
+  };
+  metadata: {
+    searchRawg: string;
+    searchIgdb: string;
+    searching: string;
+    saveFirst: string;
+    dataFrom: string;
+    pickerTitle: (provider: string) => string;
+    pickerIntro: (title: string) => string;
+    noResult: (provider: string, title: string) => string;
+    choose: string;
+    released: (date: string) => string;
+    reviewTitle: (provider: string, title: string) => string;
+    reviewIntro: string;
+    columns: { field: string; current: string; proposed: string; action: string };
+    fill: string;
+    replace: string;
+    same: string;
+    apply: string;
+    applied: string;
+    nothingNew: string;
+  };
+  lists: {
+    addGame: string;
+    empty: string;
+    dragHint: string;
+    finished: (count: number) => string;
+    coverAlt: (title: string) => string;
+    open: (title: string) => string;
+  };
+  ranking: {
+    columns: {
+      position: string;
+      filteredPosition: string;
+      title: string;
+      manualRank: string;
+      metascore: string;
+      main: string;
+      mainExtra: string;
+    };
+    showFinished: string;
+    finishedTitle: string;
+    empty: string;
+    noMatch: string;
+    count: (shown: number, total: number) => string;
+    filters: {
+      label: string;
+      metascoreMin: string;
+      metascoreMax: string;
+      search: string;
+      noSource: string;
+      reset: string;
+    };
   };
   errors: {
     provider: Record<'not_configured' | 'invalid_credentials' | 'network_error' | 'unexpected_response', (provider: string) => ErrorText>;

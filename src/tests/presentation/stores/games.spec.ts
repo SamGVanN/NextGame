@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { EN } from '../../../presentation/i18n/en';
 import { createGamesStore } from '../../../presentation/stores/games.svelte';
 import { createNotifications } from '../../../presentation/stores/notifications.svelte';
-import { PLATFORM_PC } from '../../domain/gameFactory';
+import { PLATFORM_PC, SOURCE_STEAM } from '../../domain/gameFactory';
 import { collection, testId } from '../../application/testDependencies';
 import { startTestApplication } from '../startedApp';
 
@@ -117,5 +117,52 @@ describe('games store', () => {
     expect(failing.lists).toBeNull();
     expect(notifications.toasts).toHaveLength(1);
     expect(games.lists).toBe(before);
+  });
+
+  it('finds a game of the lists, ranked or not, and nothing before the first read', async () => {
+    const { games } = setup();
+    expect(games.find(testId(1))).toBeNull();
+    await games.refresh();
+    expect(games.find(testId(12))?.title).toBe('Game 12');
+    expect(games.find(testId(20))?.title).toBe('Game 20');
+    expect(games.find(testId(99))).toBeNull();
+  });
+
+  it('saves a sheet: possession, then status, then the other fields', async () => {
+    const { games, deps } = setup();
+    // Game 11 joins the owned games with a source: only possible once it is owned
+    const saved = await games.saveGame(testId(11), {
+      owned: true,
+      status: 'playing',
+      changes: { sourceId: SOURCE_STEAM, notes: 'bought' },
+    });
+    expect(saved).toBe(true);
+    expect(deps.games.all().find((game) => game.id === testId(11))).toMatchObject({
+      owned: true,
+      status: 'playing',
+      sourceId: SOURCE_STEAM,
+      notes: 'bought',
+    });
+    expect(titles(games.lists?.owned.ranked)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Game 11']);
+  });
+
+  it('saves only the parts of a sheet that changed', async () => {
+    const { games, deps } = setup();
+    await expect(games.saveGame(testId(2), { changes: { notes: 'only notes' } })).resolves.toBe(true);
+    await expect(games.saveGame(testId(3), { status: 'finished', changes: {} })).resolves.toBe(true);
+    const stored = new Map(deps.games.all().map((game) => [game.id, game]));
+    expect(stored.get(testId(2))).toMatchObject({ notes: 'only notes', owned: true, status: 'todo' });
+    expect(stored.get(testId(3))).toMatchObject({ status: 'finished', manualRank: null });
+  });
+
+  it('stops a sheet at the first failure, shows it, and shows what was saved before', async () => {
+    const { games, deps, notifications } = setup();
+    await games.refresh();
+    // setOwned works, then updateGame is refused: a game that is not owned has no source
+    const saved = await games.saveGame(testId(2), { owned: false, changes: { sourceId: SOURCE_STEAM } });
+    expect(saved).toBe(false);
+    expect(notifications.toasts[0]?.message).toBe(EN.errors.validation.message);
+    expect(deps.games.all().find((game) => game.id === testId(2))).toMatchObject({ owned: false, sourceId: null });
+    expect(titles(games.lists?.wishlist.ranked)).toEqual(['Game 11', 'Game 12', 'Game 2']);
   });
 });

@@ -5,6 +5,8 @@
  */
 
 import type { UseCases } from '../../application/createUseCases';
+import type { Game } from '../../domain/entities/Game';
+import type { GameEdit } from '../forms/gameForm';
 import type { GameLists } from '../../application/use-cases/listGames.useCase';
 import type { Ranking } from '../../application/use-cases/getRanking.useCase';
 import type { Attempt, Notifications } from './notifications.svelte';
@@ -56,6 +58,24 @@ function createGamesStore(deps: GamesDeps) {
     return outcome;
   }
 
+  /**
+   * Saves the sheet of a game: possession, then status, then the other fields, each by its use
+   * case. Not atomic: it stops at the first failure, which is shown; what was saved before stays
+   * saved, and the views read again show it.
+   * @param gameId The game
+   * @param edit What changed, from gameEdit()
+   */
+  async function saveGame(gameId: string, edit: GameEdit): Promise<boolean> {
+    const outcome = await notifications.attempt(async () => {
+      // setOwned first: a game leaving the owned list loses its source, a game joining it can then get one
+      if (edit.owned !== undefined) await useCases.setOwned({ gameId, owned: edit.owned });
+      if (edit.status !== undefined) await useCases.setStatus({ gameId, status: edit.status });
+      if (Object.keys(edit.changes).length > 0) await useCases.updateGame({ gameId, changes: edit.changes });
+    });
+    await refresh();
+    return outcome.ok;
+  }
+
   return {
     /** Both lists; null until the first read succeeds */
     get lists() {
@@ -74,6 +94,17 @@ function createGamesStore(deps: GamesDeps) {
       return refresh();
     },
     refresh,
+    /**
+     * A game of the lists as last read, ranked or not
+     * @param gameId The game
+     * @returns Null if the lists do not have it
+     */
+    find(gameId: string): Game | null {
+      if (lists === null) return null;
+      const all = [lists.owned.ranked, lists.owned.unranked, lists.wishlist.ranked, lists.wishlist.unranked].flat();
+      return all.find((game) => game.id === gameId) ?? null;
+    },
+    saveGame,
     addGame: (input: Parameters<GameUseCases['addGame']>[0]) => change(() => useCases.addGame(input)),
     updateGame: (input: Parameters<GameUseCases['updateGame']>[0]) => change(() => useCases.updateGame(input)),
     deleteGame: (input: Parameters<GameUseCases['deleteGame']>[0]) => change(() => useCases.deleteGame(input)),
