@@ -8,7 +8,7 @@ Sessions S1 et S2 jouées : conformes, après correction des anomalies A1 et A2 
 et A3 (podium). Quatre changements de périmètre demandés pendant la recette et livrés (C1 à C4).
 Sessions S3 et S4 jouées aussi : conformes. Toutes sur la version installée : les vérifications
 de la console de R05-1, R05-2 et R06-1 ont été faites ensuite sur la version de débogage. S5 en
-cours : R04-6 conforme ; anomalie A4 (serveur de développement) corrigée.
+cours : R04-6 et R04-7 conformes ; anomalie A4 (serveur de développement) corrigée.
 
 ## Décisions du plan (validées par le propriétaire, 2026-12-13)
 
@@ -102,7 +102,7 @@ cours : R04-6 conforme ; anomalie A4 (serveur de développement) corrigée.
 | R04-5 Restauration | S4 | ✅ Conforme | |
 | R08-8 Dialogues annulés | S4 | ✅ Conforme | |
 | R04-6 Copie avant migration [dev] | S5 | ✅ Conforme | `pre-migration_2026-12-13T23-43-05_v2.db` : migrations 1 et 2, sans `recette_test` ; la base : migrations 1 à 3, avec `recette_test`, 20 jeux ; aucune copie au deuxième lancement (vérifié avec better-sqlite3). Le deuxième lancement a révélé A4 |
-| R04-7 Échec de la copie avant migration [dev] | S5 | — | |
+| R04-7 Échec de la copie avant migration [dev] | S5 | ✅ Conforme | `backups` remplacé par un fichier : la boîte de dialogue s'affiche, aucune fenêtre ne s'ouvre, l'application quitte à sa fermeture (plus de processus) ; la base reste en migration 2, sans `recette_test` (vérifié avec better-sqlite3) |
 | R06-2 Bibliothèque impossible à ouvrir [dev] | S5 | — | |
 | R06-3 Page ouverte dans un navigateur | S5 | — | |
 
@@ -130,7 +130,7 @@ cours : R04-6 conforme ; anomalie A4 (serveur de développement) corrigée.
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 34 / 37 (installation comprise) ; R04-7, R06-2 et R06-3 (S5) à jouer.
+- [ ] Chaque scénario du guide a été joué — 35 / 37 (installation comprise) ; R06-2 et R06-3 (S5) à jouer.
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
