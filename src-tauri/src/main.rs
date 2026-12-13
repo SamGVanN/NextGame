@@ -35,6 +35,13 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_store::Builder::new().build())
+        // Links are opened by the interface through openUrl, which reports a failure; the script that
+        // opens target="_blank" links on its own would drop it
+        .plugin(
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
         .invoke_handler(tauri::generate_handler![batch::run_batch])
         .setup(|app| {
             let handle = app.handle().clone();
