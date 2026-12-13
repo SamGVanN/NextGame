@@ -54,9 +54,9 @@ describe('capabilities', () => {
     expect(CAPABILITIES.windows).toEqual([CONFIG.app.windows[0].label]);
   });
 
-  it('grant scopes to the file system and HTTP only', () => {
+  it('grant scopes to the file system, HTTP and the opener only', () => {
     const identifiers = permissions.flatMap((permission) => (typeof permission === 'string' ? [] : [permission.identifier]));
-    expect(identifiers).toEqual(['fs:scope', 'http:default']);
+    expect(identifiers).toEqual(['fs:scope', 'http:default', 'opener:allow-open-url']);
   });
 
   it('open no folder of the disk but the backups folder', () => {
@@ -92,8 +92,18 @@ describe('capabilities', () => {
     expect(named('store:')).toEqual(['store:allow-load', 'store:allow-get', 'store:allow-set', 'store:allow-save']);
   });
 
-  it('register the HTTP and store plugins', () => {
+  it('let the browser open the home page of RAWG only, the link its terms require', () => {
+    expect(scoped('opener:')).toEqual([{ identifier: 'opener:allow-open-url', allow: [{ url: 'https://rawg.io/' }] }]);
+    expect(named('opener:')).toEqual([]);
+  });
+
+  it('register the HTTP, store and opener plugins', () => {
     expect(MAIN_RS).toContain('.plugin(tauri_plugin_http::init())');
     expect(MAIN_RS).toContain('.plugin(tauri_plugin_store::Builder::new().build())');
+    expect(MAIN_RS).toContain('tauri_plugin_opener::Builder::new()');
+  });
+
+  it('do not let the opener open links on its own: a failure would not be shown', () => {
+    expect(MAIN_RS).toMatch(/tauri_plugin_opener::Builder::new\(\)\s*\.open_js_links_on_click\(false\)/);
   });
 });

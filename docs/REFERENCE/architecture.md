@@ -26,6 +26,7 @@ Cible : 90 % TypeScript, 10 % Rust. Aucune logique métier en Rust.
 | Fichiers de backup | `tauri-plugin-fs` | Lecture et écriture dans le dossier de données de l'app |
 | Choisir un fichier à importer ou exporter | `tauri-plugin-dialog` | Boîtes de dialogue natives |
 | Paramètres et clés d'API | `tauri-plugin-store` | Fichier JSON dans le dossier de données de l'app |
+| Ouvrir le lien vers RAWG dans le navigateur | `tauri-plugin-opener` | La fenêtre n'ouvre pas les liens externes ; seule `https://rawg.io/` est autorisée, et le script qui ouvre seul les liens `target="_blank"` est désactivé pour qu'un échec s'affiche |
 
 Chaque plugin n'est ajouté que dans la phase qui en a besoin, avec les permissions minimales
 dans `src-tauri/capabilities/default.json`.

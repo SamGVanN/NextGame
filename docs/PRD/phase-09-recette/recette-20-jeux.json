@@ -1,0 +1,909 @@
+{
+  "format": "nextgame-backup",
+  "version": 1,
+  "exportedAt": "2026-12-13T12:00:00.000Z",
+  "appVersion": "0.1.0",
+  "data": {
+    "platforms": [
+      {
+        "id": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "label": "PC",
+        "archived": false,
+        "sortOrder": 0
+      },
+      {
+        "id": "cc10c4a7-57cc-4ed9-87f0-0d68b2096d50",
+        "label": "Switch",
+        "archived": false,
+        "sortOrder": 1
+      },
+      {
+        "id": "1723866c-4d75-4788-bc75-6eaac9663f3b",
+        "label": "PlayStation",
+        "archived": false,
+        "sortOrder": 2
+      },
+      {
+        "id": "c5b9d226-0e22-417c-8c8e-e5cb2a9d3077",
+        "label": "Xbox",
+        "archived": true,
+        "sortOrder": 3
+      }
+    ],
+    "sources": [
+      {
+        "id": "caec4dd2-187e-4f42-b687-3f2fd7f44bf8",
+        "label": "Amazon Games",
+        "archived": false,
+        "sortOrder": 0
+      },
+      {
+        "id": "6852f6f4-50d5-4356-9663-79f218ad3fcf",
+        "label": "Battle.net",
+        "archived": false,
+        "sortOrder": 1
+      },
+      {
+        "id": "6a02bc0e-e2fa-4a03-b123-c3931c00dd83",
+        "label": "Copie physique",
+        "archived": false,
+        "sortOrder": 2
+      },
+      {
+        "id": "2340ae90-b55e-48ad-ae27-e50dcfff4ff7",
+        "label": "EA",
+        "archived": false,
+        "sortOrder": 3
+      },
+      {
+        "id": "2e59f562-17f8-4698-a597-7c58cf786230",
+        "label": "Epic Games",
+        "archived": false,
+        "sortOrder": 4
+      },
+      {
+        "id": "8d26af7f-2e37-483e-a65c-a71bee5cdd20",
+        "label": "GOG",
+        "archived": false,
+        "sortOrder": 5
+      },
+      {
+        "id": "2dda454e-a52c-417b-9265-db24eb601b2a",
+        "label": "Origin",
+        "archived": false,
+        "sortOrder": 6
+      },
+      {
+        "id": "93f23866-fd2b-4cd4-a975-a0509c14d71c",
+        "label": "Steam",
+        "archived": false,
+        "sortOrder": 7
+      },
+      {
+        "id": "c5f84e93-ad68-46f2-b02d-91b0d7f068a2",
+        "label": "Switch",
+        "archived": false,
+        "sortOrder": 8
+      },
+      {
+        "id": "e7f53dcf-f558-49bc-b81e-1caa061934cd",
+        "label": "Uplay",
+        "archived": false,
+        "sortOrder": 9
+      }
+    ],
+    "genres": [
+      {
+        "id": "22accfb0-1896-442d-9baf-d060d5a185f5",
+        "label": "Action",
+        "archived": false,
+        "sortOrder": 0
+      },
+      {
+        "id": "4761f0ee-dfaf-4082-a4b1-3328c0dd76d6",
+        "label": "Arcade",
+        "archived": false,
+        "sortOrder": 1
+      },
+      {
+        "id": "a7840c87-a031-4b23-9045-23b007380b66",
+        "label": "Aventure",
+        "archived": false,
+        "sortOrder": 2
+      },
+      {
+        "id": "ac20b9dc-1517-44de-ab75-bff3cbd552c0",
+        "label": "Casse-tête",
+        "archived": false,
+        "sortOrder": 3
+      },
+      {
+        "id": "b4eca575-993f-46f1-bc4b-d22e42779c81",
+        "label": "City builder",
+        "archived": false,
+        "sortOrder": 4
+      },
+      {
+        "id": "5de1d5c0-8f6d-46a1-b054-33a33646c86e",
+        "label": "Course et Rally",
+        "archived": false,
+        "sortOrder": 5
+      },
+      {
+        "id": "5ae48c6a-d81c-49a8-841a-15fd05933c0a",
+        "label": "Cyberpunk",
+        "archived": false,
+        "sortOrder": 6
+      },
+      {
+        "id": "d4988ecb-391b-4c25-8e7d-f60f4ff4a2b2",
+        "label": "Enquête",
+        "archived": false,
+        "sortOrder": 7
+      },
+      {
+        "id": "81f6e796-508f-44ee-8afb-32f9900a975e",
+        "label": "Exploration",
+        "archived": false,
+        "sortOrder": 8
+      },
+      {
+        "id": "20f2b449-3414-4a96-908e-4b4d90916a09",
+        "label": "Extraction game",
+        "archived": false,
+        "sortOrder": 9
+      },
+      {
+        "id": "03085e99-41a8-4417-90cf-08aae46b1058",
+        "label": "Fantasy",
+        "archived": false,
+        "sortOrder": 10
+      },
+      {
+        "id": "df1f50ec-054c-4324-9649-f2668f168705",
+        "label": "FPS",
+        "archived": false,
+        "sortOrder": 11
+      },
+      {
+        "id": "7cff0347-9bac-4a7f-9039-5f5dc26d6dcb",
+        "label": "Gestion",
+        "archived": false,
+        "sortOrder": 12
+      },
+      {
+        "id": "7faea65d-ac2d-4841-ad90-d858cc117e95",
+        "label": "Historique",
+        "archived": false,
+        "sortOrder": 13
+      },
+      {
+        "id": "1ff69a56-e1f1-43fd-812d-6032610dab38",
+        "label": "Isométrique",
+        "archived": false,
+        "sortOrder": 14
+      },
+      {
+        "id": "51fbe609-73e0-45b6-84d9-d2d5d7856397",
+        "label": "Médiéval",
+        "archived": false,
+        "sortOrder": 15
+      },
+      {
+        "id": "9addd27c-1806-4e36-b666-ca582906188c",
+        "label": "Metroidvania / Sidescroller",
+        "archived": false,
+        "sortOrder": 16
+      },
+      {
+        "id": "4997095d-96f1-4348-a529-69cdf9268948",
+        "label": "Monde ouvert",
+        "archived": false,
+        "sortOrder": 17
+      },
+      {
+        "id": "32277cbd-66d4-43b2-b5d3-7c50d2ba416b",
+        "label": "Plateforme",
+        "archived": false,
+        "sortOrder": 18
+      },
+      {
+        "id": "e0f5bc28-7abe-4135-89d8-dab9d113d078",
+        "label": "Plateforme 3D",
+        "archived": false,
+        "sortOrder": 19
+      },
+      {
+        "id": "e67fd0e4-3f15-4c36-8cb5-63ba6f6a7e26",
+        "label": "Postapocalyptique",
+        "archived": false,
+        "sortOrder": 20
+      },
+      {
+        "id": "807d18e9-abae-4876-9000-29e5a53ccb72",
+        "label": "Puzzle",
+        "archived": false,
+        "sortOrder": 21
+      },
+      {
+        "id": "1b583742-4396-4711-a416-c1ced5c985fa",
+        "label": "RogueLike",
+        "archived": false,
+        "sortOrder": 22
+      },
+      {
+        "id": "61d57667-be4f-452f-a3a5-9b1d9e8302f8",
+        "label": "RPG",
+        "archived": false,
+        "sortOrder": 23
+      },
+      {
+        "id": "a16c12c9-5318-402f-b72f-11fa63d43e0c",
+        "label": "RPG Japo",
+        "archived": false,
+        "sortOrder": 24
+      },
+      {
+        "id": "3d2c206e-b5b2-4da5-ac85-01064f40e043",
+        "label": "RTS",
+        "archived": false,
+        "sortOrder": 25
+      },
+      {
+        "id": "5d3d0115-451f-4f2a-b8f7-16a0f6b4db2a",
+        "label": "Simulateur",
+        "archived": false,
+        "sortOrder": 26
+      },
+      {
+        "id": "64d7d6ed-c204-4fb7-8308-a7e63085159d",
+        "label": "Souls Like",
+        "archived": false,
+        "sortOrder": 27
+      },
+      {
+        "id": "b6645ac8-c5f3-4e13-bbc1-000d772fbe08",
+        "label": "Stratégie",
+        "archived": false,
+        "sortOrder": 28
+      },
+      {
+        "id": "7f64ae6b-6203-4ad0-94f6-3feeffa7cadb",
+        "label": "Survie",
+        "archived": false,
+        "sortOrder": 29
+      },
+      {
+        "id": "79b43af3-689c-414d-aae2-24e46ea7213e",
+        "label": "Suspense / Horreur",
+        "archived": false,
+        "sortOrder": 30
+      },
+      {
+        "id": "45acd016-1698-40a5-b6bb-d5a8910b44d2",
+        "label": "Tour par tour",
+        "archived": false,
+        "sortOrder": 31
+      },
+      {
+        "id": "afc07693-e54c-41f4-82ec-11dabcebadff",
+        "label": "TPS",
+        "archived": false,
+        "sortOrder": 32
+      },
+      {
+        "id": "9a945be9-5725-4ab7-bdfe-1fbb3708e363",
+        "label": "Zombies",
+        "archived": true,
+        "sortOrder": 33
+      }
+    ],
+    "games": [
+      {
+        "id": "6513270e-269e-4d37-b2a7-4de452e6b438",
+        "title": "Hades",
+        "owned": true,
+        "manualRank": 1,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": "93f23866-fd2b-4cd4-a975-a0509c14d71c",
+        "genreIds": [
+          "1b583742-4396-4711-a416-c1ced5c985fa",
+          "22accfb0-1896-442d-9baf-d060d5a185f5"
+        ],
+        "gameModes": [
+          "solo"
+        ],
+        "status": "playing",
+        "releaseState": "released",
+        "metascore": 93,
+        "hltbMain": 1320,
+        "hltbMainExtra": 2400,
+        "hltbCompletionist": 5700,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+        "title": "Celeste",
+        "owned": true,
+        "manualRank": 2,
+        "platformId": "cc10c4a7-57cc-4ed9-87f0-0d68b2096d50",
+        "sourceId": "c5f84e93-ad68-46f2-b02d-91b0d7f068a2",
+        "genreIds": [
+          "32277cbd-66d4-43b2-b5d3-7c50d2ba416b"
+        ],
+        "gameModes": [
+          "solo"
+        ],
+        "status": "todo",
+        "releaseState": "released",
+        "metascore": 92,
+        "hltbMain": 480,
+        "hltbMainExtra": 780,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "9531985d-5d9d-49f8-9818-e811892f902b",
+        "title": "Disco Elysium",
+        "owned": true,
+        "manualRank": 3,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": "8d26af7f-2e37-483e-a65c-a71bee5cdd20",
+        "genreIds": [
+          "61d57667-be4f-452f-a3a5-9b1d9e8302f8",
+          "d4988ecb-391b-4c25-8e7d-f60f4ff4a2b2"
+        ],
+        "gameModes": [
+          "solo"
+        ],
+        "status": "started",
+        "releaseState": "released",
+        "metascore": 91,
+        "hltbMain": 1290,
+        "hltbMainExtra": 1950,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "36f675cc-81e7-4ef5-a8e2-5d940ed90475",
+        "title": "Divinity: Original Sin 2",
+        "owned": true,
+        "manualRank": 4,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": "93f23866-fd2b-4cd4-a975-a0509c14d71c",
+        "genreIds": [
+          "61d57667-be4f-452f-a3a5-9b1d9e8302f8",
+          "45acd016-1698-40a5-b6bb-d5a8910b44d2",
+          "03085e99-41a8-4417-90cf-08aae46b1058"
+        ],
+        "gameModes": [
+          "solo",
+          "coop"
+        ],
+        "status": "todo",
+        "releaseState": "released",
+        "metascore": 93,
+        "hltbMain": 3600,
+        "hltbMainExtra": 5400,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "6b0d549b-6f03-475a-9600-a35a099950d8",
+        "title": "Satisfactory",
+        "owned": true,
+        "manualRank": 5,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": "2e59f562-17f8-4698-a597-7c58cf786230",
+        "genreIds": [
+          "7cff0347-9bac-4a7f-9039-5f5dc26d6dcb",
+          "81f6e796-508f-44ee-8afb-32f9900a975e"
+        ],
+        "gameModes": [
+          "solo",
+          "coop"
+        ],
+        "status": "todo",
+        "releaseState": "early_access",
+        "metascore": null,
+        "hltbMain": null,
+        "hltbMainExtra": null,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "8d116ece-1738-47d9-bd9c-172411e20b8f",
+        "title": "Return of the Obra Dinn",
+        "owned": true,
+        "manualRank": 6,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": "93f23866-fd2b-4cd4-a975-a0509c14d71c",
+        "genreIds": [
+          "807d18e9-abae-4876-9000-29e5a53ccb72",
+          "d4988ecb-391b-4c25-8e7d-f60f4ff4a2b2"
+        ],
+        "gameModes": [
+          "solo"
+        ],
+        "status": "later",
+        "releaseState": "released",
+        "metascore": 89,
+        "hltbMain": 540,
+        "hltbMainExtra": 660,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "90c192cf-d3ac-44af-8f21-ddb66cad4a26",
+        "title": "Halo Infinite",
+        "owned": true,
+        "manualRank": 7,
+        "platformId": "c5b9d226-0e22-417c-8c8e-e5cb2a9d3077",
+        "sourceId": null,
+        "genreIds": [
+          "df1f50ec-054c-4324-9649-f2668f168705"
+        ],
+        "gameModes": [
+          "solo",
+          "pvp"
+        ],
+        "status": "todo",
+        "releaseState": "released",
+        "metascore": 87,
+        "hltbMain": 660,
+        "hltbMainExtra": 1260,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "a170b338-3926-4059-b28c-105d1fb17c23",
+        "title": "It Takes Two",
+        "owned": true,
+        "manualRank": 8,
+        "platformId": "1723866c-4d75-4788-bc75-6eaac9663f3b",
+        "sourceId": "6a02bc0e-e2fa-4a03-b123-c3931c00dd83",
+        "genreIds": [
+          "32277cbd-66d4-43b2-b5d3-7c50d2ba416b",
+          "a7840c87-a031-4b23-9045-23b007380b66"
+        ],
+        "gameModes": [
+          "coop"
+        ],
+        "status": "todo",
+        "releaseState": "released",
+        "metascore": 88,
+        "hltbMain": 840,
+        "hltbMainExtra": 990,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "0fd630f1-f29d-4da9-953f-48f1a09f76b5",
+        "title": "Portal 2",
+        "owned": true,
+        "manualRank": null,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": "93f23866-fd2b-4cd4-a975-a0509c14d71c",
+        "genreIds": [
+          "807d18e9-abae-4876-9000-29e5a53ccb72"
+        ],
+        "gameModes": [
+          "solo",
+          "coop"
+        ],
+        "status": "finished",
+        "releaseState": "released",
+        "metascore": 95,
+        "hltbMain": 510,
+        "hltbMainExtra": 840,
+        "hltbCompletionist": null,
+        "rating": 9.5,
+        "timePlayed": 600,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "0cb1e29c-658c-4a14-95e6-0af593bd04cf",
+        "title": "The Witcher 3",
+        "owned": true,
+        "manualRank": null,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": "8d26af7f-2e37-483e-a65c-a71bee5cdd20",
+        "genreIds": [
+          "61d57667-be4f-452f-a3a5-9b1d9e8302f8",
+          "4997095d-96f1-4348-a529-69cdf9268948"
+        ],
+        "gameModes": [
+          "solo"
+        ],
+        "status": "finished",
+        "releaseState": "released",
+        "metascore": 92,
+        "hltbMain": 3060,
+        "hltbMainExtra": 6180,
+        "hltbCompletionist": null,
+        "rating": 10,
+        "timePlayed": 6000,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "8e81973e-0bec-47b0-b898-d190f9ebdacc",
+        "title": "Anthem",
+        "owned": true,
+        "manualRank": null,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": "2340ae90-b55e-48ad-ae27-e50dcfff4ff7",
+        "genreIds": [
+          "22accfb0-1896-442d-9baf-d060d5a185f5",
+          "afc07693-e54c-41f4-82ec-11dabcebadff"
+        ],
+        "gameModes": [
+          "solo",
+          "coop"
+        ],
+        "status": "abandoned",
+        "releaseState": "released",
+        "metascore": 55,
+        "hltbMain": null,
+        "hltbMainExtra": null,
+        "hltbCompletionist": null,
+        "rating": 4,
+        "timePlayed": 900,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "6b4cb242-4a23-4596-a217-beaddbc496cb",
+        "title": "Hollow Knight: Silksong",
+        "owned": false,
+        "manualRank": 1,
+        "platformId": "cc10c4a7-57cc-4ed9-87f0-0d68b2096d50",
+        "sourceId": null,
+        "genreIds": [
+          "9addd27c-1806-4e36-b666-ca582906188c"
+        ],
+        "gameModes": [
+          "solo"
+        ],
+        "status": "todo",
+        "releaseState": "tba",
+        "metascore": null,
+        "hltbMain": null,
+        "hltbMainExtra": null,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "92276658-1e27-41c0-8a6a-63ec24ede6a4",
+        "title": "Baldur's Gate 3",
+        "owned": false,
+        "manualRank": 2,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": null,
+        "genreIds": [
+          "61d57667-be4f-452f-a3a5-9b1d9e8302f8",
+          "45acd016-1698-40a5-b6bb-d5a8910b44d2"
+        ],
+        "gameModes": [
+          "solo",
+          "coop"
+        ],
+        "status": "todo",
+        "releaseState": "released",
+        "metascore": 96,
+        "hltbMain": 4500,
+        "hltbMainExtra": 7200,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "ae97ba94-d0ed-482f-8f6d-05584ef8aa38",
+        "title": "Outer Wilds",
+        "owned": false,
+        "manualRank": 3,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": null,
+        "genreIds": [
+          "81f6e796-508f-44ee-8afb-32f9900a975e",
+          "807d18e9-abae-4876-9000-29e5a53ccb72"
+        ],
+        "gameModes": [
+          "solo"
+        ],
+        "status": "todo",
+        "releaseState": "released",
+        "metascore": 85,
+        "hltbMain": 1020,
+        "hltbMainExtra": 1320,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "923a7369-94e3-4f91-9a61-dbe22e44158b",
+        "title": "Factorio",
+        "owned": false,
+        "manualRank": 4,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": null,
+        "genreIds": [
+          "7cff0347-9bac-4a7f-9039-5f5dc26d6dcb"
+        ],
+        "gameModes": [
+          "solo",
+          "coop"
+        ],
+        "status": "todo",
+        "releaseState": "released",
+        "metascore": 90,
+        "hltbMain": null,
+        "hltbMainExtra": null,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "18f135d2-5f55-4203-b018-50c5a38fd547",
+        "title": "Dead Cells",
+        "owned": false,
+        "manualRank": 5,
+        "platformId": "cc10c4a7-57cc-4ed9-87f0-0d68b2096d50",
+        "sourceId": null,
+        "genreIds": [
+          "1b583742-4396-4711-a416-c1ced5c985fa",
+          "9addd27c-1806-4e36-b666-ca582906188c"
+        ],
+        "gameModes": [
+          "solo"
+        ],
+        "status": "todo",
+        "releaseState": "released",
+        "metascore": 89,
+        "hltbMain": 600,
+        "hltbMainExtra": 1500,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "907a70c3-1012-4037-b64c-e4228c38fb29",
+        "title": "Planet Zoo",
+        "owned": false,
+        "manualRank": 6,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": null,
+        "genreIds": [
+          "7cff0347-9bac-4a7f-9039-5f5dc26d6dcb",
+          "5d3d0115-451f-4f2a-b8f7-16a0f6b4db2a"
+        ],
+        "gameModes": [
+          "solo"
+        ],
+        "status": "todo",
+        "releaseState": "demo",
+        "metascore": 81,
+        "hltbMain": null,
+        "hltbMainExtra": null,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "7f150524-34b9-45df-9e77-69b10f4205b4",
+        "title": "Left 4 Dead 2",
+        "owned": false,
+        "manualRank": 7,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": null,
+        "genreIds": [
+          "9a945be9-5725-4ab7-bdfe-1fbb3708e363",
+          "df1f50ec-054c-4324-9649-f2668f168705"
+        ],
+        "gameModes": [
+          "coop",
+          "pvp",
+          "pve"
+        ],
+        "status": "todo",
+        "releaseState": "released",
+        "metascore": 89,
+        "hltbMain": 600,
+        "hltbMainExtra": 900,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "c6f87718-6d76-407e-881e-d162ae2eb154",
+        "title": "Starfield",
+        "owned": false,
+        "manualRank": 8,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": null,
+        "genreIds": [
+          "61d57667-be4f-452f-a3a5-9b1d9e8302f8",
+          "81f6e796-508f-44ee-8afb-32f9900a975e"
+        ],
+        "gameModes": [
+          "solo"
+        ],
+        "status": "later",
+        "releaseState": "released",
+        "metascore": 85,
+        "hltbMain": null,
+        "hltbMainExtra": null,
+        "hltbCompletionist": null,
+        "rating": null,
+        "timePlayed": null,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "id": "ec66a787-95e7-41d1-b731-af10506bf2ef",
+        "title": "Cyberpunk 2077",
+        "owned": false,
+        "manualRank": null,
+        "platformId": "11a28d1e-c223-4421-b4c6-fabe16e817c7",
+        "sourceId": null,
+        "genreIds": [
+          "61d57667-be4f-452f-a3a5-9b1d9e8302f8",
+          "5ae48c6a-d81c-49a8-841a-15fd05933c0a"
+        ],
+        "gameModes": [
+          "solo"
+        ],
+        "status": "abandoned",
+        "releaseState": "released",
+        "metascore": 86,
+        "hltbMain": null,
+        "hltbMainExtra": null,
+        "hltbCompletionist": null,
+        "rating": 6,
+        "timePlayed": 1200,
+        "notes": "",
+        "coverUrl": null,
+        "releaseDate": null,
+        "rawgId": null,
+        "igdbId": null,
+        "createdAt": "2026-12-13T12:00:00.000Z",
+        "updatedAt": "2026-12-13T12:00:00.000Z"
+      }
+    ]
+  }
+}

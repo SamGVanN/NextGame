@@ -8,6 +8,7 @@ import { createUseCases } from '../../application/createUseCases';
 import type { Game } from '../../domain/entities/Game';
 import type { StartedApplication } from '../../presentation/stores/appState.svelte';
 import { createTestDependencies, type TestDependencies } from '../application/testDependencies';
+import { FakeLinkOpener } from '../fakes/FakeLinkOpener';
 import { MemoryLogger } from '../fakes/MemoryLogger';
 
 /**
@@ -18,6 +19,7 @@ interface TestApplication {
   app: StartedApplication;
   deps: TestDependencies;
   logger: MemoryLogger;
+  links: FakeLinkOpener;
 }
 
 /**
@@ -27,7 +29,8 @@ interface TestApplication {
 function startTestApplication(games: readonly Game[] = []): TestApplication {
   const deps = createTestDependencies(games);
   const logger = new MemoryLogger();
-  return { app: { useCases: createUseCases(deps), logger }, deps, logger };
+  const links = new FakeLinkOpener();
+  return { app: { useCases: createUseCases(deps), logger, links }, deps, logger, links };
 }
 
 export { startTestApplication };

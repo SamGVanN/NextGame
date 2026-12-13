@@ -38,8 +38,16 @@ Choix de la phase 06 :
 | `presentation` | `src/tests/presentation/**/*.spec.ts` | `happy-dom`, avec les plugins SvelteKit (alias, runes) et `svelteTesting()` |
 
 Un composant qui n'existe que pour un test s'appelle `*.test.svelte` et vit à côté de son
-test. `npm run typecheck` lance `svelte-check`, qui vérifie aussi les types des fichiers
-`.svelte`.
+test.
+
+Les pages (phase 07) se testent entières, dans `src/tests/presentation/pages/` :
+`renderPages()` (`pageTest.ts`) les affiche dans le vrai `AppShell`, sur les vrais use cases
+branchés sur les fakes, et attend la première lecture. `restartOn()` rouvre l'application sur
+le même stockage, comme un redémarrage. Le DOM simulé ne joue pas un vrai glisser de
+SortableJS : `dragInList()` rejoue ce que fait la bibliothèque (début, élément déplacé, fin).
+Le geste réel est vérifié dans la recette de la phase 09.
+
+`npm run typecheck` lance `svelte-check`, qui vérifie aussi les types des fichiers `.svelte`.
 
 ## Couverture
 

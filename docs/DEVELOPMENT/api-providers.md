@@ -49,8 +49,10 @@ Les durées (Main, Main + Extra, Completionist) se saisissent toujours à la mai
   du 2026-12-12 : 46 806 résultats). `search_exact=true` peut répondre vide, mais classe moins
   bien les vrais jeux (« witcher 3 » met « The Witcher 3: Wild Hunt » en 4ᵉ position) : il n'est
   pas utilisé.
-- Les conditions d'utilisation de RAWG demandent de le citer comme source, avec un lien :
-  à afficher dans l'interface (fiche du jeu ou page « À propos »).
+- Les conditions d'utilisation de RAWG demandent de le citer comme source, avec « an active
+  hyperlink from every page where the data of RAWG is used » (rawg.io/apidocs, vérifié le
+  2026-12-13) : la fiche du jeu et la fenêtre de choix des candidats affichent « Data from
+  RAWG », un lien vers `https://rawg.io` ouvert dans le navigateur (`tauri-plugin-opener`).
 
 ## IGDB
 
@@ -78,8 +80,9 @@ Les durées (Main, Main + Extra, Completionist) se saisissent toujours à la mai
 officielle, et depuis fin 2024 sa recherche interne est protégée par un jeton anti-robots
 (`/api/search/site/init`, puis `POST /api/search/site` avec l'en-tête `x-auth-token`, constaté
 dans le code du site). Reproduire ce parcours contournerait une protection voulue par le site
-et casserait à chacun de ses changements. Les durées se saisissent donc à la main ; la phase 07
-peut proposer un lien qui ouvre la recherche du jeu sur le site.
+et casserait à chacun de ses changements. Les durées se saisissent donc à la main. Pas de lien vers
+le site non plus (décision du 2026-12-13, phase 07) : il refuse d'être affiché dans l'application
+(`x-frame-options: deny`), et ce lien n'était qu'une option.
 
 ## Cache
 

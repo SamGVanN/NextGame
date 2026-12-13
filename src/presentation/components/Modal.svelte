@@ -15,9 +15,13 @@
     children: Snippet;
     /** Buttons at the bottom of the window */
     footer?: Snippet;
+    /** Width of the window: md for a message, lg for a list, xl for a form */
+    size?: 'md' | 'lg' | 'xl';
   }
 
-  let { open = $bindable(), title, onclose, children, footer }: Props = $props();
+  let { open = $bindable(), title, onclose, children, footer, size = 'md' }: Props = $props();
+
+  const WIDTHS = { md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl' } as const;
 
   let dialog: HTMLDialogElement | undefined = $state();
   const titleId = $props.id();
@@ -38,7 +42,11 @@
   bind:this={dialog}
   aria-labelledby={titleId}
   onclose={handleClose}
-  class="m-auto w-full max-w-lg rounded-card border border-line bg-panel p-0 text-ink shadow-panel backdrop:bg-ink/40"
+  data-size={size}
+  class={[
+    'm-auto w-full rounded-card border border-line bg-panel p-0 text-ink shadow-panel backdrop:bg-ink/40',
+    WIDTHS[size],
+  ]}
 >
   {#if open}
     <header class="flex items-center justify-between border-b border-line px-5 py-3">
@@ -52,7 +60,7 @@
         ✕
       </button>
     </header>
-    <div class="px-5 py-4">
+    <div class="max-h-[75vh] overflow-y-auto px-5 py-4">
       {@render children()}
     </div>
     {#if footer}

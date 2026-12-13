@@ -1,0 +1,218 @@
+/*
+ * Ranking page: both lists ranked together, each filter alone and combined with the position in
+ * the filtered view, the finished games apart on demand, and the ranking that follows a drag and
+ * drop in the lists. On the real use cases over the in-memory storage.
+ */
+
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
+import { describe, it, expect } from 'vitest';
+import { createMetascore } from '../../../domain/value-objects/Metascore';
+import { EN } from '../../../presentation/i18n/en';
+import ListsPage from '../../../presentation/pages/ListsPage.svelte';
+import RankingPage from '../../../presentation/pages/RankingPage.svelte';
+import { GENRE_ACTION, GENRE_RPG, SOURCE_STEAM, rank } from '../../domain/gameFactory';
+import { GENRE_ARCHIVED, PLATFORM_ARCHIVED, PLATFORM_SWITCH, storedGame } from '../../application/testDependencies';
+import { dragInList, renderPages } from './pageTest';
+
+const RANKING = EN.pages.ranking.title;
+const score = createMetascore;
+
+/**
+ * Owned: Hades 1, Celeste 2, Diablo 3. Wish list: Silksong 1, Divinity 2, Old Game 3.
+ * Finished: Portal. Ranking: Hades, Celeste, Silksong, Diablo, Divinity, Old Game.
+ */
+function library() {
+  return [
+    storedGame(1, { title: 'Hades', manualRank: rank(1), sourceId: SOURCE_STEAM, genreIds: [GENRE_ACTION], gameModes: ['solo'], metascore: score(93), status: 'playing' }),
+    storedGame(2, { title: 'Celeste', manualRank: rank(2), platformId: PLATFORM_SWITCH, genreIds: [GENRE_ACTION], gameModes: ['solo'], metascore: score(92) }),
+    storedGame(3, { title: 'Diablo', manualRank: rank(3), sourceId: SOURCE_STEAM, genreIds: [GENRE_RPG], gameModes: ['coop', 'solo'], metascore: score(70), releaseState: 'early_access', status: 'started' }),
+    storedGame(11, { title: 'Silksong', owned: false, manualRank: rank(1), genreIds: [GENRE_ACTION], gameModes: ['solo'], releaseState: 'tba' }),
+    storedGame(12, { title: 'Divinity', owned: false, manualRank: rank(2), genreIds: [GENRE_RPG], gameModes: ['coop'], metascore: score(90), status: 'later' }),
+    storedGame(13, { title: 'Old Game', owned: false, manualRank: rank(3), platformId: PLATFORM_ARCHIVED, genreIds: [GENRE_ARCHIVED], metascore: score(60) }),
+    storedGame(20, { title: 'Portal', status: 'finished', manualRank: null, sourceId: SOURCE_STEAM, metascore: score(90) }),
+  ];
+}
+
+const ready = () => screen.getByRole('table', { name: RANKING });
+
+/** The cells of each row of a table */
+function rows(name: string): string[][] {
+  return within(screen.getByRole('table', { name }))
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell').map((cell) => cell.textContent?.trim() ?? ''));
+}
+
+/** Title of each ranked game, with its position and, when filters are active, its filtered one */
+function ranking(): string[] {
+  return rows(RANKING).map((cells) => {
+    const title = cells.find((cell) => /[A-Za-z]/.test(cell)) ?? '';
+    const positions = cells.slice(0, cells.indexOf(title));
+    return `${positions.join('/')} ${title}`;
+  });
+}
+
+function filters() {
+  return within(screen.getByRole('region', { name: EN.ranking.filters.label }));
+}
+
+async function tick(group: string, option: string): Promise<void> {
+  await fireEvent.click(within(filters().getByRole('group', { name: group })).getByLabelText(option));
+}
+
+describe('Ranking page', () => {
+  it('ranks both lists together, with the columns of the workbook', async () => {
+    await renderPages([RankingPage], library(), ready);
+    expect(ranking()).toEqual(['1 Hades', '2 Celeste', '3 Silksong', '4 Diablo', '5 Divinity', '6 Old Game']);
+    expect(rows(RANKING)[0]).toEqual(['1', 'Hades', '1', '93', '—', '—']);
+    expect(screen.queryByRole('columnheader', { name: EN.ranking.columns.filteredPosition })).toBeNull();
+    expect(screen.getByText(EN.ranking.count(6, 6))).toBeTruthy();
+  });
+
+  it('says when there is nothing to rank', async () => {
+    await renderPages([RankingPage], [], () => screen.getByText(EN.ranking.empty));
+  });
+
+  it('opens the sheet of a game from its title', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await fireEvent.click(screen.getByRole('button', { name: EN.lists.open('Diablo') }));
+    expect(screen.getByRole('dialog', { name: 'Diablo' })).toBeTruthy();
+  });
+});
+
+describe('Filters of the ranking', () => {
+  it('keep the games of a source, and give their position in the filtered view', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.source, 'Steam');
+    expect(ranking()).toEqual(['1/1 Hades', '4/2 Diablo']);
+    expect(screen.getByRole('columnheader', { name: EN.ranking.columns.filteredPosition })).toBeTruthy();
+    expect(screen.getByText(EN.ranking.count(2, 6))).toBeTruthy();
+  });
+
+  it('keep the games without source, the wish list included', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.source, EN.ranking.filters.noSource);
+    expect(ranking()).toEqual(['2/1 Celeste', '3/2 Silksong', '5/3 Divinity', '6/4 Old Game']);
+  });
+
+  it('keep the games of a status', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.status, EN.playStatus.todo);
+    expect(ranking()).toEqual(['2/1 Celeste', '3/2 Silksong', '6/3 Old Game']);
+  });
+
+  it('keep the games of a release state', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.releaseState, EN.releaseState.early_access);
+    expect(ranking()).toEqual(['4/1 Diablo']);
+  });
+
+  it('keep the games of a platform', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.platform, 'Switch');
+    expect(ranking()).toEqual(['2/1 Celeste']);
+  });
+
+  it('keep the games from a Metascore, a game without Metascore left out', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await fireEvent.input(filters().getByLabelText(EN.ranking.filters.metascoreMin), { target: { value: '90' } });
+    expect(ranking()).toEqual(['1/1 Hades', '2/2 Celeste', '5/3 Divinity']);
+  });
+
+  it('keep the games up to a Metascore', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await fireEvent.input(filters().getByLabelText(EN.ranking.filters.metascoreMax), { target: { value: '70' } });
+    expect(ranking()).toEqual(['4/1 Diablo', '6/2 Old Game']);
+  });
+
+  it('keep the games of a game mode', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.gameModes, EN.gameMode.coop);
+    expect(ranking()).toEqual(['4/1 Diablo', '5/2 Divinity']);
+  });
+
+  it('keep the games of a genre', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.genres, 'RPG');
+    expect(ranking()).toEqual(['4/1 Diablo', '5/2 Divinity']);
+  });
+
+  it('search in the titles, without case or accents', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await fireEvent.input(filters().getByLabelText(EN.ranking.filters.search), { target: { value: 'DÍ' } });
+    expect(ranking()).toEqual(['4/1 Diablo', '5/2 Divinity']);
+  });
+
+  it('combine: each criterion narrows the others, values of one criterion add up', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.genres, 'RPG');
+    await tick(EN.fields.genres, 'Action');
+    expect(ranking()).toEqual(['1/1 Hades', '2/2 Celeste', '3/3 Silksong', '4/4 Diablo', '5/5 Divinity']);
+    await tick(EN.fields.source, 'Steam');
+    expect(ranking()).toEqual(['1/1 Hades', '4/2 Diablo']);
+    await fireEvent.input(filters().getByLabelText(EN.ranking.filters.metascoreMax), { target: { value: '80' } });
+    expect(ranking()).toEqual(['4/1 Diablo']);
+  });
+
+  it('say when no game matches, and clear back to the whole ranking', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.platform, 'Switch');
+    await tick(EN.fields.genres, 'RPG');
+    expect(screen.getByText(EN.ranking.noMatch)).toBeTruthy();
+    await fireEvent.click(filters().getByRole('button', { name: EN.ranking.filters.reset }));
+    expect(ranking()).toEqual(['1 Hades', '2 Celeste', '3 Silksong', '4 Diablo', '5 Divinity', '6 Old Game']);
+    expect(filters().getByRole<HTMLButtonElement>('button', { name: EN.ranking.filters.reset }).disabled).toBe(true);
+  });
+
+  it('offer an archived value while a game uses it, marked, and not the unused ones', async () => {
+    await renderPages([RankingPage], library(), ready);
+    expect(within(filters().getByRole('group', { name: EN.fields.platform })).getByLabelText('Dreamcast (archived)')).toBeTruthy();
+    expect(within(filters().getByRole('group', { name: EN.fields.genres })).getByLabelText('Zombies (archived)')).toBeTruthy();
+    expect(within(filters().getByRole('group', { name: EN.fields.source })).queryByLabelText(/Origin/)).toBeNull();
+    await tick(EN.fields.platform, 'Dreamcast (archived)');
+    expect(ranking()).toEqual(['6/1 Old Game']);
+  });
+});
+
+describe('Finished games in the ranking', () => {
+  it('are hidden by default, and shown apart without position by the switch', async () => {
+    await renderPages([RankingPage], library(), ready);
+    expect(screen.queryByRole('table', { name: EN.ranking.finishedTitle })).toBeNull();
+    await fireEvent.click(screen.getByLabelText(EN.ranking.showFinished));
+    await waitFor(() => expect(screen.getByRole('table', { name: EN.ranking.finishedTitle })).toBeTruthy());
+    expect(rows(EN.ranking.finishedTitle)).toEqual([['Portal', '—', '90', '—', '—']]);
+    expect(ranking()).toHaveLength(6);
+    await fireEvent.click(screen.getByLabelText(EN.ranking.showFinished));
+    await waitFor(() => expect(screen.queryByRole('table', { name: EN.ranking.finishedTitle })).toBeNull());
+  });
+
+  it('follow the filters too', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await fireEvent.click(screen.getByLabelText(EN.ranking.showFinished));
+    await waitFor(() => expect(screen.getByRole('table', { name: EN.ranking.finishedTitle })).toBeTruthy());
+    await tick(EN.fields.platform, 'Switch');
+    expect(screen.queryByRole('table', { name: EN.ranking.finishedTitle })).toBeNull();
+  });
+
+  it('a game set to Finished leaves the ranking, the others move up, and the switch shows it apart', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await fireEvent.click(screen.getByRole('button', { name: EN.lists.open('Celeste') }));
+    const sheet = screen.getByRole('dialog', { name: 'Celeste' });
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.status), { target: { value: 'finished' } });
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    // Diablo becomes 2nd owned game: score 2, ahead of Silksong (score 2, not owned)
+    await waitFor(() => expect(ranking()).toEqual(['1 Hades', '2 Diablo', '3 Silksong', '4 Divinity', '5 Old Game']));
+    await fireEvent.click(screen.getByLabelText(EN.ranking.showFinished));
+    await waitFor(() => expect(rows(EN.ranking.finishedTitle).map((cells) => cells[0])).toEqual(['Celeste', 'Portal']));
+  });
+});
+
+describe('Ranking and drag and drop', () => {
+  it('follows a move in the lists at once', async () => {
+    await renderPages([ListsPage, RankingPage], library(), ready);
+    dragInList(EN.gameLists.owned, 2, 0);
+    await waitFor(() =>
+      expect(ranking()).toEqual(['1 Diablo', '2 Hades', '3 Silksong', '4 Celeste', '5 Divinity', '6 Old Game'])
+    );
+  });
+});
