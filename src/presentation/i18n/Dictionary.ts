@@ -163,6 +163,8 @@ interface Dictionary {
       /** The three places, from the first */
       places: readonly [string, string, string];
       open: (place: string, title: string) => string;
+      /** A place no game takes: fewer than three games in the view */
+      vacant: string;
       /** The position in the whole ranking, shown when filters are active */
       overall: (position: number) => string;
     };

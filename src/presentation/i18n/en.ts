@@ -152,6 +152,7 @@ const EN: Dictionary = {
       label: 'Top 3',
       places: ['1st', '2nd', '3rd'],
       open: (place, title) => `${place}: open ${title}`,
+      vacant: 'N/A',
       overall: (position) => `#${position} overall`,
     },
     empty: 'No game to rank yet: add games in Lists.',

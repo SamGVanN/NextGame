@@ -367,12 +367,14 @@ Ajouté en phase 09 (changement de périmètre). Données de R07-0, réimportée
 3. « Clear filters », puis page « Lists » : glisser « It Takes Two » en tête de **Owned** ;
    revenir sur « Ranking ».
 4. Cliquer sur la marche du 2ᵉ.
+5. Fermer la fiche ; dans « Search in titles », taper « hades ».
 
 Attendu : 1. au-dessus des filtres, un podium : « Hades » au centre, plus haut, marqué « 1st » ;
 « Celeste » à gauche (« 2nd ») ; « Hollow Knight: Silksong » à droite (« 3rd ») ; chacun avec son
 image (ici l'initiale), sa plateforme et son Metascore ; 2. le podium devient « Hades »,
 « Divinity: Original Sin 2 » (« #5 overall ») et « Return of the Obra Dinn » (« #8 overall ») ;
-3. « It Takes Two » est sur la 1ʳᵉ marche, « Hades » sur la 2ᵉ ; 4. la fiche du jeu s'ouvre.
+3. « It Takes Two » est sur la 1ʳᵉ marche, « Hades » sur la 2ᵉ ; 4. la fiche du jeu s'ouvre ;
+5. « Hades » reste au centre, sur la 1ʳᵉ marche ; les 2ᵉ et 3ᵉ places disent « N/A ».
 
 Ensuite : remettre les données réelles (voir « Avant de commencer »).
 

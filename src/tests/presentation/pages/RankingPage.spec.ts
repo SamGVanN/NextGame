@@ -256,6 +256,26 @@ describe('Podium', () => {
     ]);
   });
 
+  it('always has three steps, the first in the middle: a missing place says N/A', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.source, 'Steam');
+    const top = screen.getByRole('region', { name: EN.ranking.podium.label });
+    const steps = within(top).getAllByRole('listitem');
+    expect(steps.map((step) => step.className.match(/order-\d/)?.[0])).toEqual(['order-2', 'order-1', 'order-3']);
+    expect(within(steps[2]!).queryByRole('button')).toBeNull();
+    expect(steps[2]!.textContent).toContain(EN.ranking.podium.vacant);
+    expect(steps[2]!.textContent).toContain(THIRD);
+  });
+
+  it('keeps the second and third places when a single game is ranked', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await fireEvent.input(filters().getByLabelText(EN.ranking.filters.search), { target: { value: 'hades' } });
+    await waitFor(() => expect(podium()).toEqual([EN.ranking.podium.open(FIRST, 'Hades')]));
+    const steps = within(screen.getByRole('region', { name: EN.ranking.podium.label })).getAllByRole('listitem');
+    expect(steps).toHaveLength(3);
+    expect(steps.slice(1).map((step) => step.textContent?.includes(EN.ranking.podium.vacant))).toEqual([true, true]);
+  });
+
   it('is not shown when no game matches, nor when there is nothing to rank', async () => {
     await renderPages([RankingPage], library(), ready);
     await tick(EN.fields.platform, 'Switch');

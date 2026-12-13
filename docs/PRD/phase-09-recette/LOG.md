@@ -69,16 +69,16 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
 | Installation | S1 | ✅ Conforme | `-setup.exe` installé dans `%LOCALAPPDATA%\NextGame` |
 | R06-1 Ouverture et navigation | S1 | ✅ Conforme | |
 | R04-1 Premier lancement | S1 | ✅ Conforme | dossier d'origine remis en place ensuite |
-| R07-0 Préparation | S2 | — | |
-| R07-1 Les deux listes | S2 | — | |
-| R07-2 Glisser-déposer | S2 | 🔁 A1 et A2 corrigées | rejoué après A1 : les 4 étapes conformes ; la carte revient un instant à sa place avant de se placer (A2), à revérifier |
-| R07-3 Jeu terminé | S2 | — | |
+| R07-0 Préparation | S2 | ✅ Conforme | |
+| R07-1 Les deux listes | S2 | ✅ Conforme | |
+| R07-2 Glisser-déposer | S2 | ✅ Conforme | après A1 et A2 : les 4 étapes conformes, la carte ne revient plus à sa place au dépôt |
+| R07-3 Jeu terminé | S2 | ✅ Conforme | |
 | R07-4 Filtres | S2 | — | |
 | R07-6 Fiche et métadonnées | S2 | — | |
 | R07-7 Valeurs archivées | S2 | — | |
 | R07-8 Suppression | S2 | — | |
 | R07-9 « Got it » vers Owned | S2 | — | ajouté en phase 09 |
-| R07-10 Podium | S2 | — | ajouté en phase 09 |
+| R07-10 Podium | S2 | 🔁 A3 corrigée | ajouté en phase 09 ; avec deux résultats, le 1ᵉʳ n'était pas centré (A3), à rejouer |
 | R08-6 Accès aux API | S3 | — | |
 | R05-1 Recherche RAWG réelle | S3 | — | |
 | R05-2 Clé absente, invalide, pas de réseau | S3 | — | |
@@ -128,7 +128,7 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 3 / 37 (installation comprise).
+- [ ] Chaque scénario du guide a été joué — 7 / 37 (installation comprise).
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
@@ -150,7 +150,20 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
   `referenceLists.spec.ts` (« shows the new order before it is saved… ») échouaient avant la
   correction. Après un échec, `ListsPage.spec.ts` et `AppRoot.spec.ts` attendent la relecture
   pour vérifier que l'ordre enregistré revient.
-- **Rejeu** : R07-2 et R08-4.
+- **Rejeu** : R07-2 et R08-4. R07-2 rejoué le 2026-12-13 : plus de saut au dépôt.
+
+### A3 Podium : le premier n'est pas centré quand la vue a moins de trois jeux (R07-10)
+
+- **Constaté** (2026-12-13) : avec deux résultats, le 1ᵉʳ ne reste pas au centre. Le
+  propriétaire demande de toujours montrer les trois places, « N/A » pour une place vide.
+- **Cause** : le podium ne dessinait que les jeux présents ; sans 3ᵉ, les deux marches restantes
+  se centraient ensemble.
+- **Correction** : `RankingPodium` dessine toujours trois places ; une place sans jeu est un
+  cadre en pointillé « N/A » (pas un bouton), à la hauteur d'une carte, sur sa marche.
+- **Tests** : `RankingPage.spec.ts`, « always has three steps… » (filtre Steam, deux jeux) et
+  « keeps the second and third places when a single game is ranked » ; ils échouaient sur
+  l'ancien podium.
+- **Rejeu** : R07-10, étape ajoutée au guide.
 
 ## Changements de périmètre livrés
 
