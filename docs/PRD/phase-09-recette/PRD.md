@@ -35,11 +35,11 @@ Nouvelles fonctionnalités. Une amélioration souhaitée pendant la recette va d
   outil de développement lancé.
 - [ ] Chaque scénario du guide a été joué ; son résultat (conforme ou anomalie) est dans le
   `LOG.md`.
-- [ ] Chaque anomalie est corrigée et son scénario rejoué, ou reportée dans les Suites avec
+- [x] Chaque anomalie est corrigée et son scénario rejoué, ou reportée dans les Suites avec
   l'accord du propriétaire.
 - [ ] Les données réelles du propriétaire n'ont jamais été modifiées par un scénario qui ne le
   prévoyait pas (scénarios destructifs joués sur une copie, voir le guide).
-- [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent.
+- [x] `npm run check`, `npm run test:coverage` et `cargo test` passent.
 
 ## Changements de périmètre
 

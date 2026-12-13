@@ -103,8 +103,8 @@ cours : R04-6 et R04-7 conformes ; anomalie A4 (serveur de développement) corri
 | R08-8 Dialogues annulés | S4 | ✅ Conforme | |
 | R04-6 Copie avant migration [dev] | S5 | ✅ Conforme | `pre-migration_2026-12-13T23-43-05_v2.db` : migrations 1 et 2, sans `recette_test` ; la base : migrations 1 à 3, avec `recette_test`, 20 jeux ; aucune copie au deuxième lancement (vérifié avec better-sqlite3). Le deuxième lancement a révélé A4 |
 | R04-7 Échec de la copie avant migration [dev] | S5 | ✅ Conforme | `backups` remplacé par un fichier : la boîte de dialogue s'affiche, aucune fenêtre ne s'ouvre, l'application quitte à sa fermeture (plus de processus) ; la base reste en migration 2, sans `recette_test` (vérifié avec better-sqlite3) |
-| R06-2 Bibliothèque impossible à ouvrir [dev] | S5 | — | |
-| R06-3 Page ouverte dans un navigateur | S5 | — | |
+| R06-2 Bibliothèque impossible à ouvrir [dev] | S5 | 🟡 Conforme, console à confirmer | `DB_URL` vers un dossier absent : le message s'affiche avec la cause donnée par SQLite ; reste la ligne `[NextGame] Startup failed: …` dans la console |
+| R06-3 Page ouverte dans un navigateur | S5 | ✅ Conforme | message affiché, aucune erreur dans la console du navigateur ; avec la correction A4 |
 
 ## Anomalies
 
@@ -130,11 +130,14 @@ cours : R04-6 et R04-7 conformes ; anomalie A4 (serveur de développement) corri
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 35 / 37 (installation comprise) ; R06-2 et R06-3 (S5) à jouer.
-- [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
+- [ ] Chaque scénario du guide a été joué — 36 / 37 (installation comprise) ; R06-2 joué sauf la
+  ligne de la console.
+- [x] Chaque anomalie est corrigée et rejouée, ou reportée avec accord — A1 et A2 (R07-2,
+  R08-4), A3 (R07-10), A4 (R04-7, R06-2, R06-3) : corrigées, tests ajoutés, scénarios rejoués
+  conformes.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
-- [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
-  (voir Vérifications), à revérifier à la clôture.
+- [x] `npm run check`, `npm run test:coverage` et `cargo test` passent — au démarrage et à la
+  clôture (voir Vérifications).
 
 ### A2 La carte glissée revient un instant à sa place (R07-2, et R08-4 par la même cause)
 
@@ -270,7 +273,17 @@ Aucun, hors les changements de périmètre ci-dessus.
   1023 lignes).
 - `cargo test` : 5 passés.
 
-À refaire à la clôture, après les corrections éventuelles.
+### Clôture, 2026-12-14 (commit 979e804 et suivants, documentation seule)
+
+- `npm run check` : typecheck sans erreur ; 74 fichiers de test, 949 tests passés.
+- `npm run test:coverage` : 100 % (1222 instructions, 609 branches, 480 fonctions,
+  1041 lignes).
+- `cargo test` : 5 passés.
+- Code temporaire de S5 (migration de test, `DB_URL` cassé) retiré : `git status` sans
+  modification de code.
+- Installateur : le dernier (2026-12-13 21:37) contient tout le code de l'application ; A4 ne
+  touche que le serveur de développement (`vite.config.ts`, surveillance des fichiers), sans
+  effet sur le build de production.
 
 ## Suites
 
