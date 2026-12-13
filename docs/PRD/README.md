@@ -21,7 +21,7 @@ de route.
 | 06 | [Fondations UI](./phase-06-ui-foundation/PRD.md) | ✅ Terminée | [LOG](./phase-06-ui-foundation/LOG.md) |
 | 07 | [Vues principales](./phase-07-ui-main-views/PRD.md) | ✅ Terminée | [LOG](./phase-07-ui-main-views/LOG.md) |
 | 08 | [Paramètres](./phase-08-ui-settings/PRD.md) | ✅ Terminée | [LOG](./phase-08-ui-settings/LOG.md) |
-| 09 | [Recette](./phase-09-recette/PRD.md) | 🚧 En cours (guide relu, installateur à jouer) | [LOG](./phase-09-recette/LOG.md) |
+| 09 | [Recette](./phase-09-recette/PRD.md) | 🚧 En cours (S1 jouée ; A1 corrigée ; « Got it » et page des listes de valeurs ajoutés ; S2 à S5 à jouer) | [LOG](./phase-09-recette/LOG.md) |
 
 États possibles : ⏳ À faire · 🚧 En cours · ✅ Terminée · 🔁 En révision (une phase terminée
 dont le périmètre a changé ; elle repasse ✅ quand son LOG documente la révision).

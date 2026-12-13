@@ -157,7 +157,11 @@ Insérées à la création de la base (phase 02). Ce sont les listes du classeur
   (puis du titre) : des rangs incohérents lus en base reviennent ainsi à 1..N.
 - Passer un jeu à `finished` ou `abandoned` lui retire son rang et renumérote sa liste.
   Le repasser dans un statut classable le place **à la fin** de sa liste.
-- Changer `owned` déplace le jeu à la fin de l'autre liste et renumérote les deux.
+- Changer `owned` déplace le jeu dans l'autre liste et renumérote les deux : un jeu classable
+  qui passe dans les possédés arrive **en tête** (un jeu qu'on vient d'acheter est un jeu à
+  jouer bientôt) ; un jeu classable qui passe dans la liste de souhaits arrive **à la fin**. La
+  règle est la même depuis la fiche et depuis le bouton « Got it » des cartes de la liste de
+  souhaits (révision du 2026-12-13, phase 09).
 
 L'algorithme de classement est décrit dans [ranking-rules.md](./ranking-rules.md).
 

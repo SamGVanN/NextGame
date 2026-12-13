@@ -337,23 +337,57 @@ les genres.
 Attendu : 1. le jeu est toujours là, la fiche reste ouverte ; 2. la fiche se ferme,
 « Starfield » disparaît de **Wish list**, un message confirme la suppression.
 
+### R07-9 « Got it » : un jeu de la wish list passe dans Owned
+
+Ajouté en phase 09 (changement de périmètre). Données de R07-0, réimportées au besoin.
+
+1. Sur « Lists », vérifier les cartes de **Owned**, puis cliquer « Got it » sur « Outer Wilds »
+   (3ᵉ de **Wish list**).
+2. Ouvrir « Outer Wilds ».
+3. Déplier « Finished and abandoned (1) » sous **Wish list**, « Got it » sur « Cyberpunk 2077 ».
+4. Ouvrir « Baldur's Gate 3 », « List » : « Owned », « Save ».
+5. Fermer NextGame, le relancer.
+
+Attendu : 1. aucune carte de **Owned** n'a « Got it » ; le clic n'ouvre pas la fiche ;
+« Outer Wilds » est 1ᵉʳ de **Owned** (rangs 1 à 9 sans trou, « Hades » 2ᵉ) ; **Wish list**
+garde 7 jeux classés, numérotés 1 à 7 ; le message « Outer Wilds moved to the top of Owned.
+Open it to set its source. » ; 2. « Source » est vide et modifiable ; 3. « Cyberpunk 2077
+moved to Owned. Open it to set its source. » ; il passe dans « Finished and abandoned (4) »
+sous **Owned**, sans rang ; **Wish list** n'a plus de section repliée ; 4. « Baldur's Gate 3 »
+devient 1ᵉʳ de **Owned**, comme avec « Got it » ; 5. l'ordre est le même qu'avant la
+fermeture.
+
 Ensuite : remettre les données réelles (voir « Avant de commencer »).
 
 ## Phase 08 — Paramètres
 
-Page « Settings » : sections « Lists of values », « Access to the APIs », « Data » et
-« About ». Les scénarios de sauvegarde (export, import, restauration) sont R04-2 à R04-5 ;
+Les listes de valeurs ont leur propre page, « Platforms, sources & genres », ouverte par le bouton
+du même nom de la page « Lists » (changement de périmètre de la phase 09) ; la page
+« Settings » garde les sections « Access to the APIs », « Data » et « About ». Les scénarios de
+sauvegarde (export, import, restauration) sont R04-2 à R04-5 ;
 ceux du test des API sont R05-1, R05-2 et R05-4. Ces scénarios partent de
 `recette-20-jeux.json`, importé comme en R07-0.
 
+### R08-0 Page des listes de valeurs
+
+1. Page « Lists », « Platforms, sources & genres ».
+2. « ← Back to Lists ».
+3. Ouvrir « Settings ».
+
+Attendu : 1. la page « Platforms, sources & genres » montre les trois listes (Platforms,
+Sources, Genres) ; « Lists » reste mis en évidence dans la navigation ; 2. retour sur
+« Lists » ; 3. seules les sections « Access to the APIs », « Data » et « About » s'affichent.
+
 ### R08-1 Ajouter, renommer, archiver une valeur
+
+Sur la page « Platforms, sources & genres » (R08-0).
 
 1. Section « Platforms » : taper « Steam Deck » dans « New value in Platforms », « Add ».
 2. « Rename » sur « Steam Deck », taper « Steam Deck OLED », « Save ».
 3. Sans redémarrer, page « Lists » : ouvrir « Hades » ; page « Ranking » : déplier le filtre
    « Platform ».
 4. Ouvrir la fiche de « Hades », choisir « Steam Deck OLED », « Save ».
-5. Retour sur « Settings », « Archive » sur « Steam Deck OLED ».
+5. Retour sur « Platforms, sources & genres », « Archive » sur « Steam Deck OLED ».
 6. Ouvrir « Celeste », puis « Hades » ; déplier le filtre « Platform ».
 
 Attendu : 1. « Steam Deck » apparaît à la fin des plateformes, un message confirme l'ajout,
@@ -365,14 +399,14 @@ l'utilisent la gardent ; 6. Celeste ne la propose plus ; Hades affiche « Steam 
 
 ### R08-2 Désarchiver
 
-1. Déplier « Archived platforms (2) », « Unarchive » sur « Steam Deck OLED ».
+1. Sur « Platforms, sources & genres », déplier « Archived platforms (2) », « Unarchive » sur « Steam Deck OLED ».
 
 Attendu : elle revient à la fin des plateformes actives, et la fiche de Celeste la propose de
 nouveau. Ensuite, remettre Hades sur « PC ».
 
 ### R08-3 Nom refusé
 
-1. Section « Genres » : taper « rpg » dans « New value in Genres », « Add ».
+1. Sur « Platforms, sources & genres », section « Genres » : taper « rpg » dans « New value in Genres », « Add ».
 2. Taper « zombies », « Add ».
 3. Vider le champ.
 
@@ -382,19 +416,18 @@ ajouté. 3. « Add » est grisé.
 
 ### R08-4 Réordonner
 
-1. Section « Platforms », glisser « PlayStation » tout en haut.
+1. Sur « Platforms, sources & genres », section « Platforms », glisser « PlayStation » tout en haut.
 2. Essayer de glisser une plateforme dans la liste des genres.
 3. Page « Lists », ouvrir un jeu ; fermer NextGame, le relancer, rouvrir le jeu.
 
 Attendu : 1. la liste devient PlayStation, PC, Switch, Steam Deck OLED (Xbox, archivée,
-reste à part) ; 2.
-impossible ; 3. la liste « Platform » de la fiche suit le nouvel ordre, avant comme après le
+reste à part) ; 2. impossible ; 3. la liste « Platform » de la fiche suit le nouvel ordre, avant comme après le
 redémarrage. Noter si la valeur glissée revient un instant à sa place avant de se placer (même
 risque que R07-2).
 
 ### R08-5 Aucune suppression
 
-1. Parcourir les trois listes, valeurs actives et archivées, et le menu du clic droit.
+1. Sur « Platforms, sources & genres », parcourir les trois listes, valeurs actives et archivées, et le menu du clic droit.
 
 Attendu : aucune action ne supprime une valeur ; seules « Rename », « Archive »,
 « Unarchive », « Add » et le glisser-déposer existent.

@@ -4,7 +4,9 @@
 
 En cours. Le guide est relu et complété ; l'installateur et la version de débogage sont
 construits ; le propriétaire joue le guide, session par session (feuille de route ci-dessous).
-Session S1 jouée : conforme.
+Session S1 jouée : conforme. Anomalie A1 (glisser-déposer) corrigée, à rejouer. Deux
+changements de périmètre demandés pendant la recette et livrés : le bouton « Got it » des cartes
+de la liste de souhaits, et la page « Platforms, sources & genres » ouverte depuis Lists.
 
 ## Décisions du plan (validées par le propriétaire, 2026-12-13)
 
@@ -54,8 +56,8 @@ Session S1 jouée : conforme.
 | Session | Où | Scénarios |
 |---|---|---|
 | S1 Installation | installée (+ débogage pour la console) | installation, R06-1, R04-1 |
-| S2 Listes | installée | R07-0, R07-1 à R07-3, réimport, R07-4, R07-6 à R07-8 |
-| S3 Paramètres et API | installée (+ débogage pour la console de R05-1, R05-2) | réimport, R08-6, R05-1 à R05-4, R07-5, R08-1 à R08-5, R08-7 à R08-10 |
+| S2 Listes | installée | R07-0, R07-1 à R07-3, réimport, R07-4, R07-6 à R07-8, réimport, R07-9 |
+| S3 Paramètres et API | installée (+ débogage pour la console de R05-1, R05-2) | réimport, R08-6, R05-1 à R05-4, R07-5, R08-0 à R08-5, R08-7 à R08-10 |
 | S4 Sauvegardes | installée | R04-2 à R04-5, R08-8 |
 | S5 Développement | `npm run tauri dev`, navigateur | R04-6, R04-7, R06-2, R06-3 |
 | Fin | — | remise en place des données d'origine, empreintes comparées |
@@ -75,12 +77,14 @@ Session S1 jouée : conforme.
 | R07-6 Fiche et métadonnées | S2 | — | |
 | R07-7 Valeurs archivées | S2 | — | |
 | R07-8 Suppression | S2 | — | |
+| R07-9 « Got it » vers Owned | S2 | — | ajouté en phase 09 |
 | R08-6 Accès aux API | S3 | — | |
 | R05-1 Recherche RAWG réelle | S3 | — | |
 | R05-2 Clé absente, invalide, pas de réseau | S3 | — | |
 | R05-3 Application d'un candidat | S3 | — | |
 | R05-4 Complément IGDB, jeton | S3 | — | |
 | R07-5 Ajout d'un jeu | S3 | — | |
+| R08-0 Page des listes de valeurs | S3 | — | ajouté en phase 09 |
 | R08-1 Ajouter, renommer, archiver | S3 | — | |
 | R08-2 Désarchiver | S3 | — | |
 | R08-3 Nom refusé | S3 | — | |
@@ -122,15 +126,57 @@ Session S1 jouée : conforme.
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 3 / 34 (installation comprise).
+- [ ] Chaque scénario du guide a été joué — 3 / 36 (installation comprise).
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
   (voir Vérifications), à revérifier à la clôture.
 
+## Changements de périmètre livrés
+
+Validés par le propriétaire le 2026-12-13, notés dans le PRD de la phase 09 et, comme révision,
+dans ceux des phases 03 et 08.
+
+### C1 « Got it » : un jeu de la liste de souhaits passe dans Owned, en tête
+
+- **Domaine** : `rankOrder.changeOwned` place un jeu classable qui rejoint les possédés en tête
+  (`unshift`), et toujours en fin de la liste de souhaits dans l'autre sens. Règle réécrite
+  dans `domain-model.md`. Comme `setOwned` est aussi le chemin de la fiche, la règle vaut pour
+  les deux.
+- **Interface** : `GameCard` reçoit `onowned`, donné par `GameColumn` à la seule liste de
+  souhaits ; la carte devient un cadre avec deux boutons (ouvrir, « Got it »), un bouton ne
+  pouvant pas en contenir un autre. `ListsPage` appelle `games.setOwned`, puis affiche
+  « … moved to the top of Owned. Open it to set its source. » (ou « … moved to Owned. … » pour
+  un jeu terminé, sans rang). Un échec s'affiche par le store, sans message de succès.
+- **Tests** : `rank-order.spec.ts` (en tête, les autres décalés ; jeu terminé sans rang),
+  `setOwned.spec.ts`, `games.spec.ts` (enregistrement d'une fiche), `GameSheet.spec.ts` (même
+  règle depuis la fiche), `ListsPage.spec.ts` (« Got it » sur la seule liste de souhaits ;
+  déplacement immédiat, sans fiche, avec le message ; jeu terminé ; échec). L'aide `cardTitles`
+  ne compte plus que les boutons « Open … ».
+- **Contre-épreuves** : remettre la fin de liste dans `changeOwned` fait échouer 5 tests
+  (domaine, use case, store, page Lists, fiche) ; retirer `onowned` de la liste de souhaits fait
+  échouer les 4 tests de « Got it ». Code restauré ensuite.
+- **Guide** : nouveau scénario R07-9.
+
+### C2 Page « Platforms, sources & genres »
+
+- `ValuesPage.svelte` (route `src/routes/lists/values`) reprend les trois `ReferenceListEditor`,
+  avec un lien « ← Back to Lists » ; la page Lists a un bouton (lien) vers elle. `NavBar`
+  met « Lists » en évidence sur `/lists` et ses sous-pages. `SettingsPage` perd la section des
+  listes. Dans le dictionnaire, `settings.lists` devient `values`, `pages.values` est ajouté,
+  `settings.sections.lists` retiré. L'adaptateur statique sert la route par son `fallback`,
+  comme `/ranking`.
+- **Tests** : les tests des listes de valeurs passent de `SettingsPage.spec.ts` à
+  `ValuesPage.spec.ts` (plus : titre et lien de retour) ; `SettingsPage.spec.ts` vérifie qu'il
+  ne reste que trois sections ; `NavBar.spec.ts` (`/lists/values` met Lists en évidence,
+  `/listsx` rien) ; `ListsPage.spec.ts` (lien vers la page) ; la règle « aucune suppression »
+  de `architecture.spec.ts` couvre aussi `ValuesPage.svelte`.
+- **Guide** : nouveau scénario R08-0 ; R08-1 à R08-5 partent de la nouvelle page ; en-tête de la
+  section Phase 08 mis à jour.
+
 ## Écarts avec le PRD
 
-Aucun.
+Aucun, hors les changements de périmètre ci-dessus.
 
 ## Vérifications
 
@@ -156,8 +202,10 @@ Aucun.
   entrée « + New platform… » dans la liste déroulante : c'est au moment de ranger un jeu qu'on
   découvre la valeur manquante. Idée validée par le propriétaire (2026-12-13), pour après la V1.
 - Glisser-déposer d'une liste à l'autre : exclu par le PRD de la phase 07, ce qui est confirmé
-  par le propriétaire pendant la recette (2026-12-13). Le passage de la wish list à Owned est
-  traité autrement (voir les changements de périmètre, s'ils sont validés).
+  par le propriétaire pendant la recette (2026-12-13). Le passage de la wish list à Owned se
+  fait par le bouton « Got it » (changement de périmètre C1).
+- « Got it » pourrait demander la source au moment du clic (petit menu), au lieu de renvoyer
+  vers la fiche.
 - Tauri avertit que l'identifiant `com.nextgame.app` se termine par `.app`, ce qui gêne sur
   macOS (extension des applications). Sans effet sur Windows ; le changer déplacerait le dossier
   de données (`%APPDATA%\<identifiant>`) et demanderait une reprise des données. À trancher
