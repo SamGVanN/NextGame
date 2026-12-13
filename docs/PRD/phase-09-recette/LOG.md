@@ -1,0 +1,142 @@
+# Phase 09 — Journal
+
+## Résumé
+
+En cours. Le guide est relu et complété ; l'installateur et la version de débogage sont
+construits ; le propriétaire joue le guide, session par session (feuille de route ci-dessous).
+
+## Décisions du plan (validées par le propriétaire, 2026-12-13)
+
+- **D1 Console F12** : l'application installée n'a pas d'outils de développement (fonction
+  `devtools` de Tauri absente de la version de production). Les vérifications « dans la
+  console » de R05-1, R05-2 et R06-1 se font avec la version de débogage,
+  `npm run tauri build -- --debug`, lancée sans installation : même interface de production
+  (`vite build`, donc `window.__nextgame` absent), même dossier de données. Le reste se joue sur
+  l'application installée. `devtools` n'est pas activé en production.
+- **D2 Installateur** : le `-setup.exe` (NSIS), installé pour l'utilisateur, sans droits
+  administrateur. Non signé : SmartScreen demande « Informations complémentaires », puis
+  « Exécuter quand même ».
+- **D3 Ordre de jeu** : la feuille de route ci-dessous regroupe les scénarios pour limiter les
+  réimports ; le guide garde son ordre par phase.
+- **D4 Résultats** : le propriétaire les donne dans la conversation, par lot ; ils sont notés
+  dans le tableau ci-dessous.
+- **D5 Anomalies** : tout écart avec l'attendu, y compris les risques connus s'ils se
+  produisent (carte qui revient à sa place, R07-2 et R08-4). Correction sur la branche, avec un
+  test qui la reproduit quand c'est possible ; installateur reconstruit par lot de corrections ;
+  scénarios concernés rejoués. Une amélioration qui n'est pas une anomalie va dans les Suites.
+
+## Préparation
+
+- **Relecture du guide** : les 247 libellés cités entre guillemets ont été comparés à
+  `src/presentation/i18n/en.ts` par un script. Ceux qui n'y figurent pas tels quels sont des
+  libellés construits (`Test ${provider}`, `Archived ${list} (${count})`, `Version ${version}`…,
+  tous vérifiés un par un), des noms de jeux ou de valeurs de test, les boutons natifs de
+  Windows (« Enregistrer », « Annuler ») et le filtre de la boîte de dialogue, défini dans
+  `TauriFileDialog.ts`. Aucune coquille trouvée.
+- Références du guide vérifiées dans le code : `DB_URL` (`connection.ts`), `migrations.rs`,
+  les clés `rawgApiKey` et `igdbToken.expiresAt` de `settings.json`, la base `nextgame.db`.
+- Guide corrigé : l'introduction de la section Phase 06 disait les pages encore vides ; la
+  version de débogage (D1) est décrite dans « Avant de commencer », R05-1, R05-2 et R06-1 y
+  renvoient.
+- **Données mises à l'abri** : `%APPDATA%\com.nextgame.app` ne contenait que `nextgame.db`
+  (64 Ko, du 2026-12-12, sans `settings.json` ni `backups\`). Copié en entier dans
+  `%APPDATA%\com.nextgame.app.avant-recette-2026-12-13` ; empreintes SHA-256 identiques :
+
+  | Fichier | SHA-256 |
+  |---|---|
+  | `nextgame.db` | `FCEF77B9308AEF1540AF2FA579E917ECAC8EBF15C3A9D1C1E16F7D0396598C89` |
+  | `nextgame.db-shm` | `FD4C9FDA9CD3F9AE7C962B0DDF37232294D55580E1AA165AA06129B8549389EB` |
+  | `nextgame.db-wal` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` (vide) |
+
+## Feuille de route
+
+| Session | Où | Scénarios |
+|---|---|---|
+| S1 Installation | installée (+ débogage pour la console) | installation, R06-1, R04-1 |
+| S2 Listes | installée | R07-0, R07-1 à R07-3, réimport, R07-4, R07-6 à R07-8 |
+| S3 Paramètres et API | installée (+ débogage pour la console de R05-1, R05-2) | réimport, R08-6, R05-1 à R05-4, R07-5, R08-1 à R08-5, R08-7 à R08-10 |
+| S4 Sauvegardes | installée | R04-2 à R04-5, R08-8 |
+| S5 Développement | `npm run tauri dev`, navigateur | R04-6, R04-7, R06-2, R06-3 |
+| Fin | — | remise en place des données d'origine, empreintes comparées |
+
+## Résultats
+
+| Scénario | Session | Résultat | Remarque |
+|---|---|---|---|
+| Installation | S1 | — | |
+| R06-1 Ouverture et navigation | S1 | — | |
+| R04-1 Premier lancement | S1 | — | |
+| R07-0 Préparation | S2 | — | |
+| R07-1 Les deux listes | S2 | — | |
+| R07-2 Glisser-déposer | S2 | — | |
+| R07-3 Jeu terminé | S2 | — | |
+| R07-4 Filtres | S2 | — | |
+| R07-6 Fiche et métadonnées | S2 | — | |
+| R07-7 Valeurs archivées | S2 | — | |
+| R07-8 Suppression | S2 | — | |
+| R08-6 Accès aux API | S3 | — | |
+| R05-1 Recherche RAWG réelle | S3 | — | |
+| R05-2 Clé absente, invalide, pas de réseau | S3 | — | |
+| R05-3 Application d'un candidat | S3 | — | |
+| R05-4 Complément IGDB, jeton | S3 | — | |
+| R07-5 Ajout d'un jeu | S3 | — | |
+| R08-1 Ajouter, renommer, archiver | S3 | — | |
+| R08-2 Désarchiver | S3 | — | |
+| R08-3 Nom refusé | S3 | — | |
+| R08-4 Réordonner | S3 | — | |
+| R08-5 Aucune suppression | S3 | — | |
+| R08-7 Fichier de paramètres abîmé | S3 | — | |
+| R08-9 Sauvegarde automatique illisible | S3 | — | |
+| R08-10 À propos | S3 | — | |
+| R04-2 Export | S4 | — | |
+| R04-3 Import d'un export | S4 | — | |
+| R04-4 Import d'un fichier invalide | S4 | — | |
+| R04-5 Restauration | S4 | — | |
+| R08-8 Dialogues annulés | S4 | — | |
+| R04-6 Copie avant migration [dev] | S5 | — | |
+| R04-7 Échec de la copie avant migration [dev] | S5 | — | |
+| R06-2 Bibliothèque impossible à ouvrir [dev] | S5 | — | |
+| R06-3 Page ouverte dans un navigateur | S5 | — | |
+
+## Anomalies
+
+Aucune pour l'instant.
+
+## Critères d'acceptation
+
+- [ ] L'installateur se construit et l'application installée démarre sans outil de
+  développement lancé — construction vérifiée (voir Vérifications) ; démarrage : S1.
+- [ ] Chaque scénario du guide a été joué — 0 / 34 (installation comprise).
+- [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
+- [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
+- [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
+  (voir Vérifications), à revérifier à la clôture.
+
+## Écarts avec le PRD
+
+Aucun.
+
+## Vérifications
+
+### Construction, 2026-12-13 (commit de démarrage)
+
+- `npm run tauri build` : succès. Tauri télécharge WiX 3.14 et NSIS 3.13, puis produit
+  `src-tauri\target\release\bundle\nsis\NextGame_0.1.0_x64-setup.exe` (2,82 Mio) et
+  `…\msi\NextGame_0.1.0_x64_en-US.msi` (3,68 Mio). Un seul avertissement, sur l'identifiant
+  (voir Suites).
+- `npm run tauri build -- --debug` : succès, `src-tauri\target\debug\nextgame.exe` (version de
+  débogage de D1).
+- `npm run typecheck` : 1497 fichiers, 0 erreur, 0 avertissement.
+- `npm run check` : 72 fichiers de test, 916 tests passés.
+- `npm run test:coverage` : 100 % (1197 instructions, 599 branches, 468 fonctions,
+  1023 lignes).
+- `cargo test` : 5 passés.
+
+À refaire à la clôture, après les corrections éventuelles.
+
+## Suites
+
+- Tauri avertit que l'identifiant `com.nextgame.app` se termine par `.app`, ce qui gêne sur
+  macOS (extension des applications). Sans effet sur Windows ; le changer déplacerait le dossier
+  de données (`%APPDATA%\<identifiant>`) et demanderait une reprise des données. À trancher
+  avant une version macOS.

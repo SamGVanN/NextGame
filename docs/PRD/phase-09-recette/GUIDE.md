@@ -13,6 +13,13 @@ l'anomalie constatée (ce qui a été fait, ce qui était attendu, ce qui s'est 
   `%APPDATA%\com.nextgame.app\backups\`.
 - Les scénarios marqués **[dev]** se jouent dans `npm run tauri dev` avec une modification
   temporaire du code, jamais commitée.
+- **Console (F12)** : l'application installée n'a pas d'outils de développement (Tauri les
+  retire de la version de production). Les vérifications « dans la console (F12) » se font avec
+  la **version de débogage** : `src-tauri\target\debug\nextgame.exe`, construite par
+  `npm run tauri build -- --debug` et lancée directement, sans l'installer. Elle embarque la même
+  interface que l'application installée (sans serveur Vite) et partage ses données ; fermer
+  l'application installée avant de la lancer. Le reste du scénario se joue sur l'application
+  installée.
 - L'interface de la V1 est en anglais (décision du 2026-12-13, traduction après la V1). Les
   libellés entre guillemets sont ceux de l'interface ; les phases 07 et 08 ont aligné sur eux
   les scénarios écrits avant cette décision (R04, R05). Les titres des sections du guide
@@ -110,6 +117,9 @@ une clé RAWG (https://rawg.io/apidocs) et une application Twitch (https://dev.t
 
 ### R05-1 Recherche RAWG réelle, sans blocage CORS
 
+Les étapes se jouent sur l'application installée, puis la vérification de la console sur la
+version de débogage (voir « Avant de commencer ») ; de même pour R05-2.
+
 1. Saisir la clé RAWG, « Save », puis « Test RAWG ».
 2. Page « Lists », « Add a game », taper « Hollow Knight », puis « Search RAWG ».
 
@@ -164,9 +174,10 @@ tard). `settings.json` contient les clés en clair, comme l'annonce la page Sett
 
 ## Phase 06 — Fondations UI
 
-Les pages sont encore vides : leur contenu arrive en phases 07 et 08. L'affichage d'une erreur
-de use case dans un toast est couvert par un test automatique (`AppRoot.spec.ts`) ; il se
-constate en vrai dans les scénarios des phases 07 et 08.
+Ces scénarios vérifient le démarrage et la navigation ; le contenu des pages est vérifié par
+les scénarios des phases 07 et 08. L'affichage d'une erreur de use case dans un toast est
+couvert par un test automatique (`AppRoot.spec.ts`) ; il se constate en vrai dans les scénarios
+des phases 07 et 08.
 
 ### R06-1 Ouverture et navigation entre les trois pages
 
@@ -174,8 +185,9 @@ constate en vrai dans les scénarios des phases 07 et 08.
 
 Attendu : la fenêtre s'ouvre ; « Opening your library… » s'affiche au plus un instant, puis la
 page « Lists » avec la barre de navigation **Lists**, **Ranking**, **Settings** ; « Lists »
-est mis en évidence. Aucun toast. Dans la console (F12), aucune erreur, et
-`window.__nextgame` vaut `undefined` (réservé au développement).
+est mis en évidence. Aucun toast. Dans la console (F12, version de débogage : voir « Avant de
+commencer »), aucune erreur, et `window.__nextgame` vaut `undefined` (réservé au
+développement).
 
 2. Cliquer sur « Ranking », puis « Settings », puis « Lists ».
 
