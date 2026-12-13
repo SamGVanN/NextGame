@@ -148,6 +148,12 @@ const EN: Dictionary = {
     },
     showFinished: 'Show finished',
     finishedTitle: 'Finished and abandoned',
+    podium: {
+      label: 'Top 3',
+      places: ['1st', '2nd', '3rd'],
+      open: (place, title) => `${place}: open ${title}`,
+      overall: (position) => `#${position} overall`,
+    },
     empty: 'No game to rank yet: add games in Lists.',
     noMatch: 'No game matches these filters.',
     count: (shown, total) => (shown === total ? `${total} games` : `${shown} of ${total} games`),

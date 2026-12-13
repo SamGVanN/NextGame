@@ -157,6 +157,15 @@ interface Dictionary {
     };
     showFinished: string;
     finishedTitle: string;
+    /** The top 3 of the view, above the filters */
+    podium: {
+      label: string;
+      /** The three places, from the first */
+      places: readonly [string, string, string];
+      open: (place: string, title: string) => string;
+      /** The position in the whole ranking, shown when filters are active */
+      overall: (position: number) => string;
+    };
     empty: string;
     noMatch: string;
     count: (shown: number, total: number) => string;

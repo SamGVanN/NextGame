@@ -7,6 +7,7 @@
   import type { Game } from '../../domain/entities/Game';
   import type { PlayStatus } from '../../domain/value-objects/PlayStatus';
   import { formatDuration } from '$presentation/format/duration';
+  import { metascoreTone } from '$presentation/format/metascore';
   import { t } from '$presentation/i18n/locale';
   import { getAppState } from '$presentation/stores/appState.svelte';
   import Badge from './Badge.svelte';
@@ -32,12 +33,6 @@
     finished: 'success',
     abandoned: 'danger',
   };
-
-  /** Colours of Metacritic: green from 75, yellow from 50 */
-  function metascoreTone(score: number): 'success' | 'warning' | 'danger' {
-    if (score >= 75) return 'success';
-    return score >= 50 ? 'warning' : 'danger';
-  }
 
   // The label of an archived platform still shows on the games that use it
   const platform = $derived(referenceLists.label('platforms', game.platformId) ?? t.common.notSet);

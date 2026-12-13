@@ -56,6 +56,15 @@ function filters() {
   return within(screen.getByRole('region', { name: EN.ranking.filters.label }));
 }
 
+/** The games on the podium, in ranking order, with their place */
+function podium(): string[] {
+  const top = screen.queryByRole('region', { name: EN.ranking.podium.label });
+  if (top === null) return [];
+  return within(top)
+    .getAllByRole('button')
+    .map((button) => button.getAttribute('aria-label') ?? '');
+}
+
 async function tick(group: string, option: string): Promise<void> {
   await fireEvent.click(within(filters().getByRole('group', { name: group })).getByLabelText(option));
 }
@@ -214,5 +223,64 @@ describe('Ranking and drag and drop', () => {
     await waitFor(() =>
       expect(ranking()).toEqual(['1 Diablo', '2 Hades', '3 Silksong', '4 Celeste', '5 Divinity', '6 Old Game'])
     );
+  });
+});
+
+describe('Podium', () => {
+  const [FIRST, SECOND, THIRD] = EN.ranking.podium.places;
+
+  it('puts the top 3 above the filters, the first in the middle', async () => {
+    await renderPages([RankingPage], library(), ready);
+    expect(podium()).toEqual([
+      EN.ranking.podium.open(FIRST, 'Hades'),
+      EN.ranking.podium.open(SECOND, 'Celeste'),
+      EN.ranking.podium.open(THIRD, 'Silksong'),
+    ]);
+    const top = screen.getByRole('region', { name: EN.ranking.podium.label });
+    const steps = within(top).getAllByRole('listitem');
+    expect(steps.map((step) => step.className.match(/order-\d/)?.[0])).toEqual(['order-2', 'order-1', 'order-3']);
+    expect(steps[0]!.textContent).toContain('93');
+    expect(within(top).queryByTestId('overall')).toBeNull();
+    const filtersRegion = screen.getByRole('region', { name: EN.ranking.filters.label });
+    expect(top.compareDocumentPosition(filtersRegion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('follows the filters, with the position of each game in the whole ranking', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.source, 'Steam');
+    expect(podium()).toEqual([EN.ranking.podium.open(FIRST, 'Hades'), EN.ranking.podium.open(SECOND, 'Diablo')]);
+    const top = within(screen.getByRole('region', { name: EN.ranking.podium.label }));
+    expect(top.getAllByTestId('overall').map((overall) => overall.textContent)).toEqual([
+      EN.ranking.podium.overall(1),
+      EN.ranking.podium.overall(4),
+    ]);
+  });
+
+  it('is not shown when no game matches, nor when there is nothing to rank', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await tick(EN.fields.platform, 'Switch');
+    await tick(EN.fields.genres, 'RPG');
+    expect(podium()).toEqual([]);
+    document.body.innerHTML = '';
+    await renderPages([RankingPage], [], () => screen.getByText(EN.ranking.empty));
+    expect(podium()).toEqual([]);
+  });
+
+  it('follows a move in the lists at once', async () => {
+    await renderPages([ListsPage, RankingPage], library(), ready);
+    dragInList(EN.gameLists.owned, 2, 0);
+    await waitFor(() =>
+      expect(podium()).toEqual([
+        EN.ranking.podium.open(FIRST, 'Diablo'),
+        EN.ranking.podium.open(SECOND, 'Hades'),
+        EN.ranking.podium.open(THIRD, 'Silksong'),
+      ])
+    );
+  });
+
+  it('opens the sheet of a game', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await fireEvent.click(screen.getByRole('button', { name: EN.ranking.podium.open(SECOND, 'Celeste') }));
+    expect(screen.getByRole('dialog', { name: 'Celeste' })).toBeTruthy();
   });
 });
