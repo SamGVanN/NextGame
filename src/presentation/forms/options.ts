@@ -34,5 +34,15 @@ function enumOptions<Code extends string>(codes: readonly Code[], labels: Readon
   return codes.map((code) => ({ value: code, label: labels[code] }));
 }
 
-export { enumOptions, referenceOptions };
+/**
+ * The entries a filter offers: the active ones, plus the archived ones a game still uses, to find
+ * those games
+ * @param items Every entry of the list, archived ones included
+ * @param usedIds The entries the games use
+ */
+function filterEntries(items: readonly ReferenceItem[], usedIds: ReadonlySet<string>): ReferenceItem[] {
+  return items.filter((item) => !item.archived || usedIds.has(item.id));
+}
+
+export { enumOptions, filterEntries, referenceOptions };
 export type { Option };

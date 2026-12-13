@@ -66,6 +66,12 @@ function createGamesStore(deps: GamesDeps) {
     return outcome;
   }
 
+  /** Every game of both lists, as last read */
+  function allGames(): Game[] {
+    if (lists === null) return [];
+    return [lists.owned.ranked, lists.owned.unranked, lists.wishlist.ranked, lists.wishlist.unranked].flat();
+  }
+
   /**
    * Saves the sheet of a game: possession, then status, then the other fields, each by its use
    * case. Not atomic: it stops at the first failure, which is shown; what was saved before stays
@@ -108,9 +114,11 @@ function createGamesStore(deps: GamesDeps) {
      * @returns Null if the lists do not have it
      */
     find(gameId: string): Game | null {
-      if (lists === null) return null;
-      const all = [lists.owned.ranked, lists.owned.unranked, lists.wishlist.ranked, lists.wishlist.unranked].flat();
-      return all.find((game) => game.id === gameId) ?? null;
+      return allGames().find((game) => game.id === gameId) ?? null;
+    },
+    /** Every game of both lists, ranked or not; empty until the first read succeeds */
+    get all(): Game[] {
+      return allGames();
     },
     saveGame,
     addGame: (input: Parameters<GameUseCases['addGame']>[0]) => change(() => useCases.addGame(input)),

@@ -122,7 +122,9 @@ describe('games store', () => {
   it('finds a game of the lists, ranked or not, and nothing before the first read', async () => {
     const { games } = setup();
     expect(games.find(testId(1))).toBeNull();
+    expect(games.all).toEqual([]);
     await games.refresh();
+    expect(games.all.map((game) => game.title)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Game 20', 'Game 11', 'Game 12']);
     expect(games.find(testId(12))?.title).toBe('Game 12');
     expect(games.find(testId(20))?.title).toBe('Game 20');
     expect(games.find(testId(99))).toBeNull();
