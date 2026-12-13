@@ -11,9 +11,7 @@ import type { Game } from '../../../domain/entities/Game';
 import type { MetadataCandidate } from '../../../domain/types/MetadataCandidate';
 import { createMetascore } from '../../../domain/value-objects/Metascore';
 import type { TestDependencies } from '../../application/testDependencies';
-import { FakeLinkOpener } from '../../fakes/FakeLinkOpener';
-import { MemoryLogger } from '../../fakes/MemoryLogger';
-import { startTestApplication, type TestApplication } from '../startedApp';
+import { startTestApplication, startedOn, type TestApplication } from '../startedApp';
 import PageHarness from './PageHarness.test.svelte';
 
 /** Throws until the page shows the library: what waitFor() retries */
@@ -26,7 +24,16 @@ type Ready = () => unknown;
  * @param ready Throws until the library is shown
  */
 async function renderPages(pages: Component[], games: readonly Game[], ready: Ready): Promise<TestApplication> {
-  const started = startTestApplication(games);
+  return renderStarted(pages, startTestApplication(games), ready);
+}
+
+/**
+ * Renders pages on an application already started, whose storage a test may have filled first
+ * @param pages The pages, one under the other
+ * @param started The application, from startTestApplication()
+ * @param ready Throws until the library is shown
+ */
+async function renderStarted(pages: Component[], started: TestApplication, ready: Ready): Promise<TestApplication> {
   render(PageHarness, { props: { app: started.app, pages } });
   await waitFor(ready);
   return started;
@@ -39,8 +46,7 @@ async function renderPages(pages: Component[], games: readonly Game[], ready: Re
  * @param ready Throws until the library is shown
  */
 async function restartOn(pages: Component[], deps: TestDependencies, ready: Ready): Promise<void> {
-  const app = { useCases: createUseCases(deps), logger: new MemoryLogger(), links: new FakeLinkOpener() };
-  render(PageHarness, { props: { app, pages } });
+  render(PageHarness, { props: { app: startedOn(createUseCases(deps)).app, pages } });
   await waitFor(ready);
 }
 
@@ -94,4 +100,4 @@ function candidate(externalId: number, title: string, overrides: Partial<Metadat
   };
 }
 
-export { candidate, cardTitles, dragInList, renderPages, restartOn };
+export { candidate, cardTitles, dragInList, renderPages, renderStarted, restartOn };

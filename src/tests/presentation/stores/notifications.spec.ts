@@ -80,6 +80,19 @@ describe('notifications store', () => {
     ]);
   });
 
+  it('shows a refused file with its own text and logs it as info: expected, and the user knows what to do', async () => {
+    const { logger, notifications } = setup();
+    const refusal = { message: 'This file cannot be imported.', action: 'Choose another file.' };
+    const outcome = await notifications.attempt(async () => {
+      throw new ValidationError('The file is not valid JSON');
+    }, refusal);
+    expect(outcome).toEqual({ ok: false });
+    expect(notifications.toasts[0]).toMatchObject({ tone: 'error', ...refusal, detail: 'The file is not valid JSON' });
+    expect(logger.entries).toEqual([
+      { level: 'info', message: 'ValidationError shown to the user: The file is not valid JSON' },
+    ]);
+  });
+
   it('does not log a provider error again: the provider already did', () => {
     const { logger, notifications } = setup();
     notifications.error(new ProviderError('rawg', 'network_error', 'RAWG could not be reached'));

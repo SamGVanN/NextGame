@@ -8,7 +8,13 @@
 import { ProviderError } from '../../application/errors/ProviderError';
 import { NotFoundError } from '../../domain/errors/NotFoundError';
 import { ValidationError } from '../../domain/errors/ValidationError';
-import type { Dictionary } from '../i18n/Dictionary';
+import type { Dictionary, ErrorText } from '../i18n/Dictionary';
+
+/**
+ * Where an error shown to the user is logged: error for a failure the user cannot solve, info
+ * for an expected one the message tells what to do about, null when its source already logged it
+ */
+type LogLevel = 'error' | 'info' | null;
 
 /**
  * An error as the interface shows it
@@ -20,10 +26,10 @@ interface DescribedError {
   /** The original message of the error, empty if there is none */
   detail: string;
   /**
-   * True if the error must be written to the log here. A ProviderError is not: the provider has
-   * already logged it, at the level its kind deserves.
+   * Where the error must be logged here. A ProviderError is not: the provider has already logged
+   * it, at the level its kind deserves.
    */
-  log: boolean;
+  log: LogLevel;
 }
 
 /**
@@ -39,16 +45,23 @@ function originalMessage(error: unknown): string {
  * Describes an error for the user
  * @param error What a use case threw
  * @param t The dictionary of the interface
+ * @param refusal What to say when the action refuses a file the user chose (ValidationError):
+ *   an expected failure, with what to do, logged as info. Without it, a ValidationError may come
+ *   from a bug or damaged data, and is logged as error.
  */
-function describeError(error: unknown, t: Dictionary): DescribedError {
+function describeError(error: unknown, t: Dictionary, refusal?: ErrorText): DescribedError {
   const detail = originalMessage(error);
   if (error instanceof ProviderError) {
-    return { ...t.errors.provider[error.kind](t.providers[error.provider]), detail, log: false };
+    return { ...t.errors.provider[error.kind](t.providers[error.provider]), detail, log: null };
   }
-  if (error instanceof ValidationError) return { ...t.errors.validation, detail, log: true };
-  if (error instanceof NotFoundError) return { ...t.errors.notFound, detail, log: true };
-  return { ...t.errors.unexpected, detail, log: true };
+  if (error instanceof ValidationError) {
+    return refusal === undefined
+      ? { ...t.errors.validation, detail, log: 'error' }
+      : { ...refusal, detail, log: 'info' };
+  }
+  if (error instanceof NotFoundError) return { ...t.errors.notFound, detail, log: 'error' };
+  return { ...t.errors.unexpected, detail, log: 'error' };
 }
 
 export { describeError };
-export type { DescribedError };
+export type { DescribedError, LogLevel };

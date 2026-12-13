@@ -25,9 +25,9 @@ Les durées (Main, Main + Extra, Completionist) se saisissent toujours à la mai
 ## Erreurs et secrets
 
 - Tout échec devient une `ProviderError` (`src/application/errors/`) dont la nature dit quoi
-  faire : `not_configured` (saisir la clé dans Paramètres), `invalid_credentials` (la
+  faire : `not_configured` (saisir la clé dans Settings), `invalid_credentials` (la
   vérifier), `network_error` (vérifier la connexion), `unexpected_response` (saisir à la main).
-  `testProviderConnection` renvoie la même nature, pour le bouton « Tester ».
+  `testProviderConnection` renvoie la même nature, pour les boutons « Test » de la page Settings.
 - Chaque échec est journalisé par le port `Logger` : en erreur pour une réponse inattendue, en
   information pour les autres (l'utilisateur les voit, avec quoi faire).
 - Clés, secrets et jetons sont retirés de tout message (`hideSecrets` dans

@@ -20,7 +20,7 @@ de route.
 | 05 | [Métadonnées (API)](./phase-05-api-providers/PRD.md) | ✅ Terminée | [LOG](./phase-05-api-providers/LOG.md) |
 | 06 | [Fondations UI](./phase-06-ui-foundation/PRD.md) | ✅ Terminée | [LOG](./phase-06-ui-foundation/LOG.md) |
 | 07 | [Vues principales](./phase-07-ui-main-views/PRD.md) | ✅ Terminée | [LOG](./phase-07-ui-main-views/LOG.md) |
-| 08 | [Paramètres](./phase-08-ui-settings/PRD.md) | ⏳ À faire | — |
+| 08 | [Paramètres](./phase-08-ui-settings/PRD.md) | ✅ Terminée | [LOG](./phase-08-ui-settings/LOG.md) |
 | 09 | [Recette](./phase-09-recette/PRD.md) | ⏳ À faire | — |
 
 États possibles : ⏳ À faire · 🚧 En cours · ✅ Terminée · 🔁 En révision (une phase terminée

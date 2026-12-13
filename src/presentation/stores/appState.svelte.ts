@@ -6,12 +6,15 @@
 
 import { getContext, setContext } from 'svelte';
 import type { UseCases } from '../../application/createUseCases';
+import type { FileDialog } from '../../application/ports/FileDialog';
 import type { LinkOpener } from '../../application/ports/LinkOpener';
 import type { Logger } from '../../application/ports/Logger';
 import type { Dictionary } from '../i18n/Dictionary';
+import { createBackupsStore, type BackupsStore } from './backups.svelte';
 import { createFiltersStore, type FiltersStore } from './filters.svelte';
 import { createGamesStore, type GamesStore } from './games.svelte';
 import { createNotifications, type Notifications } from './notifications.svelte';
+import { createProviderSettingsStore, type ProviderSettingsStore } from './providerSettings.svelte';
 import { createReferenceListsStore, type ReferenceListsStore } from './referenceLists.svelte';
 
 /**
@@ -23,6 +26,12 @@ interface StartedApplication {
   logger: Logger;
   /** Opens a page in the browser */
   links: LinkOpener;
+  /** The native dialogs to choose a backup file */
+  files: FileDialog;
+  /** Version of the application */
+  version: string;
+  /** Folder of the application data, where the settings are stored */
+  dataFolder: string;
 }
 
 /**
@@ -32,28 +41,46 @@ interface StartedApplication {
 interface AppState {
   useCases: UseCases;
   links: LinkOpener;
+  version: string;
+  dataFolder: string;
   notifications: Notifications;
   games: GamesStore;
   referenceLists: ReferenceListsStore;
   filters: FiltersStore;
+  providerSettings: ProviderSettingsStore;
+  backups: BackupsStore;
 }
 
 const APP_STATE_KEY = Symbol('nextgame.appState');
 
 /**
  * Builds the stores on the started application
- * @param app Use cases and logger
+ * @param app Use cases, logger, links, file dialogs, version and data folder
  * @param t The dictionary of the interface
+ * @param now The clock, for the name proposed to an export
  */
-function createAppState(app: StartedApplication, t: Dictionary): AppState {
+function createAppState(app: StartedApplication, t: Dictionary, now: () => Date = () => new Date()): AppState {
+  const { useCases } = app;
   const notifications = createNotifications({ logger: app.logger, t });
+  const games = createGamesStore({ useCases, notifications });
+  const referenceLists = createReferenceListsStore({ useCases, notifications, t });
+  const filters = createFiltersStore({ useCases });
+  /** After an import or a restore: the criteria may name entries the new library does not have */
+  async function reload(): Promise<void> {
+    filters.reset();
+    await Promise.all([referenceLists.refresh(), games.refresh()]);
+  }
   return {
-    useCases: app.useCases,
+    useCases,
     links: app.links,
+    version: app.version,
+    dataFolder: app.dataFolder,
     notifications,
-    games: createGamesStore({ useCases: app.useCases, notifications }),
-    referenceLists: createReferenceListsStore({ useCases: app.useCases, notifications }),
-    filters: createFiltersStore({ useCases: app.useCases }),
+    games,
+    referenceLists,
+    filters,
+    providerSettings: createProviderSettingsStore({ useCases, notifications, t }),
+    backups: createBackupsStore({ useCases, files: app.files, notifications, t, reload, now }),
   };
 }
 

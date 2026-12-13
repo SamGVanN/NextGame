@@ -14,14 +14,14 @@ l'anomalie constatée (ce qui a été fait, ce qui était attendu, ce qui s'est 
 - Les scénarios marqués **[dev]** se jouent dans `npm run tauri dev` avec une modification
   temporaire du code, jamais commitée.
 - L'interface de la V1 est en anglais (décision du 2026-12-13, traduction après la V1). Les
-  scénarios écrits avant cette décision citent des libellés français : « Paramètres » =
-  Settings, « Listes » = Lists, « Classement » = Ranking. Les phases 07 et 08 alignent les
-  scénarios de leurs pages (et la phase 08 ceux de la phase 04) sur les libellés réels.
+  libellés entre guillemets sont ceux de l'interface ; les phases 07 et 08 ont aligné sur eux
+  les scénarios écrits avant cette décision (R04, R05). Les titres des sections du guide
+  restent en français : « Paramètres » = Settings, « Listes » = Lists, « Classement » = Ranking.
 
 ## Phase 04 — Sauvegardes
 
-L'interface des sauvegardes arrive en phase 08 : ces scénarios passent par la page
-« Paramètres », section « Données ».
+Ces scénarios passent par la page « Settings », section « Data » (phase 08, libellés alignés
+sur l'interface).
 
 ### R04-1 Premier lancement
 
@@ -33,32 +33,45 @@ aucune copie `pre-migration_…`. Remettre ensuite le dossier d'origine.
 
 ### R04-2 Export vers un dossier quelconque
 
-1. Exporter, et choisir un dossier hors de `%APPDATA%` (par exemple le Bureau).
+1. « Export… », et choisir un dossier hors de `%APPDATA%` (par exemple le Bureau).
 
-Attendu : le fichier est créé ; il commence par `"format": "nextgame-backup"`, contient les
-trois listes (entrées archivées comprises) et tous les jeux, et aucune clé d'API.
+Attendu : la boîte de dialogue native de Windows s'ouvre, filtrée sur « NextGame backup »
+(`.json`), et propose `nextgame-export-<date du jour>.json` ; après « Enregistrer », un message
+« Library exported to <chemin> » s'affiche. Le fichier commence par
+`"format": "nextgame-backup"`, contient les trois listes (entrées archivées comprises) et tous
+les jeux, et aucune clé d'API.
 
 ### R04-3 Import d'un export
 
-1. Modifier un jeu, puis importer le fichier de R04-2 (confirmer l'avertissement).
+1. Modifier un jeu, puis « Import… ».
+2. Lire l'avertissement, puis « Choose the file » et choisir le fichier de R04-2.
 
-Attendu : la modification a disparu (les données sont celles de l'export) ; une sauvegarde
-`auto_<date>.json` est apparue dans la liste des sauvegardes, avec le bon nombre de jeux.
+Attendu : 1. une fenêtre « Import a backup? » dit « All your current data will be replaced.
+An automatic backup will be made first. » ; « Cancel » la ferme sans rien ouvrir. 2. un
+message « Library replaced. Your previous data is in the automatic backup
+auto_<date>.json. » ; la modification a disparu (les données sont celles de l'export), sur
+« Lists » comme sur « Ranking », sans redémarrer ; une ligne est apparue en tête de
+« Automatic backups », avec la date, le bon nombre de jeux et la taille.
 
 ### R04-4 Import d'un fichier invalide
 
 1. Copier le fichier de R04-2, le casser (supprimer une accolade), et l'importer.
 2. Recommencer avec un fichier où `"version": 1` devient `"version": 2`.
 
-Attendu : chaque import est refusé avec un message qui dit le problème ; aucune donnée ne
-change ; aucune sauvegarde automatique n'est créée.
+Attendu : chaque import est refusé par un message « This file cannot be imported. Nothing was
+changed. », qui dit quoi faire ; « Details » donne le problème (JSON invalide, puis fichier
+d'une version plus récente de NextGame) ; aucune donnée ne change ; aucune nouvelle ligne dans
+« Automatic backups ».
 
 ### R04-5 Restauration d'une sauvegarde automatique
 
-1. Restaurer la sauvegarde créée en R04-3.
+1. Dans « Automatic backups », « Restore » sur la ligne créée en R04-3.
+2. Confirmer par « Restore » dans la fenêtre « Restore this backup? ».
 
-Attendu : les données d'avant l'import reviennent (la modification de R04-3) ; une nouvelle
-sauvegarde automatique est créée.
+Attendu : 1. la fenêtre rappelle la date de la sauvegarde et annonce qu'une sauvegarde
+automatique sera faite avant ; 2. les données d'avant l'import reviennent (la modification de
+R04-3), un message nomme la nouvelle sauvegarde automatique, et elle apparaît en tête de la
+liste.
 
 ### R04-6 Copie avant migration [dev]
 
@@ -90,17 +103,17 @@ Ensuite : supprimer le fichier `backups`, retirer la migration, remettre les don
 
 ## Phase 05 — Métadonnées (API)
 
-Les clés se saisissent dans la page « Paramètres », section « Accès aux API » (phase 08) ; la
-recherche et l'application des métadonnées passent par « Add a game » et par la fiche d'un jeu
+Les clés se saisissent dans la page « Settings », section « Access to the APIs » (phase 08,
+libellés alignés sur l'interface) ; la recherche et l'application des métadonnées passent par « Add a game » et par la fiche d'un jeu
 (phase 07, libellés alignés sur l'interface). Il faut
 une clé RAWG (https://rawg.io/apidocs) et une application Twitch (https://dev.twitch.tv/console).
 
 ### R05-1 Recherche RAWG réelle, sans blocage CORS
 
-1. Saisir la clé RAWG, puis « Tester ».
+1. Saisir la clé RAWG, « Save », puis « Test RAWG ».
 2. Page « Lists », « Add a game », taper « Hollow Knight », puis « Search RAWG ».
 
-Attendu : le test affiche que la clé est valide ; la recherche aboutit en quelques secondes,
+Attendu : sous le bouton, « RAWG accepted the keys. » ; la recherche aboutit en quelques secondes,
 sans erreur CORS ni « url not allowed » dans la console (F12). « Hollow Knight » est le seul
 résultat de ce titre : il est retenu sans fenêtre de choix, et la fiche « New game » s'ouvre
 remplie (titre, Metascore, URL de la jaquette, date, RAWG id). Fermer par « Cancel ».
@@ -113,12 +126,15 @@ aucun jeu de ce titre exact.
 
 ### R05-2 Clé absente, clé invalide, pas de réseau
 
-1. Effacer la clé RAWG, enregistrer, lancer une recherche.
-2. Saisir une clé fausse, « Tester ».
-3. Remettre la bonne clé, couper le réseau (mode avion), « Tester ».
+1. Effacer la clé RAWG, « Save », puis « Test RAWG » ; lancer aussi une recherche (« Add a
+   game », « Search RAWG »).
+2. Saisir une clé fausse, « Save », « Test RAWG ».
+3. Remettre la bonne clé, « Save », couper le réseau (mode avion), « Test RAWG ».
 
-Attendu : 1. un message demande de saisir une clé RAWG dans Paramètres ; 2. « clé invalide » ;
-3. « pas de réseau », distinct du cas 2. Dans les trois cas, la console (F12) ne contient
+Attendu : 1. le test affiche « RAWG is not set up: enter its keys, save, then test. » ; la
+recherche affiche « RAWG is not set up. » et demande de saisir les clés dans Settings ;
+2. « RAWG refused the keys: check them, save, then test again. » ; 3. « RAWG could not be
+reached: check your internet connection, then test again. », distinct du cas 2. Dans les trois cas, la console (F12) ne contient
 jamais la clé.
 
 ### R05-3 Application d'un candidat : seuls les champs vides
@@ -136,15 +152,15 @@ après « Apply », la jaquette, la date et le RAWG id sont remplis, le Metascor
 
 ### R05-4 Complément IGDB et renouvellement du jeton
 
-1. Saisir le Client ID et le Client Secret IGDB, « Tester ».
+1. Saisir le Client ID et le Client Secret IGDB, « Save », puis « Test IGDB ».
 2. Dans la fiche du jeu de R05-3, « Complete from IGDB », choisir le bon résultat, puis
    « Apply ».
 3. Fermer NextGame, ouvrir `%APPDATA%\com.nextgame.app\settings.json`, changer la date
    `expiresAt` du jeton en une date passée, enregistrer, relancer et refaire l'étape 2.
 
-Attendu : 1. accès valide ; 2. l'identifiant IGDB est rempli, rien de ce que RAWG a rempli ne
+Attendu : 1. « IGDB accepted the keys. » ; 2. l'identifiant IGDB est rempli, rien de ce que RAWG a rempli ne
 change ; 3. la recherche marche, et `expiresAt` porte une nouvelle date (environ 60 jours plus
-tard). `settings.json` contient les clés en clair, comme l'annonce la page Paramètres.
+tard). `settings.json` contient les clés en clair, comme l'annonce la page Settings.
 
 ## Phase 06 — Fondations UI
 
@@ -194,7 +210,8 @@ Metascores et durées y sont des valeurs de test.
 ### R07-0 Préparation
 
 1. Mettre les données réelles à l'abri (voir « Avant de commencer »).
-2. Importer `recette-20-jeux.json` (page « Settings », section des données, phase 08).
+2. Importer `recette-20-jeux.json` : page « Settings », section « Data », « Import… », puis
+   « Choose the file » (voir R04-3).
 
 Attendu : « Lists » montre 8 jeux dans **Owned** et 8 dans **Wish list** ; sous Owned,
 « Finished and abandoned (3) », sous Wish list « Finished and abandoned (1) ».
@@ -264,8 +281,9 @@ un filtre actif ; on note « position globale / position dans la vue ».
 | Platform PC + Genres RPG + Metascore from 90 | Disco Elysium 4/1, Divinity 5/2, Baldur's Gate 3 6/3 |
 | Source Steam + « Show finished » | les trois jeux classés ci-dessus, et Portal 2 dans la section des terminés |
 
-Attendu aussi : le filtre Source ne propose pas « Origin » ni aucune autre source archivée ;
-une combinaison sans résultat affiche « No game matches these filters ».
+Attendu aussi : le filtre Source propose « No source » et les dix sources du fichier (aucune
+n'est archivée) ; le filtre Platform propose « Xbox (archived) », encore utilisée par Halo
+Infinite ; une combinaison sans résultat affiche « No game matches these filters ».
 
 ### R07-5 Ajout d'un jeu
 
@@ -311,4 +329,110 @@ Ensuite : remettre les données réelles (voir « Avant de commencer »).
 
 ## Phase 08 — Paramètres
 
-À compléter par la phase 08.
+Page « Settings » : sections « Lists of values », « Access to the APIs », « Data » et
+« About ». Les scénarios de sauvegarde (export, import, restauration) sont R04-2 à R04-5 ;
+ceux du test des API sont R05-1, R05-2 et R05-4. Ces scénarios partent de
+`recette-20-jeux.json`, importé comme en R07-0.
+
+### R08-1 Ajouter, renommer, archiver une valeur
+
+1. Section « Platforms » : taper « Steam Deck » dans « New value in Platforms », « Add ».
+2. « Rename » sur « Steam Deck », taper « Steam Deck OLED », « Save ».
+3. Sans redémarrer, page « Lists » : ouvrir « Hades » ; page « Ranking » : déplier le filtre
+   « Platform ».
+4. Ouvrir la fiche de « Hades », choisir « Steam Deck OLED », « Save ».
+5. Retour sur « Settings », « Archive » sur « Steam Deck OLED ».
+6. Ouvrir « Celeste », puis « Hades » ; déplier le filtre « Platform ».
+
+Attendu : 1. « Steam Deck » apparaît à la fin des plateformes, un message confirme l'ajout,
+le champ se vide ; 2. le nom change, un message le confirme ; 3. la fiche et le filtre
+proposent « Steam Deck OLED » ; 4. la carte de Hades affiche « Steam Deck OLED » ; 5. la
+valeur passe dans « Archived platforms (2) », avec Xbox ; un message dit que les jeux qui
+l'utilisent la gardent ; 6. Celeste ne la propose plus ; Hades affiche « Steam Deck OLED
+(archived) » ; le filtre la propose, marquée « archived ».
+
+### R08-2 Désarchiver
+
+1. Déplier « Archived platforms (2) », « Unarchive » sur « Steam Deck OLED ».
+
+Attendu : elle revient à la fin des plateformes actives, et la fiche de Celeste la propose de
+nouveau. Ensuite, remettre Hades sur « PC ».
+
+### R08-3 Nom refusé
+
+1. Section « Genres » : taper « rpg » dans « New value in Genres », « Add ».
+2. Taper « zombies », « Add ».
+3. Vider le champ.
+
+Attendu : 1. et 2. un message « This name cannot be used. » dit d'entrer un nom qu'aucune
+autre valeur de la liste n'a, archivées comprises ; « Details » nomme le doublon ; rien n'est
+ajouté. 3. « Add » est grisé.
+
+### R08-4 Réordonner
+
+1. Section « Platforms », glisser « PlayStation » tout en haut.
+2. Essayer de glisser une plateforme dans la liste des genres.
+3. Page « Lists », ouvrir un jeu ; fermer NextGame, le relancer, rouvrir le jeu.
+
+Attendu : 1. la liste devient PlayStation, PC, Switch, Steam Deck OLED (Xbox, archivée,
+reste à part) ; 2.
+impossible ; 3. la liste « Platform » de la fiche suit le nouvel ordre, avant comme après le
+redémarrage. Noter si la valeur glissée revient un instant à sa place avant de se placer (même
+risque que R07-2).
+
+### R08-5 Aucune suppression
+
+1. Parcourir les trois listes, valeurs actives et archivées, et le menu du clic droit.
+
+Attendu : aucune action ne supprime une valeur ; seules « Rename », « Archive »,
+« Unarchive », « Add » et le glisser-déposer existent.
+
+### R08-6 Accès aux API
+
+1. Section « Access to the APIs » : lire la mention de stockage.
+2. Cliquer « Get a free RAWG key », puis « Open the Twitch developer console ».
+3. Modifier la clé RAWG sans enregistrer.
+4. « Save ».
+
+Attendu : 1. la mention dit que les clés sont stockées en clair dans le fichier
+`settings.json` du dossier affiché, qui est bien `%APPDATA%\com.nextgame.app` ; 2. le
+navigateur ouvre https://rawg.io/apidocs, puis https://dev.twitch.tv/console ; 3. « Test
+RAWG » et « Test IGDB » sont grisés, avec « Save your changes first: the test uses the saved
+keys. » ; 4. un message « Access keys saved. », les boutons « Test » redeviennent actifs, et le
+résultat d'un test précédent disparaît. Remettre ensuite la bonne clé.
+
+### R08-7 Fichier de paramètres abîmé
+
+1. Fermer NextGame. Copier `%APPDATA%\com.nextgame.app\settings.json` à l'abri, puis y
+   remplacer la valeur de `rawgApiKey` par le nombre `12` (sans guillemets).
+2. Relancer NextGame, ouvrir « Settings ».
+3. Saisir de nouveau les clés, « Save », puis « Test RAWG ».
+
+Attendu : 2. un message « Your settings file is damaged: the access keys could not be read. »
+dit de saisir de nouveau les clés et d'enregistrer ; « Details » donne la cause ; les champs
+sont vides ; 3. le message de confirmation, puis « RAWG accepted the keys. ». Remettre ensuite
+la copie de `settings.json` si besoin.
+
+### R08-8 Dialogues annulés
+
+1. « Export… », puis « Annuler » dans la boîte de dialogue.
+2. « Import… », « Choose the file », puis « Annuler ».
+
+Attendu : rien ne se passe, aucun message ; aucune nouvelle ligne dans « Automatic backups ».
+
+### R08-9 Sauvegarde automatique illisible
+
+1. NextGame fermé, créer dans `%APPDATA%\com.nextgame.app\backups` un fichier texte
+   `auto_2020-01-01T00-00-00.json` contenant `pas du JSON`.
+2. Relancer, ouvrir « Settings ».
+
+Attendu : la ligne du 2020-01-01 est en bas de « Automatic backups », avec « Cannot be
+restored: » suivi de la raison, une taille de quelques octets, et « Restore » grisé. Supprimer
+ensuite le fichier.
+
+### R08-10 À propos
+
+Attendu : la section « About » affiche « Version 0.1.0 » (la version de `tauri.conf.json`) ;
+« Data from RAWG » ouvre https://rawg.io/ dans le navigateur.
+
+Ensuite : remettre les données réelles (voir « Avant de commencer »).
