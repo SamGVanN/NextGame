@@ -6,7 +6,8 @@ En cours. Le guide est relu et complété ; l'installateur et la version de déb
 construits ; le propriétaire joue le guide, session par session (feuille de route ci-dessous).
 Sessions S1 et S2 jouées : conformes, après correction des anomalies A1 et A2 (glisser-déposer)
 et A3 (podium). Quatre changements de périmètre demandés pendant la recette et livrés (C1 à C4).
-Sessions S3 jouée aussi : conforme. Restent S4 et S5.
+Sessions S3 et S4 jouées aussi : conformes. Toutes sur la version installée : les vérifications
+de la console de R05-1, R05-2 et R06-1 restent à faire sur la version de débogage. Reste S5.
 
 ## Décisions du plan (validées par le propriétaire, 2026-12-13)
 
@@ -67,7 +68,7 @@ Sessions S3 jouée aussi : conforme. Restent S4 et S5.
 | Scénario | Session | Résultat | Remarque |
 |---|---|---|---|
 | Installation | S1 | ✅ Conforme | `-setup.exe` installé dans `%LOCALAPPDATA%\NextGame` |
-| R06-1 Ouverture et navigation | S1 | ✅ Conforme | |
+| R06-1 Ouverture et navigation | S1 | 🟡 Conforme, console à vérifier | joué sur la version installée, sans F12 : reste « aucune erreur, `window.__nextgame` vaut `undefined` » sur la version de débogage |
 | R04-1 Premier lancement | S1 | ✅ Conforme | dossier d'origine remis en place ensuite |
 | R07-0 Préparation | S2 | ✅ Conforme | |
 | R07-1 Les deux listes | S2 | ✅ Conforme | |
@@ -80,8 +81,8 @@ Sessions S3 jouée aussi : conforme. Restent S4 et S5.
 | R07-9 « Got it » vers Owned | S2 | ✅ Conforme | ajouté en phase 09 ; la source vide n'est pas signalée dans la fiche : conforme au guide, idée notée dans les Suites |
 | R07-10 Podium | S2 | ✅ Conforme | ajouté en phase 09 ; conforme après A3 (avec deux résultats, le 1ᵉʳ n'était pas centré) |
 | R08-6 Accès aux API | S3 | ✅ Conforme | |
-| R05-1 Recherche RAWG réelle | S3 | ✅ Conforme | |
-| R05-2 Clé absente, invalide, pas de réseau | S3 | ✅ Conforme | |
+| R05-1 Recherche RAWG réelle | S3 | 🟡 Conforme, console à vérifier | joué sur la version installée, sans F12 : reste « ni erreur CORS ni url not allowed » sur la version de débogage |
+| R05-2 Clé absente, invalide, pas de réseau | S3 | 🟡 Conforme, console à vérifier | joué sur la version installée, sans F12 : reste « la clé n'apparaît jamais » sur la version de débogage |
 | R05-3 Application d'un candidat | S3 | ✅ Conforme | |
 | R05-4 Complément IGDB, jeton | S3 | ✅ Conforme | |
 | R07-5 Ajout d'un jeu | S3 | ✅ Conforme | plateforme obligatoire : conforme au guide, assouplissement demandé et noté dans les Suites |
@@ -94,11 +95,11 @@ Sessions S3 jouée aussi : conforme. Restent S4 et S5.
 | R08-7 Fichier de paramètres abîmé | S3 | ✅ Conforme | |
 | R08-9 Sauvegarde automatique illisible | S3 | ✅ Conforme | |
 | R08-10 À propos | S3 | ✅ Conforme | |
-| R04-2 Export | S4 | — | |
-| R04-3 Import d'un export | S4 | — | |
-| R04-4 Import d'un fichier invalide | S4 | — | essai libre en S3 : un fichier cassé est bien refusé avec un message ; restent le cas « version 2 » et les vérifications « aucune donnée ne change, aucune sauvegarde automatique » |
-| R04-5 Restauration | S4 | — | |
-| R08-8 Dialogues annulés | S4 | — | |
+| R04-2 Export | S4 | ✅ Conforme | |
+| R04-3 Import d'un export | S4 | ✅ Conforme | |
+| R04-4 Import d'un fichier invalide | S4 | ✅ Conforme | |
+| R04-5 Restauration | S4 | ✅ Conforme | |
+| R08-8 Dialogues annulés | S4 | ✅ Conforme | |
 | R04-6 Copie avant migration [dev] | S5 | — | |
 | R04-7 Échec de la copie avant migration [dev] | S5 | — | |
 | R06-2 Bibliothèque impossible à ouvrir [dev] | S5 | — | |
@@ -128,7 +129,7 @@ Sessions S3 jouée aussi : conforme. Restent S4 et S5.
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 28 / 37 (installation comprise).
+- [ ] Chaque scénario du guide a été joué — 30 / 37 entièrement (installation comprise) ; R05-1, R05-2 et R06-1 joués sauf la vérification de la console ; R04-6, R04-7, R06-2 et R06-3 (S5) à jouer.
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage

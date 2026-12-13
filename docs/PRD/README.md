@@ -21,7 +21,7 @@ de route.
 | 06 | [Fondations UI](./phase-06-ui-foundation/PRD.md) | ✅ Terminée | [LOG](./phase-06-ui-foundation/LOG.md) |
 | 07 | [Vues principales](./phase-07-ui-main-views/PRD.md) | ✅ Terminée | [LOG](./phase-07-ui-main-views/LOG.md) |
 | 08 | [Paramètres](./phase-08-ui-settings/PRD.md) | ✅ Terminée | [LOG](./phase-08-ui-settings/LOG.md) |
-| 09 | [Recette](./phase-09-recette/PRD.md) | 🚧 En cours (S1 à S3 jouées ; A1 à A3 corrigées ; « Got it », page des listes de valeurs, jaquette, podium ajoutés ; S4 et S5 à jouer) | [LOG](./phase-09-recette/LOG.md) |
+| 09 | [Recette](./phase-09-recette/PRD.md) | 🚧 En cours (S1 à S4 jouées ; A1 à A3 corrigées ; « Got it », page des listes de valeurs, jaquette, podium ajoutés ; console de R05-1, R05-2, R06-1 et S5 à jouer) | [LOG](./phase-09-recette/LOG.md) |
 | 10 | Bannière et jaquette (à planifier, voir les Suites du [LOG 09](./phase-09-recette/LOG.md#suites)) | ⏳ À faire | — |
 
 États possibles : ⏳ À faire · 🚧 En cours · ✅ Terminée · 🔁 En révision (une phase terminée
