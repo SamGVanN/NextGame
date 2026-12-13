@@ -40,16 +40,16 @@ Thème sombre, langues, statistiques, synchronisation cloud, import du classeur 
 
 ## Critères d'acceptation
 
-- [ ] Une valeur ajoutée, renommée ou archivée se reflète immédiatement dans les fiches et les
+- [x] Une valeur ajoutée, renommée ou archivée se reflète immédiatement dans les fiches et les
   filtres.
-- [ ] Aucun chemin de l'interface ne permet de supprimer une valeur de liste.
-- [ ] Un import ou une restauration demande une confirmation et crée une sauvegarde automatique
+- [x] Aucun chemin de l'interface ne permet de supprimer une valeur de liste.
+- [x] Un import ou une restauration demande une confirmation et crée une sauvegarde automatique
   au préalable.
-- [ ] Un import refusé (fichier invalide) affiche la raison et ne modifie rien.
-- [ ] Le bouton « Tester » distingue clé valide, clé invalide et absence de réseau.
-- [ ] Les vérifications à la main sont ajoutées à la section Phase 08 du [guide de recette](../phase-09-recette/GUIDE.md), et les
+- [x] Un import refusé (fichier invalide) affiche la raison et ne modifie rien.
+- [x] Le bouton « Tester » distingue clé valide, clé invalide et absence de réseau.
+- [x] Les vérifications à la main sont ajoutées à la section Phase 08 du [guide de recette](../phase-09-recette/GUIDE.md), et les
   scénarios de la section Phase 04 sont relus pour coller à l'interface réelle.
-- [ ] `npm run check` passe.
+- [x] `npm run check` passe.
 
 ## Changements de périmètre
 

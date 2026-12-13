@@ -57,6 +57,11 @@ dictionnaire : ils restent en anglais.
   une `NotFoundError`.
 - Une erreur n'est jamais avalée en silence : soit elle est montrée à l'utilisateur avec un
   message qui dit quoi faire, soit elle remonte.
+- Dans l'interface, `notifications.attempt` montre l'erreur et la journalise en `error`. Une
+  action qui porte sur un fichier ou un nom choisi par l'utilisateur (import, restauration,
+  fichier de paramètres, nom d'une valeur de liste) passe un texte de refus : sa
+  `ValidationError` est alors prévue, affichée avec ce texte, et journalisée en `info`. Une
+  `ProviderError` n'est pas journalisée une seconde fois.
 
 ## Mise en forme
 

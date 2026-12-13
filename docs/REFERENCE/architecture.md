@@ -24,9 +24,9 @@ Cible : 90 % TypeScript, 10 % Rust. Aucune logique métier en Rust.
 | Base SQLite | `tauri-plugin-sql` (feature `sqlite`) | La webview n'a pas accès au disque ni aux modules natifs |
 | Appels RAWG, IGDB | `tauri-plugin-http` | Évite les blocages CORS de la webview ; URLs autorisées dans `capabilities/` |
 | Fichiers de backup | `tauri-plugin-fs` | Lecture et écriture dans le dossier de données de l'app |
-| Choisir un fichier à importer ou exporter | `tauri-plugin-dialog` | Boîtes de dialogue natives |
+| Choisir un fichier à importer ou exporter | `tauri-plugin-dialog` | Boîtes de dialogue natives, derrière le port `FileDialog` de l'application |
 | Paramètres et clés d'API | `tauri-plugin-store` | Fichier JSON dans le dossier de données de l'app |
-| Ouvrir le lien vers RAWG dans le navigateur | `tauri-plugin-opener` | La fenêtre n'ouvre pas les liens externes ; seule `https://rawg.io/` est autorisée, et le script qui ouvre seul les liens `target="_blank"` est désactivé pour qu'un échec s'affiche |
+| Ouvrir une page dans le navigateur (RAWG, console Twitch) | `tauri-plugin-opener` | La fenêtre n'ouvre pas les liens externes ; seules les pages de `src/presentation/links.ts` sont autorisées (`https://rawg.io/`, `https://rawg.io/apidocs`, `https://dev.twitch.tv/console`), par le port `LinkOpener`, et le script qui ouvre seul les liens `target="_blank"` est désactivé pour qu'un échec s'affiche |
 
 Chaque plugin n'est ajouté que dans la phase qui en a besoin, avec les permissions minimales
 dans `src-tauri/capabilities/default.json`.
