@@ -81,8 +81,8 @@ de la console de R05-1, R05-2 et R06-1 restent à faire sur la version de débog
 | R07-9 « Got it » vers Owned | S2 | ✅ Conforme | ajouté en phase 09 ; la source vide n'est pas signalée dans la fiche : conforme au guide, idée notée dans les Suites |
 | R07-10 Podium | S2 | ✅ Conforme | ajouté en phase 09 ; conforme après A3 (avec deux résultats, le 1ᵉʳ n'était pas centré) |
 | R08-6 Accès aux API | S3 | ✅ Conforme | |
-| R05-1 Recherche RAWG réelle | S3 | 🟡 Conforme, console à vérifier | joué sur la version installée, sans F12 : reste « ni erreur CORS ni url not allowed » sur la version de débogage |
-| R05-2 Clé absente, invalide, pas de réseau | S3 | 🟡 Conforme, console à vérifier | joué sur la version installée, sans F12 : reste « la clé n'apparaît jamais » sur la version de débogage |
+| R05-1 Recherche RAWG réelle | S3 | ✅ Conforme | console vérifiée ensuite sur la version de débogage : aucun message |
+| R05-2 Clé absente, invalide, pas de réseau | S3 | ✅ Conforme | console vérifiée ensuite sur la version de débogage : aucun message, donc jamais la clé |
 | R05-3 Application d'un candidat | S3 | ✅ Conforme | |
 | R05-4 Complément IGDB, jeton | S3 | ✅ Conforme | |
 | R07-5 Ajout d'un jeu | S3 | ✅ Conforme | plateforme obligatoire : conforme au guide, assouplissement demandé et noté dans les Suites |
@@ -129,7 +129,7 @@ de la console de R05-1, R05-2 et R06-1 restent à faire sur la version de débog
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 30 / 37 entièrement (installation comprise) ; R05-1, R05-2 et R06-1 joués sauf la vérification de la console ; R04-6, R04-7, R06-2 et R06-3 (S5) à jouer.
+- [ ] Chaque scénario du guide a été joué — 32 / 37 entièrement (installation comprise) ; R06-1 joué sauf `window.__nextgame` dans la console ; R04-6, R04-7, R06-2 et R06-3 (S5) à jouer.
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
