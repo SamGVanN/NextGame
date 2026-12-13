@@ -358,6 +358,22 @@ sous **Owned**, sans rang ; **Wish list** n'a plus de section repliée ; 4. « B
 devient 1ᵉʳ de **Owned**, comme avec « Got it » ; 5. l'ordre est le même qu'avant la
 fermeture.
 
+### R07-10 Podium
+
+Ajouté en phase 09 (changement de périmètre). Données de R07-0, réimportées au besoin.
+
+1. Page « Ranking ».
+2. Filtre « Source » : « Steam ».
+3. « Clear filters », puis page « Lists » : glisser « It Takes Two » en tête de **Owned** ;
+   revenir sur « Ranking ».
+4. Cliquer sur la marche du 2ᵉ.
+
+Attendu : 1. au-dessus des filtres, un podium : « Hades » au centre, plus haut, marqué « 1st » ;
+« Celeste » à gauche (« 2nd ») ; « Hollow Knight: Silksong » à droite (« 3rd ») ; chacun avec son
+image (ici l'initiale), sa plateforme et son Metascore ; 2. le podium devient « Hades »,
+« Divinity: Original Sin 2 » (« #5 overall ») et « Return of the Obra Dinn » (« #8 overall ») ;
+3. « It Takes Two » est sur la 1ʳᵉ marche, « Hades » sur la 2ᵉ ; 4. la fiche du jeu s'ouvre.
+
 Ensuite : remettre les données réelles (voir « Avant de commencer »).
 
 ## Phase 08 — Paramètres

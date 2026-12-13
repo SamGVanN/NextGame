@@ -56,7 +56,7 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
 | Session | Où | Scénarios |
 |---|---|---|
 | S1 Installation | installée (+ débogage pour la console) | installation, R06-1, R04-1 |
-| S2 Listes | installée | R07-0, R07-1 à R07-3, réimport, R07-4, R07-6 à R07-8, réimport, R07-9 |
+| S2 Listes | installée | R07-0, R07-1 à R07-3, réimport, R07-4, R07-6 à R07-8, réimport, R07-9, R07-10 |
 | S3 Paramètres et API | installée (+ débogage pour la console de R05-1, R05-2) | réimport, R08-6, R05-1 à R05-4, R07-5, R08-0 à R08-5, R08-7 à R08-10 |
 | S4 Sauvegardes | installée | R04-2 à R04-5, R08-8 |
 | S5 Développement | `npm run tauri dev`, navigateur | R04-6, R04-7, R06-2, R06-3 |
@@ -78,6 +78,7 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
 | R07-7 Valeurs archivées | S2 | — | |
 | R07-8 Suppression | S2 | — | |
 | R07-9 « Got it » vers Owned | S2 | — | ajouté en phase 09 |
+| R07-10 Podium | S2 | — | ajouté en phase 09 |
 | R08-6 Accès aux API | S3 | — | |
 | R05-1 Recherche RAWG réelle | S3 | — | |
 | R05-2 Clé absente, invalide, pas de réseau | S3 | — | |
@@ -127,7 +128,7 @@ de la liste de souhaits, et la page « Platforms, sources & genres » ouverte de
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 3 / 36 (installation comprise).
+- [ ] Chaque scénario du guide a été joué — 3 / 37 (installation comprise).
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
@@ -203,6 +204,21 @@ dans ceux des phases 03 et 08 (C1, C2).
   carte, `contain` et `w-64` dans la fiche).
 - **Guide** : l'attendu de R05-1 vérifie la jaquette de la fiche.
 
+### C4 Podium de la page Ranking
+
+- `RankingPodium.svelte` montre les trois premiers de la vue filtrée (`filters.apply`), la même que
+  le tableau : il suit les filtres, le glisser-déposer et chaque changement. Ordre du DOM 1, 2, 3
+  (lecture d'écran), placement visuel 2, 1, 3 par `order` ; marches or, argent, bronze
+  (couleurs ajoutées au thème). Avec un filtre actif, « #N overall ». Chaque marche est un bouton
+  « 1st: open Hades », distinct du bouton du titre dans le tableau.
+- La couleur du Metascore passe dans `format/metascore.ts`, partagée par les cartes et le podium.
+- **Tests** : `RankingPage.spec.ts`, bloc « Podium » (top 3 au-dessus des filtres, ordre visuel ;
+  filtres et position globale ; caché sans résultat ; suit un glisser-déposer ; ouvre la fiche),
+  et `metascore.spec.ts`.
+- **Contre-épreuve** : donner au podium le classement complet au lieu de la vue fait échouer le
+  test des filtres. Code restauré ensuite.
+- **Guide** : nouveau scénario R07-10.
+
 ## Écarts avec le PRD
 
 Aucun, hors les changements de périmètre ci-dessus.
@@ -226,6 +242,18 @@ Aucun, hors les changements de périmètre ci-dessus.
 À refaire à la clôture, après les corrections éventuelles.
 
 ## Suites
+
+Depuis le 2026-12-13, une nouvelle idée pendant la recette va ici ; seules les anomalies sont
+corrigées dans la phase (changement de périmètre validé par le propriétaire).
+
+- **Phase 10, bannière et jaquette** (décidé par le propriétaire) : deux images par jeu. Une
+  bannière en paysage (`background_image` de RAWG) et une jaquette en portrait (cover d'IGDB).
+  La fiche montre la bannière en haut, la jaquette posée dessus ; les cartes montrent la jaquette,
+  ou la bannière à défaut. Aujourd'hui une seule URL, `cover_url`, reçoit l'une ou l'autre. Il
+  faut un champ du domaine, une migration, un champ facultatif dans le format d'export (les
+  anciens exports restent importables), la correspondance des API et la revue des métadonnées.
+  À regrouper avec l'ajout d'une valeur depuis la fiche et la source demandée par « Got it »
+  (ci-dessous).
 
 - Ajouter une valeur (plateforme, source, genre) directement depuis la fiche d'un jeu, par une
   entrée « + New platform… » dans la liste déroulante : c'est au moment de ranger un jeu qu'on
