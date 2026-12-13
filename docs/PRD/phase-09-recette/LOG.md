@@ -79,24 +79,24 @@ Restent S3 à S5.
 | R07-8 Suppression | S2 | ✅ Conforme | |
 | R07-9 « Got it » vers Owned | S2 | ✅ Conforme | ajouté en phase 09 ; la source vide n'est pas signalée dans la fiche : conforme au guide, idée notée dans les Suites |
 | R07-10 Podium | S2 | ✅ Conforme | ajouté en phase 09 ; conforme après A3 (avec deux résultats, le 1ᵉʳ n'était pas centré) |
-| R08-6 Accès aux API | S3 | — | |
+| R08-6 Accès aux API | S3 | ✅ Conforme | |
 | R05-1 Recherche RAWG réelle | S3 | ✅ Conforme | |
 | R05-2 Clé absente, invalide, pas de réseau | S3 | ✅ Conforme | |
 | R05-3 Application d'un candidat | S3 | ✅ Conforme | |
 | R05-4 Complément IGDB, jeton | S3 | ✅ Conforme | |
 | R07-5 Ajout d'un jeu | S3 | ✅ Conforme | plateforme obligatoire : conforme au guide, assouplissement demandé et noté dans les Suites |
-| R08-0 Page des listes de valeurs | S3 | — | ajouté en phase 09 |
-| R08-1 Ajouter, renommer, archiver | S3 | — | |
-| R08-2 Désarchiver | S3 | — | |
-| R08-3 Nom refusé | S3 | — | |
-| R08-4 Réordonner | S3 | — | |
-| R08-5 Aucune suppression | S3 | — | |
+| R08-0 Page des listes de valeurs | S3 | ✅ Conforme | ajouté en phase 09 |
+| R08-1 Ajouter, renommer, archiver | S3 | ✅ Conforme | |
+| R08-2 Désarchiver | S3 | ✅ Conforme | |
+| R08-3 Nom refusé | S3 | ✅ Conforme | |
+| R08-4 Réordonner | S3 | ✅ Conforme | |
+| R08-5 Aucune suppression | S3 | ✅ Conforme | |
 | R08-7 Fichier de paramètres abîmé | S3 | — | |
 | R08-9 Sauvegarde automatique illisible | S3 | — | |
 | R08-10 À propos | S3 | — | |
 | R04-2 Export | S4 | — | |
 | R04-3 Import d'un export | S4 | — | |
-| R04-4 Import d'un fichier invalide | S4 | — | |
+| R04-4 Import d'un fichier invalide | S4 | — | essai libre en S3 : un fichier cassé est bien refusé avec un message ; restent le cas « version 2 » et les vérifications « aucune donnée ne change, aucune sauvegarde automatique » |
 | R04-5 Restauration | S4 | — | |
 | R08-8 Dialogues annulés | S4 | — | |
 | R04-6 Copie avant migration [dev] | S5 | — | |
@@ -128,7 +128,7 @@ Restent S3 à S5.
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 18 / 37 (installation comprise).
+- [ ] Chaque scénario du guide a été joué — 25 / 37 (installation comprise).
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
