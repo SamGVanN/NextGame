@@ -19,7 +19,7 @@ de route.
 | 04 | [Sauvegardes](./phase-04-backup/PRD.md) | ✅ Terminée | [LOG](./phase-04-backup/LOG.md) |
 | 05 | [Métadonnées (API)](./phase-05-api-providers/PRD.md) | ✅ Terminée | [LOG](./phase-05-api-providers/LOG.md) |
 | 06 | [Fondations UI](./phase-06-ui-foundation/PRD.md) | ✅ Terminée | [LOG](./phase-06-ui-foundation/LOG.md) |
-| 07 | [Vues principales](./phase-07-ui-main-views/PRD.md) | ⏳ À faire | — |
+| 07 | [Vues principales](./phase-07-ui-main-views/PRD.md) | 🚧 En cours | [LOG](./phase-07-ui-main-views/LOG.md) |
 | 08 | [Paramètres](./phase-08-ui-settings/PRD.md) | ⏳ À faire | — |
 | 09 | [Recette](./phase-09-recette/PRD.md) | ⏳ À faire | — |
 
