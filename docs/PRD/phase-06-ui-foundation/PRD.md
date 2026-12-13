@@ -44,14 +44,14 @@ Listes, classement et formulaires (07), paramètres (08), thème sombre.
 
 ## Critères d'acceptation
 
-- [ ] Un scénario « ouverture de l'application et navigation entre les trois pages » est
+- [x] Un scénario « ouverture de l'application et navigation entre les trois pages » est
   ajouté à la section Phase 06 du [guide de recette](../phase-09-recette/GUIDE.md).
-- [ ] Aucun fichier de `src/presentation/` ou `src/routes/` n'importe `infrastructure/`
+- [x] Aucun fichier de `src/presentation/` ou `src/routes/` n'importe `infrastructure/`
   (sauf `composition-root.ts`).
-- [ ] Une erreur simulée dans un use case s'affiche dans un toast.
-- [ ] Les composants de base ont un test chacun.
-- [ ] Aucune syntaxe Svelte 4 (`export let`, `$:`, `on:`, `<slot />`).
-- [ ] `npm run check` et `npm run build` passent.
+- [x] Une erreur simulée dans un use case s'affiche dans un toast.
+- [x] Les composants de base ont un test chacun.
+- [x] Aucune syntaxe Svelte 4 (`export let`, `$:`, `on:`, `<slot />`).
+- [x] `npm run check` et `npm run build` passent.
 
 ## Changements de périmètre
 
