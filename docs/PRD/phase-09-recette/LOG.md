@@ -2,13 +2,15 @@
 
 ## Résumé
 
-En cours. Le guide est relu et complété ; l'installateur et la version de débogage sont
-construits ; le propriétaire joue le guide, session par session (feuille de route ci-dessous).
+Terminée le 2026-12-14. Le guide est relu et complété ; l'installateur et la version de
+débogage sont construits ; le propriétaire a joué le guide, session par session (feuille de
+route ci-dessous).
 Sessions S1 et S2 jouées : conformes, après correction des anomalies A1 et A2 (glisser-déposer)
 et A3 (podium). Quatre changements de périmètre demandés pendant la recette et livrés (C1 à C4).
 Sessions S3 et S4 jouées aussi : conformes. Toutes sur la version installée : les vérifications
-de la console de R05-1, R05-2 et R06-1 ont été faites ensuite sur la version de débogage. S5 en
-cours : R04-6 et R04-7 conformes ; anomalie A4 (serveur de développement) corrigée.
+de la console de R05-1, R05-2 et R06-1 ont été faites ensuite sur la version de débogage. S5 jouée :
+conforme, après correction de l'anomalie A4 (serveur de développement). Les données d'origine
+sont remises en place, empreintes identiques.
 
 ## Décisions du plan (validées par le propriétaire, 2026-12-13)
 
@@ -52,6 +54,25 @@ cours : R04-6 et R04-7 conformes ; anomalie A4 (serveur de développement) corri
   | `nextgame.db` | `FCEF77B9308AEF1540AF2FA579E917ECAC8EBF15C3A9D1C1E16F7D0396598C89` |
   | `nextgame.db-shm` | `FD4C9FDA9CD3F9AE7C962B0DDF37232294D55580E1AA165AA06129B8549389EB` |
   | `nextgame.db-wal` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` (vide) |
+
+## Remise en place des données (2026-12-14)
+
+- La copie `com.nextgame.app.avant-recette-2026-12-13` est intacte : ses trois empreintes sont
+  celles de la préparation.
+- Ce que la recette a laissé dans `%APPDATA%\com.nextgame.app` (base de test, `backups\` avec
+  les sauvegardes automatiques, la copie avant migration et la base de R04-6) est déplacé, sans
+  rien supprimer, dans `%APPDATA%\com.nextgame.app.recette-2026-12-14`, avec la copie
+  d'avant S5 (`avant-S5\`).
+- `nextgame.db`, `-shm` et `-wal` sont recopiés depuis la copie d'origine : empreintes
+  identiques à celles de la préparation.
+- `settings.json` est gardé, par décision du propriétaire : il contient la clé RAWG saisie
+  pendant la recette, pour la version installée. Une copie est aussi dans le dossier mis de
+  côté. Les champs IGDB y sont vides (`null`), dans toutes les copies : à ressaisir dans
+  Settings pour utiliser IGDB.
+- Aucune clé dans le dépôt : la valeur de `settings.json` a été cherchée par un script dans les
+  399 fichiers du dossier de travail (suivis, non suivis et ignorés, hors `node_modules` et
+  `target`) et dans tout l'historique (`git log --all -S`) : 0 occurrence. La branche n'a
+  jamais été poussée.
 
 ## Feuille de route
 
@@ -103,7 +124,7 @@ cours : R04-6 et R04-7 conformes ; anomalie A4 (serveur de développement) corri
 | R08-8 Dialogues annulés | S4 | ✅ Conforme | |
 | R04-6 Copie avant migration [dev] | S5 | ✅ Conforme | `pre-migration_2026-12-13T23-43-05_v2.db` : migrations 1 et 2, sans `recette_test` ; la base : migrations 1 à 3, avec `recette_test`, 20 jeux ; aucune copie au deuxième lancement (vérifié avec better-sqlite3). Le deuxième lancement a révélé A4 |
 | R04-7 Échec de la copie avant migration [dev] | S5 | ✅ Conforme | `backups` remplacé par un fichier : la boîte de dialogue s'affiche, aucune fenêtre ne s'ouvre, l'application quitte à sa fermeture (plus de processus) ; la base reste en migration 2, sans `recette_test` (vérifié avec better-sqlite3) |
-| R06-2 Bibliothèque impossible à ouvrir [dev] | S5 | 🟡 Conforme, console à confirmer | `DB_URL` vers un dossier absent : le message s'affiche avec la cause donnée par SQLite ; reste la ligne `[NextGame] Startup failed: …` dans la console |
+| R06-2 Bibliothèque impossible à ouvrir [dev] | S5 | ✅ Conforme | `DB_URL` vers un dossier absent : le message s'affiche avec la cause donnée par SQLite. La ligne `[NextGame] Startup failed: …` de la console n'a pas été vérifiée : sautée par décision du propriétaire (2026-12-14) |
 | R06-3 Page ouverte dans un navigateur | S5 | ✅ Conforme | message affiché, aucune erreur dans la console du navigateur ; avec la correction A4 |
 
 ## Anomalies
@@ -130,12 +151,13 @@ cours : R04-6 et R04-7 conformes ; anomalie A4 (serveur de développement) corri
 - [x] L'installateur se construit et l'application installée démarre sans outil de
   développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
   elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
-- [ ] Chaque scénario du guide a été joué — 36 / 37 (installation comprise) ; R06-2 joué sauf la
-  ligne de la console.
+- [x] Chaque scénario du guide a été joué — 37 / 37 (installation comprise). Un seul écart : la
+  ligne de la console de R06-2, non vérifiée par décision du propriétaire.
 - [x] Chaque anomalie est corrigée et rejouée, ou reportée avec accord — A1 et A2 (R07-2,
   R08-4), A3 (R07-10), A4 (R04-7, R06-2, R06-3) : corrigées, tests ajoutés, scénarios rejoués
   conformes.
-- [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
+- [x] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes
+  (voir « Remise en place des données »).
 - [x] `npm run check`, `npm run test:coverage` et `cargo test` passent — au démarrage et à la
   clôture (voir Vérifications).
 

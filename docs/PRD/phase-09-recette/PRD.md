@@ -33,11 +33,11 @@ Nouvelles fonctionnalités. Une amélioration souhaitée pendant la recette va d
 
 - [x] L'installateur se construit et l'application installée démarre sur une machine sans
   outil de développement lancé.
-- [ ] Chaque scénario du guide a été joué ; son résultat (conforme ou anomalie) est dans le
+- [x] Chaque scénario du guide a été joué ; son résultat (conforme ou anomalie) est dans le
   `LOG.md`.
 - [x] Chaque anomalie est corrigée et son scénario rejoué, ou reportée dans les Suites avec
   l'accord du propriétaire.
-- [ ] Les données réelles du propriétaire n'ont jamais été modifiées par un scénario qui ne le
+- [x] Les données réelles du propriétaire n'ont jamais été modifiées par un scénario qui ne le
   prévoyait pas (scénarios destructifs joués sur une copie, voir le guide).
 - [x] `npm run check`, `npm run test:coverage` et `cargo test` passent.
 
