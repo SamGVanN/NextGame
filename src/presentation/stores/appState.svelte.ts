@@ -6,6 +6,7 @@
 
 import { getContext, setContext } from 'svelte';
 import type { UseCases } from '../../application/createUseCases';
+import type { LinkOpener } from '../../application/ports/LinkOpener';
 import type { Logger } from '../../application/ports/Logger';
 import type { Dictionary } from '../i18n/Dictionary';
 import { createFiltersStore, type FiltersStore } from './filters.svelte';
@@ -20,6 +21,8 @@ import { createReferenceListsStore, type ReferenceListsStore } from './reference
 interface StartedApplication {
   useCases: UseCases;
   logger: Logger;
+  /** Opens a page in the browser */
+  links: LinkOpener;
 }
 
 /**
@@ -28,6 +31,7 @@ interface StartedApplication {
  */
 interface AppState {
   useCases: UseCases;
+  links: LinkOpener;
   notifications: Notifications;
   games: GamesStore;
   referenceLists: ReferenceListsStore;
@@ -45,6 +49,7 @@ function createAppState(app: StartedApplication, t: Dictionary): AppState {
   const notifications = createNotifications({ logger: app.logger, t });
   return {
     useCases: app.useCases,
+    links: app.links,
     notifications,
     games: createGamesStore({ useCases: app.useCases, notifications }),
     referenceLists: createReferenceListsStore({ useCases: app.useCases, notifications }),
