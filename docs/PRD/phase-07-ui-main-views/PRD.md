@@ -50,18 +50,18 @@ glisser-déposer entre les deux listes, virtualisation des longues listes.
 
 ## Critères d'acceptation
 
-- [ ] Glisser un jeu dans une liste met à jour les rangs et le classement immédiatement, et
+- [x] Glisser un jeu dans une liste met à jour les rangs et le classement immédiatement, et
   l'ordre survit à un redémarrage.
-- [ ] Passer un jeu en « Terminé » le retire du classement ; l'interrupteur le fait réapparaître
+- [x] Passer un jeu en « Terminé » le retire du classement ; l'interrupteur le fait réapparaître
   dans la section des terminés.
-- [ ] Chaque filtre fonctionne seul et combiné aux autres ; la position dans la vue filtrée est
+- [x] Chaque filtre fonctionne seul et combiné aux autres ; la position dans la vue filtrée est
   correcte.
-- [ ] L'enrichissement ne remplace jamais un champ rempli sans que sa case soit cochée.
-- [ ] Une valeur archivée reste affichée sur les jeux qui l'utilisent et n'est plus proposée
+- [x] L'enrichissement ne remplace jamais un champ rempli sans que sa case soit cochée.
+- [x] Une valeur archivée reste affichée sur les jeux qui l'utilisent et n'est plus proposée
   pour les autres.
-- [ ] Les vérifications à la main (avec une vingtaine de jeux) sont ajoutées à la section
+- [x] Les vérifications à la main (avec une vingtaine de jeux) sont ajoutées à la section
   Phase 07 du [guide de recette](../phase-09-recette/GUIDE.md).
-- [ ] `npm run check` passe.
+- [x] `npm run check` passe.
 
 ## Changements de périmètre
 
