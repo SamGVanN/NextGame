@@ -19,8 +19,9 @@ type SetOwnedInput = z.input<typeof setOwnedSchema>;
  */
 function makeSetOwned(deps: UseCaseDependencies) {
   /**
-   * Changes the possession of a game: it goes to the end of the other list, both lists are
-   * renumbered, and a game that is no longer owned loses its source
+   * Changes the possession of a game: a ranked game goes to the top of the owned games or to the
+   * end of the wish list, both lists are renumbered, and a game that is no longer owned loses
+   * its source
    * @param input The game id and its new possession
    * @returns The saved game
    * @throws {NotFoundError} If the game does not exist

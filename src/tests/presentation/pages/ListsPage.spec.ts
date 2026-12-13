@@ -81,6 +81,57 @@ describe('Lists page', () => {
     await fireEvent.click(screen.getByRole('button', { name: EN.lists.open('Game 2') }));
     expect(screen.getByRole('dialog', { name: 'Game 2' })).toBeTruthy();
   });
+
+  it('links to the page of the platforms, sources and genres', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    expect(screen.getByRole('link', { name: EN.lists.manageValues }).getAttribute('href')).toBe('/lists/values');
+  });
+});
+
+describe('"Got it" on the wish list', () => {
+  const gotIt = (title: string) => screen.getByRole('button', { name: EN.lists.gotItAction(title) });
+
+  it('is offered on every wish-list card, and on no owned one', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    const owned = screen.getByRole('list', { name: OWNED });
+    expect(within(owned).queryAllByRole('button', { name: /^Move / })).toEqual([]);
+    const wishlist = screen.getByRole('list', { name: WISHLIST });
+    expect(within(wishlist).getAllByRole('button', { name: /^Move / }).map((button) => button.textContent?.trim())).toEqual([
+      EN.lists.gotIt,
+      EN.lists.gotIt,
+    ]);
+  });
+
+  it('moves the game to the top of Owned at once, without opening its sheet, and says to set its source', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    await fireEvent.click(gotIt('Game 12'));
+    await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 12', 'Game 1', 'Game 2', 'Game 3']));
+    expect(cardTitles(WISHLIST)).toEqual(['Game 11']);
+    expect(screen.getAllByTestId('rank').slice(0, 4).map((rank) => rank.textContent)).toEqual(['1', '2', '3', '4']);
+    expect(rankedIds(deps.games.all(), true)).toEqual([testId(12), testId(1), testId(2), testId(3)]);
+    expect(screen.getByText(EN.lists.movedToOwned('Game 12'))).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('moves a finished wish-list game to Owned without a rank', async () => {
+    const games = [...collection(), storedGame(21, { title: 'Done', owned: false, status: 'finished', manualRank: null })];
+    const { deps } = await renderPages([ListsPage], games, ready);
+    await fireEvent.click(gotIt('Done'));
+    await waitFor(() => expect(screen.getByText(EN.lists.movedToOwnedUnranked('Done'))).toBeTruthy());
+    expect(deps.games.all().find((game) => game.id === testId(21))).toMatchObject({ owned: true, manualRank: null });
+    expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']);
+    expect(screen.getByText(EN.lists.finished(2))).toBeTruthy();
+  });
+
+  it('shows a failure, says nothing moved, and keeps both lists', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    deps.games.failNext('saveAll');
+    await fireEvent.click(gotIt('Game 11'));
+    expect((await screen.findByRole('alert')).textContent).toContain('Simulated saveAll failure');
+    expect(screen.queryByText(EN.lists.movedToOwned('Game 11'))).toBeNull();
+    expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']);
+    expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12']);
+  });
 });
 
 describe('Adding a game', () => {

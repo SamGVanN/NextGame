@@ -42,6 +42,7 @@ interface Dictionary {
   };
   pages: {
     lists: { title: string; intro: string };
+    values: { title: string; intro: string };
     ranking: { title: string; intro: string };
     settings: { title: string; intro: string };
   };
@@ -135,6 +136,14 @@ interface Dictionary {
     finished: (count: number) => string;
     coverAlt: (title: string) => string;
     open: (title: string) => string;
+    /** The link to the page of the lists of values */
+    manageValues: string;
+    /** The button of a wish-list card that moves the game to the owned games */
+    gotIt: string;
+    gotItAction: (title: string) => string;
+    movedToOwned: (title: string) => string;
+    /** Same, for a finished or abandoned game, which has no rank */
+    movedToOwnedUnranked: (title: string) => string;
   };
   ranking: {
     columns: {
@@ -160,30 +169,31 @@ interface Dictionary {
       reset: string;
     };
   };
+  /** The page of the lists of values (platforms, sources, genres), reached from Lists */
+  values: {
+    back: string;
+    names: Record<ReferenceListName, string>;
+    dragHint: string;
+    empty: string;
+    newValue: (list: string) => string;
+    add: string;
+    rename: string;
+    renameLabel: (label: string) => string;
+    renameAction: (label: string) => string;
+    archive: string;
+    archiveAction: (label: string) => string;
+    unarchive: string;
+    unarchiveAction: (label: string) => string;
+    archivedTitle: (list: string, count: number) => string;
+    added: (label: string) => string;
+    renamed: (label: string) => string;
+    archivedDone: (label: string) => string;
+    unarchivedDone: (label: string) => string;
+    /** The label typed is empty, or another entry of the list has it */
+    nameRefused: ErrorText;
+  };
   settings: {
-    sections: { lists: string; api: string; data: string; about: string };
-    lists: {
-      intro: string;
-      names: Record<ReferenceListName, string>;
-      dragHint: string;
-      empty: string;
-      newValue: (list: string) => string;
-      add: string;
-      rename: string;
-      renameLabel: (label: string) => string;
-      renameAction: (label: string) => string;
-      archive: string;
-      archiveAction: (label: string) => string;
-      unarchive: string;
-      unarchiveAction: (label: string) => string;
-      archivedTitle: (list: string, count: number) => string;
-      added: (label: string) => string;
-      renamed: (label: string) => string;
-      archivedDone: (label: string) => string;
-      unarchivedDone: (label: string) => string;
-      /** The label typed is empty, or another entry of the list has it */
-      nameRefused: ErrorText;
-    };
+    sections: { api: string; data: string; about: string };
     api: {
       intro: string;
       storage: (folder: string) => string;

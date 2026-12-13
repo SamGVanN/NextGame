@@ -107,6 +107,15 @@ describe('Game sheet', () => {
     expect(stored(deps, 1)).toMatchObject({ owned: false, sourceId: null });
   });
 
+  it('moves a wish-list game to the top of Owned, as "Got it" does', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 11');
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.list), { target: { value: 'owned' } });
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(cardTitles(EN.gameLists.owned)).toEqual(['Game 11', 'Game 1', 'Game 2', 'Game 3']));
+    expect(cardTitles(EN.gameLists.wishlist)).toEqual(['Game 12']);
+  });
+
   it('keeps the sheet open with the typed values when saving fails', async () => {
     const { deps } = await renderPages([ListsPage], collection(), ready);
     const sheet = await openSheet('Game 2');

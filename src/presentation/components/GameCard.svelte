@@ -1,7 +1,7 @@
 <!--
   GameCard
   A game in a list: cover, title, platform, status, Metascore and Main + Extra duration. A click
-  opens its sheet.
+  opens its sheet. A wish-list card can also have "Got it", which moves the game to the owned games.
 -->
 <script lang="ts">
   import type { Game } from '../../domain/entities/Game';
@@ -10,14 +10,17 @@
   import { t } from '$presentation/i18n/locale';
   import { getAppState } from '$presentation/stores/appState.svelte';
   import Badge from './Badge.svelte';
+  import Button from './Button.svelte';
   import GameCover from './GameCover.svelte';
 
   interface Props {
     game: Game;
     onopen: (game: Game) => void;
+    /** Given only on the wish list: the "Got it" button moves the game to the owned games */
+    onowned?: ((game: Game) => void) | undefined;
   }
 
-  let { game, onopen }: Props = $props();
+  let { game, onopen, onowned }: Props = $props();
 
   const { referenceLists } = getAppState();
 
@@ -40,25 +43,32 @@
   const platform = $derived(referenceLists.label('platforms', game.platformId) ?? t.common.notSet);
 </script>
 
-<button
-  type="button"
-  aria-label={t.lists.open(game.title)}
-  onclick={() => onopen(game)}
-  class="flex w-full cursor-pointer items-center gap-3 rounded-card border border-line bg-panel p-2 text-left shadow-panel hover:border-accent"
->
-  {#if game.manualRank !== null}
-    <span data-testid="rank" class="w-6 shrink-0 text-center text-sm font-semibold text-ink-muted">{game.manualRank}</span>
-  {/if}
-  <GameCover url={game.coverUrl} title={game.title} />
-  <span class="flex min-w-0 flex-1 flex-col gap-1">
-    <span class="truncate font-medium">{game.title}</span>
-    <span class="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
-      <span>{platform}</span>
-      <Badge tone={STATUS_TONES[game.status]}>{t.playStatus[game.status]}</Badge>
-      {#if game.metascore !== null}
-        <Badge tone={metascoreTone(game.metascore)}>{game.metascore}</Badge>
-      {/if}
-      <span title={t.fields.hltbMainExtra}>{formatDuration(game.hltbMainExtra, t)}</span>
+<div class="flex w-full items-center gap-2 rounded-card border border-line bg-panel pr-2 shadow-panel hover:border-accent">
+  <button
+    type="button"
+    aria-label={t.lists.open(game.title)}
+    onclick={() => onopen(game)}
+    class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-card p-2 text-left"
+  >
+    {#if game.manualRank !== null}
+      <span data-testid="rank" class="w-6 shrink-0 text-center text-sm font-semibold text-ink-muted">{game.manualRank}</span>
+    {/if}
+    <GameCover url={game.coverUrl} title={game.title} />
+    <span class="flex min-w-0 flex-1 flex-col gap-1">
+      <span class="truncate font-medium">{game.title}</span>
+      <span class="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
+        <span>{platform}</span>
+        <Badge tone={STATUS_TONES[game.status]}>{t.playStatus[game.status]}</Badge>
+        {#if game.metascore !== null}
+          <Badge tone={metascoreTone(game.metascore)}>{game.metascore}</Badge>
+        {/if}
+        <span title={t.fields.hltbMainExtra}>{formatDuration(game.hltbMainExtra, t)}</span>
+      </span>
     </span>
-  </span>
-</button>
+  </button>
+  {#if onowned !== undefined}
+    <Button aria-label={t.lists.gotItAction(game.title)} onclick={() => onowned(game)} class="shrink-0">
+      {t.lists.gotIt}
+    </Button>
+  {/if}
+</div>

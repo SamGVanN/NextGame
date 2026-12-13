@@ -138,8 +138,9 @@ function changeStatus(games: readonly Game[], gameId: string, status: PlayStatus
 }
 
 /**
- * Moves a game to the other list: to the end of it if the game is ranked. A game that is no
- * longer owned loses its source.
+ * Moves a game to the other list. A ranked game goes to the top of the owned games (a game just
+ * bought is one to play soon) or to the end of the wish list. A game that is no longer owned
+ * loses its source.
  * @param games All games
  * @param gameId The game to change
  * @param owned true to move it to the owned games, false to the wish list
@@ -151,7 +152,10 @@ function changeOwned(games: readonly Game[], gameId: string, owned: boolean, now
   if (target.owned === owned) return [...games];
   const leftIds = orderedIds(games, target.owned).filter((id) => id !== gameId);
   const joinedIds = orderedIds(games, owned);
-  if (isRankableGame(target)) joinedIds.push(gameId);
+  if (isRankableGame(target)) {
+    if (owned) joinedIds.unshift(gameId);
+    else joinedIds.push(gameId);
+  }
   const updated: Game = { ...target, owned, sourceId: owned ? target.sourceId : null, updatedAt: now };
   return withRanks(withRanks(replaceGame(games, updated), leftIds, now), joinedIds, now);
 }

@@ -108,10 +108,10 @@ function createReferenceListsStore(deps: ReferenceListsDeps) {
     archived: (list: ReferenceListName) => entriesOf(list, true),
     /** Adds an entry at the end of a list; an empty or taken label is refused with what to do */
     add: (list: ReferenceListName, label: string) =>
-      change(() => useCases.addReferenceItem({ list, label }), t.settings.lists.nameRefused),
+      change(() => useCases.addReferenceItem({ list, label }), t.values.nameRefused),
     /** Renames an entry: every game that uses it shows the new label */
     rename: (list: ReferenceListName, id: string, label: string) =>
-      change(() => useCases.renameReferenceItem({ list, id, label }), t.settings.lists.nameRefused),
+      change(() => useCases.renameReferenceItem({ list, id, label }), t.values.nameRefused),
     /** Archives an entry: no longer offered, kept by the games that use it */
     archive: (list: ReferenceListName, id: string) => change(() => useCases.archiveReferenceItem({ list, id })),
     /** Offers an archived entry again */

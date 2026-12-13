@@ -131,6 +131,7 @@ describe('the values of the lists are never deleted (AGENTS.md, rule 6)', () => 
     'infrastructure/database/repositories/SqliteReferenceListRepository.ts',
     'presentation/stores/referenceLists.svelte.ts',
     'presentation/components/ReferenceListEditor.svelte',
+    'presentation/pages/ValuesPage.svelte',
   ])('%s has no deletion', (path) => {
     expect(codeOf(path)).not.toMatch(DELETION);
   });

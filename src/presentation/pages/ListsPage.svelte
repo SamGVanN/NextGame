@@ -1,7 +1,9 @@
 <!--
   ListsPage
   The "Lists" page: owned games and wish list side by side, each in its order. Drag a game to
-  change its rank; a click opens its sheet; "Add a game" starts the addition.
+  change its rank; a click opens its sheet; "Add a game" starts the addition; "Got it" moves a
+  wish-list game to the top of the owned games. The lists of values have their own page, linked
+  from here.
 -->
 <script lang="ts">
   import type { Game } from '../../domain/entities/Game';
@@ -15,7 +17,7 @@
   import { t } from '$presentation/i18n/locale';
   import { getAppState } from '$presentation/stores/appState.svelte';
 
-  const { games } = getAppState();
+  const { games, notifications } = getAppState();
 
   let adding = $state(false);
   /** The sheet open: a stored game, or a new one with its fields */
@@ -29,18 +31,41 @@
     // A failure is shown by the store, which reads the lists again
     void games.moveGame({ gameId, newRank });
   }
+
+  /** "Got it": the game is bought. A ranked game goes to the top of the owned games, without source. */
+  async function markOwned(game: Game): Promise<void> {
+    const moved = await games.setOwned({ gameId: game.id, owned: true });
+    if (!moved.ok) return;
+    const message = game.manualRank === null ? t.lists.movedToOwnedUnranked : t.lists.movedToOwned;
+    notifications.success(message(game.title));
+  }
 </script>
 
 <div class="flex items-start justify-between gap-4">
   <PageHeader title={t.pages.lists.title} intro={t.pages.lists.intro} />
-  <Button variant="primary" onclick={() => (adding = true)}>{t.lists.addGame}</Button>
+  <div class="flex shrink-0 items-center gap-2">
+    <a
+      href="/lists/values"
+      class="inline-flex items-center rounded-card border border-line bg-panel px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface"
+    >
+      {t.lists.manageValues}
+    </a>
+    <Button variant="primary" onclick={() => (adding = true)}>{t.lists.addGame}</Button>
+  </div>
 </div>
 
 {#if games.lists !== null}
   <p class="mb-3 text-xs text-ink-muted">{t.lists.dragHint}</p>
   <div class="flex gap-6">
     <GameColumn title={t.gameLists.owned} group="owned" list={games.lists.owned} onmove={move} onopen={open} />
-    <GameColumn title={t.gameLists.wishlist} group="wishlist" list={games.lists.wishlist} onmove={move} onopen={open} />
+    <GameColumn
+      title={t.gameLists.wishlist}
+      group="wishlist"
+      list={games.lists.wishlist}
+      onmove={move}
+      onopen={open}
+      onowned={(game) => void markOwned(game)}
+    />
   </div>
   <footer class="mt-6"><RawgCredit /></footer>
 {/if}

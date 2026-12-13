@@ -20,10 +20,11 @@ describe('setOwned', () => {
     expectContiguous(stored);
   });
 
-  it('moves a wish-list game to the end of the owned list', async () => {
+  it('moves a wish-list game to the top of the owned list', async () => {
     const deps = createTestDependencies(collection());
     const moved = await makeSetOwned(deps)({ gameId: testId(11), owned: true });
-    expect(moved).toMatchObject({ owned: true, manualRank: 4, sourceId: null });
+    expect(moved).toMatchObject({ owned: true, manualRank: 1, sourceId: null });
+    expect(rankedIds(deps.games.all(), true)).toEqual([testId(11), testId(1), testId(2), testId(3)]);
     expect(rankedIds(deps.games.all(), false)).toEqual([testId(12)]);
     expectContiguous(deps.games.all());
   });

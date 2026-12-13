@@ -145,7 +145,8 @@ describe('games store', () => {
       sourceId: SOURCE_STEAM,
       notes: 'bought',
     });
-    expect(titles(games.lists?.owned.ranked)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Game 11']);
+    // A game joining the owned games goes to the top
+    expect(titles(games.lists?.owned.ranked)).toEqual(['Game 11', 'Game 1', 'Game 2', 'Game 3']);
   });
 
   it('saves only the parts of a sheet that changed', async () => {

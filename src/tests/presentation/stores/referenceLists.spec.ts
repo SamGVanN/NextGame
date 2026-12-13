@@ -112,8 +112,8 @@ describe('reference lists store', () => {
     await expect(lists.add('platforms', 'pc')).resolves.toEqual({ ok: false });
     await expect(lists.rename('platforms', PLATFORM_PC, '  ')).resolves.toEqual({ ok: false });
     expect(notifications.toasts.map((toast) => toast.message)).toEqual([
-      EN.settings.lists.nameRefused.message,
-      EN.settings.lists.nameRefused.message,
+      EN.values.nameRefused.message,
+      EN.values.nameRefused.message,
     ]);
     expect(notifications.toasts[0]?.detail).toMatch(/PC|pc/);
     expect(logger.entries.map((entry) => entry.level)).toEqual(['info', 'info']);
