@@ -31,7 +31,7 @@ Nouvelles fonctionnalités. Une amélioration souhaitée pendant la recette va d
 
 ## Critères d'acceptation
 
-- [ ] L'installateur se construit et l'application installée démarre sur une machine sans
+- [x] L'installateur se construit et l'application installée démarre sur une machine sans
   outil de développement lancé.
 - [ ] Chaque scénario du guide a été joué ; son résultat (conforme ou anomalie) est dans le
   `LOG.md`.

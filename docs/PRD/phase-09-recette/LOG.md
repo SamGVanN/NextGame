@@ -4,6 +4,7 @@
 
 En cours. Le guide est relu et complété ; l'installateur et la version de débogage sont
 construits ; le propriétaire joue le guide, session par session (feuille de route ci-dessous).
+Session S1 jouée : conforme.
 
 ## Décisions du plan (validées par le propriétaire, 2026-12-13)
 
@@ -63,12 +64,12 @@ construits ; le propriétaire joue le guide, session par session (feuille de rou
 
 | Scénario | Session | Résultat | Remarque |
 |---|---|---|---|
-| Installation | S1 | — | |
-| R06-1 Ouverture et navigation | S1 | — | |
-| R04-1 Premier lancement | S1 | — | |
+| Installation | S1 | ✅ Conforme | `-setup.exe` installé dans `%LOCALAPPDATA%\NextGame` |
+| R06-1 Ouverture et navigation | S1 | ✅ Conforme | |
+| R04-1 Premier lancement | S1 | ✅ Conforme | dossier d'origine remis en place ensuite |
 | R07-0 Préparation | S2 | — | |
 | R07-1 Les deux listes | S2 | — | |
-| R07-2 Glisser-déposer | S2 | — | |
+| R07-2 Glisser-déposer | S2 | ❌ Anomalie A1 | aucune carte ne se déplace ; à rejouer avec l'installateur corrigé |
 | R07-3 Jeu terminé | S2 | — | |
 | R07-4 Filtres | S2 | — | |
 | R07-6 Fiche et métadonnées | S2 | — | |
@@ -100,13 +101,28 @@ construits ; le propriétaire joue le guide, session par session (feuille de rou
 
 ## Anomalies
 
-Aucune pour l'instant.
+### A1 Le glisser-déposer ne marche pas (R07-2, et R08-4 par la même cause)
+
+- **Constaté** (2026-12-13, application installée) : le glisser-déposer « ne semble pas être mis
+  en place » : on ne peut pas réordonner les cartes.
+- **Cause** : sous Windows, la webview de Tauri a par défaut un gestionnaire natif du dépôt de
+  fichiers sur la fenêtre (`dragDropEnabled`, vrai par défaut), qui capte les événements du
+  glisser-déposer HTML5 sur lequel repose SortableJS. La documentation de Tauri demande de le
+  désactiver pour utiliser le glisser-déposer HTML5 sous Windows. Les tests (happy-dom)
+  appellent SortableJS sans passer par la webview : ils ne pouvaient pas le voir.
+- **Correction** : `"dragDropEnabled": false` sur la fenêtre `main` de `tauri.conf.json` (la
+  fenêtre est construite depuis cette config par `WebviewWindowBuilder::from_config`).
+  NextGame ne reçoit aucun fichier déposé : rien n'utilise ce gestionnaire.
+- **Test** : `tauri-config.spec.ts`, « leaves the drag and drop to the page » ; il échouait
+  avant la correction, passe après.
+- **Rejeu** : R07-2 et R08-4, avec l'installateur reconstruit.
 
 ## Critères d'acceptation
 
-- [ ] L'installateur se construit et l'application installée démarre sans outil de
-  développement lancé — construction vérifiée (voir Vérifications) ; démarrage : S1.
-- [ ] Chaque scénario du guide a été joué — 0 / 34 (installation comprise).
+- [x] L'installateur se construit et l'application installée démarre sans outil de
+  développement lancé — construction : voir Vérifications ; installée par le `-setup.exe`,
+  elle démarre sans serveur Vite (Installation, R06-1, R04-1 conformes, 2026-12-13).
+- [ ] Chaque scénario du guide a été joué — 3 / 34 (installation comprise).
 - [ ] Chaque anomalie est corrigée et rejouée, ou reportée avec accord.
 - [ ] Données réelles jamais modifiées sans le prévoir — vérifié à la fin, par les empreintes.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` passent — vrai au démarrage
@@ -136,6 +152,12 @@ Aucun.
 
 ## Suites
 
+- Ajouter une valeur (plateforme, source, genre) directement depuis la fiche d'un jeu, par une
+  entrée « + New platform… » dans la liste déroulante : c'est au moment de ranger un jeu qu'on
+  découvre la valeur manquante. Idée validée par le propriétaire (2026-12-13), pour après la V1.
+- Glisser-déposer d'une liste à l'autre : exclu par le PRD de la phase 07, ce qui est confirmé
+  par le propriétaire pendant la recette (2026-12-13). Le passage de la wish list à Owned est
+  traité autrement (voir les changements de périmètre, s'ils sont validés).
 - Tauri avertit que l'identifiant `com.nextgame.app` se termine par `.app`, ce qui gêne sur
   macOS (extension des applications). Sans effet sur Windows ; le changer déplacerait le dossier
   de données (`%APPDATA%\<identifiant>`) et demanderait une reprise des données. À trancher
