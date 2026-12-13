@@ -1,8 +1,8 @@
 /*
  * Composition root
  * The only place that instantiates the infrastructure and hands it to the rest of the app.
- * Phase 02 to 05 version: it builds the repositories, the backup adapters, the settings and the
- * API adapters, and exposes them in development. Phase 06 plugs the use cases into the interface.
+ * startApplication() opens the database, builds the use cases on the real adapters and gives them
+ * to the interface (src/routes/+layout.svelte). In development it also exposes them in the console.
  */
 
 import { getVersion } from '@tauri-apps/api/app';
@@ -11,6 +11,7 @@ import { open, save } from '@tauri-apps/plugin-dialog';
 import { fetch } from '@tauri-apps/plugin-http';
 import { load } from '@tauri-apps/plugin-store';
 import { createUseCases, type UseCases } from './application/createUseCases';
+import type { Logger } from './application/ports/Logger';
 import { createGame } from './domain/entities/Game';
 import { createReferenceItem } from './domain/entities/ReferenceItem';
 import { IgdbProvider } from './infrastructure/api/igdb/IgdbProvider';
@@ -39,27 +40,22 @@ interface Repositories {
   snapshots: DataSnapshotRepository;
 }
 
-/** The backup use cases, the only ones exposed before the interface exists (phase 04) */
-type BackupUseCases = Pick<UseCases, 'exportBackup' | 'importBackup' | 'listAutoBackups' | 'restoreAutoBackup'>;
+/**
+ * What the interface receives once the application has started
+ * @interface
+ */
+interface Application {
+  useCases: UseCases;
+  /** The log of the application, for the errors the interface shows */
+  logger: Logger;
+}
 
-/** The metadata and settings use cases, exposed before the interface exists (phase 05) */
-type MetadataUseCases = Pick<
-  UseCases,
-  | 'searchMetadata'
-  | 'searchIgdbMetadata'
-  | 'applyMetadata'
-  | 'getProviderSettings'
-  | 'saveProviderSettings'
-  | 'testProviderConnection'
->;
-
-/** What the developer console gets in development, to exercise persistence and backups by hand */
+/** What the developer console gets in development, to exercise the application by hand */
 interface DebugHandles extends Repositories {
   createGame: typeof createGame;
   createManualRank: typeof createManualRank;
   createReferenceItem: typeof createReferenceItem;
-  backups: BackupUseCases;
-  metadata: MetadataUseCases;
+  useCases: UseCases;
   /** The native dialogs, to pick the file of an export or an import */
   dialog: { open: typeof open; save: typeof save };
 }
@@ -68,6 +64,14 @@ declare global {
   interface Window {
     __nextgame?: DebugHandles;
   }
+}
+
+/**
+ * Tells whether the page runs inside the NextGame window. In a plain browser (npm run dev) the
+ * Tauri plugins do not exist and the application cannot start.
+ */
+function isDesktopApp(): boolean {
+  return isTauri();
 }
 
 /**
@@ -88,12 +92,12 @@ async function createRepositories(): Promise<Repositories> {
  * Builds the use cases on the real repositories, backup adapters, settings, APIs, clock and id
  * generator
  * @param repositories The repositories, from createRepositories()
+ * @param logger The log of the application
  */
-async function createApplication(repositories: Repositories): Promise<UseCases> {
+async function createUseCasesOn(repositories: Repositories, logger: Logger): Promise<UseCases> {
   const now = () => new Date();
   const meta = { appVersion: await getVersion(), now };
   const settings = new StoreSettingsRepository(() => load(SETTINGS_FILE, { autoSave: false }));
-  const logger = new ConsoleLogger();
   return createUseCases({
     ...repositories,
     backups: new FsBackupStorage(meta),
@@ -107,35 +111,39 @@ async function createApplication(repositories: Repositories): Promise<UseCases> 
 }
 
 /**
- * In development inside Tauri only, exposes the repositories, factories, backup and metadata use
- * cases and dialogs as window.__nextgame. Does nothing in a production build or in a plain browser
- * (no Tauri plugin there). A failure to open the database rejects: it is never swallowed.
+ * In development only, exposes the repositories, factories, use cases and dialogs as
+ * window.__nextgame, on the same database connection as the interface
  */
-async function exposeForDebugging(): Promise<void> {
-  if (!import.meta.env.DEV || !isTauri()) return;
-  const repositories = await createRepositories();
-  const useCases = await createApplication(repositories);
-  const { exportBackup, importBackup, listAutoBackups, restoreAutoBackup } = useCases;
-  const { searchMetadata, searchIgdbMetadata, applyMetadata } = useCases;
-  const { getProviderSettings, saveProviderSettings, testProviderConnection } = useCases;
+function exposeForDebugging(repositories: Repositories, useCases: UseCases): void {
+  if (!import.meta.env.DEV) return;
   window.__nextgame = {
     ...repositories,
     createGame,
     createManualRank,
     createReferenceItem,
-    backups: { exportBackup, importBackup, listAutoBackups, restoreAutoBackup },
-    metadata: {
-      searchMetadata,
-      searchIgdbMetadata,
-      applyMetadata,
-      getProviderSettings,
-      saveProviderSettings,
-      testProviderConnection,
-    },
+    useCases,
     dialog: { open, save },
   };
-  console.info('NextGame (dev): repositories, factories, backups, metadata and dialog available as window.__nextgame');
+  console.info('NextGame (dev): repositories, factories, use cases and dialogs available as window.__nextgame');
 }
 
-export { createApplication, createRepositories, exposeForDebugging };
-export type { Repositories };
+/**
+ * Starts the application: opens the database and builds the use cases. A failure is logged, then
+ * rejected for the interface to show it: it is never swallowed.
+ * @throws {Error} If the database cannot be opened or migrated, or a plugin is missing
+ */
+async function startApplication(): Promise<Application> {
+  const logger = new ConsoleLogger();
+  try {
+    const repositories = await createRepositories();
+    const useCases = await createUseCasesOn(repositories, logger);
+    exposeForDebugging(repositories, useCases);
+    return { useCases, logger };
+  } catch (error) {
+    logger.error(`Startup failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw error;
+  }
+}
+
+export { isDesktopApp, startApplication };
+export type { Application };

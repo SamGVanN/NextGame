@@ -89,7 +89,11 @@ dépendance circulaire.
 - **Svelte 5** : runes (`$state`, `$derived`, `$props`), snippets, `onclick`. Pas de syntaxe
   Svelte 4 (`export let`, `$:`, `on:click`, `createEventDispatcher`, `<slot />`).
 - Les composants vivent dans `src/presentation/components/`, importés via l'alias
-  `$presentation` (à déclarer dans `svelte.config.js` en phase 06).
+  `$presentation` (déclaré dans `svelte.config.js`).
+- Les textes affichés viennent du dictionnaire `src/presentation/i18n/` : anglais en V1,
+  traduction prévue après la V1 (voir [coding-standards.md](./coding-standards.md#textes-de-linterface)).
+  Les erreurs des use cases ont un message technique en anglais ; la présentation les traduit
+  en un message qui dit quoi faire, et ne les masque jamais.
 
 ---
 

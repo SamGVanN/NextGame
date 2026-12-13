@@ -13,6 +13,10 @@ l'anomalie constatée (ce qui a été fait, ce qui était attendu, ce qui s'est 
   `%APPDATA%\com.nextgame.app\backups\`.
 - Les scénarios marqués **[dev]** se jouent dans `npm run tauri dev` avec une modification
   temporaire du code, jamais commitée.
+- L'interface de la V1 est en anglais (décision du 2026-12-13, traduction après la V1). Les
+  scénarios écrits avant cette décision citent des libellés français : « Paramètres » =
+  Settings, « Listes » = Lists, « Classement » = Ranking. Les phases 07 et 08 alignent les
+  scénarios de leurs pages (et la phase 08 ceux de la phase 04) sur les libellés réels.
 
 ## Phase 04 — Sauvegardes
 
@@ -138,7 +142,42 @@ tard). `settings.json` contient les clés en clair, comme l'annonce la page Para
 
 ## Phase 06 — Fondations UI
 
-À compléter par la phase 06.
+Les pages sont encore vides : leur contenu arrive en phases 07 et 08. L'affichage d'une erreur
+de use case dans un toast est couvert par un test automatique (`AppRoot.spec.ts`) ; il se
+constate en vrai dans les scénarios des phases 07 et 08.
+
+### R06-1 Ouverture et navigation entre les trois pages
+
+1. Lancer NextGame (application installée).
+
+Attendu : la fenêtre s'ouvre ; « Opening your library… » s'affiche au plus un instant, puis la
+page « Lists » avec la barre de navigation **Lists**, **Ranking**, **Settings** ; « Lists »
+est mis en évidence. Aucun toast. Dans la console (F12), aucune erreur, et
+`window.__nextgame` vaut `undefined` (réservé au développement).
+
+2. Cliquer sur « Ranking », puis « Settings », puis « Lists ».
+
+Attendu : chaque clic affiche la page demandée (titre et courte introduction), sans
+rechargement de la fenêtre ; le lien de la page affichée est le seul mis en évidence.
+
+### R06-2 Bibliothèque impossible à ouvrir [dev]
+
+1. Dans `src/infrastructure/database/connection.ts`, remplacer la valeur de `DB_URL` par
+   `'sqlite:dossier-absent/nextgame.db'`.
+2. Lancer `npm run tauri dev`.
+
+Attendu : à la place de l'application, le message « NextGame could not open its library. »,
+ce qu'il faut faire, et sous « Details » la cause donnée par SQLite ; pas de barre de
+navigation. La console (F12) contient `[NextGame] Startup failed: …`, en anglais.
+
+Ensuite : remettre `DB_URL`.
+
+### R06-3 Page ouverte dans un navigateur
+
+1. Lancer `npm run dev` et ouvrir <http://localhost:5173> dans un navigateur.
+
+Attendu : le message « NextGame runs inside its desktop window… » et l'indication de lancer
+`npm run tauri dev` ; aucune erreur rouge dans la console du navigateur.
 
 ## Phase 07 — Vues principales
 

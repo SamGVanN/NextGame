@@ -1,2 +1,44 @@
-/* Tailwind CSS directives for v4 */
+/* Tailwind CSS v4: the theme of the interface is defined here, there is no tailwind.config.js */
 @import "tailwindcss";
+
+/* Light theme only in V1 (dark theme out of scope) */
+@theme {
+	--font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+	/* Surfaces and text */
+	--color-surface: #f6f7f9;
+	--color-panel: #ffffff;
+	--color-line: #e2e5ea;
+	--color-ink: #1c1f26;
+	--color-ink-muted: #5d6472;
+
+	/* Main action and selection */
+	--color-accent: #4f46e5;
+	--color-accent-strong: #4338ca;
+	--color-accent-soft: #eef0ff;
+
+	/* States */
+	--color-success: #2e7d32;
+	--color-success-soft: #e8f5e9;
+	--color-warning: #a35c00;
+	--color-warning-soft: #fff4e0;
+	--color-danger: #c62828;
+	--color-danger-soft: #fdecec;
+
+	--radius-card: 0.5rem;
+	--shadow-panel: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.1);
+}
+
+@layer base {
+	html {
+		color-scheme: light;
+	}
+
+	body {
+		@apply bg-surface text-ink font-sans antialiased;
+	}
+
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-accent;
+	}
+}
