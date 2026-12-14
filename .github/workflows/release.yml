@@ -1,0 +1,134 @@
+# Builds the NextGame installers and attaches them to a GitHub release.
+#
+# Two ways to start it (see docs/DEVELOPMENT/development.md, "Publier une version"):
+#   - automatically: push a tag v<version>, e.g. `git tag v0.2.0 && git push origin v0.2.0`;
+#   - by hand: Actions > Release > Run workflow, on the branch to release.
+# The version comes from package.json, src-tauri/tauri.conf.json and src-tauri/Cargo.toml,
+# which must agree. The release is created as a draft: check it, then publish it on GitHub.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: 'Marquer la version comme préversion'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Vérifier
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Version cohérente (et égale au tag)
+        id: version
+        run: node scripts/check-release-version.mjs "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+
+      - name: Version pas encore publiée
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          if is_draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null) \
+             && [ "$is_draft" = "false" ]; then
+            echo "::error::La version $TAG est déjà publiée. Montez la version dans package.json, src-tauri/tauri.conf.json et src-tauri/Cargo.toml."
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:coverage
+
+  build:
+    name: Construire (${{ matrix.name }})
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            platform: windows-latest
+            cache: windows
+            args: ''
+          - name: Linux
+            platform: ubuntu-22.04
+            cache: linux
+            args: ''
+          - name: macOS Apple Silicon
+            platform: macos-latest
+            args: '--target aarch64-apple-darwin'
+            cache: macos-arm
+          - name: macOS Intel
+            platform: macos-latest
+            args: '--target x86_64-apple-darwin'
+            cache: macos-intel
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Dépendances système (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          key: ${{ matrix.cache }}
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: NextGame v__VERSION__
+          releaseBody: |
+            ## Installer
+
+            | Système | Fichier |
+            |---|---|
+            | Windows | `NextGame_*_x64-setup.exe` (ou `.msi`) |
+            | macOS Apple Silicon | `NextGame_*_aarch64.dmg` |
+            | macOS Intel | `NextGame_*_x64.dmg` |
+            | Linux | `.AppImage`, `.deb` ou `.rpm` |
+
+            Les installateurs ne sont pas signés :
+            - **Windows** : SmartScreen affiche « Windows a protégé votre ordinateur » : *Informations complémentaires* puis *Exécuter quand même*.
+            - **macOS** : si l'application est dite « endommagée », lancer `xattr -cr /Applications/NextGame.app` dans un terminal.
+
+            Avant de mettre à jour, exportez votre bibliothèque (*Settings > Export…*).
+          releaseDraft: true
+          prerelease: ${{ inputs.prerelease || false }}
+          generateReleaseNotes: true
+          args: ${{ matrix.args }}
