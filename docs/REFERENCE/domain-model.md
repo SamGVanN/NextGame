@@ -42,9 +42,10 @@ ni de bibliothèque externe (Zod compris). Voir [architecture.md](./architecture
 
 Les deux images ont chacune leur rôle (phase 10) : la fiche montre la bannière en haut et la
 jaquette posée dessus ; les cartes et le podium montrent la jaquette, ou la bannière à défaut.
-Avant la phase 10, un seul champ `coverUrl` recevait l'une ou l'autre : la migration de la base
-et la conversion des exports de version 1 rangent une URL de `https://media.rawg.io/` dans
-`bannerUrl` et laissent les autres dans `coverUrl`.
+Avant la phase 10, un seul champ `coverUrl` recevait l'une ou l'autre : la conversion des
+exports de version 1 range une URL de `https://media.rawg.io/` dans `bannerUrl` et laisse les
+autres dans `coverUrl`. La base n'a pas de migration pour cela : sa migration 1 a déjà les deux
+colonnes (fusion avant la première livraison, PRD de la phase 10).
 
 Un champ à compléter est signalé dans la fiche et sur les cartes : la plateforme quand elle est
 `null`, la source quand le jeu est possédé et que `sourceId` est `null`.

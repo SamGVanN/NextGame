@@ -5,22 +5,15 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1797039438416,
+      "when": 1797209505908,
       "tag": "0000_init",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "6",
-      "when": 1797039453745,
+      "when": 1797209508825,
       "tag": "0001_seed_reference_lists",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1797208036453,
-      "tag": "0002_phase10_banner_optional_platform",
       "breakpoints": true
     }
   ]

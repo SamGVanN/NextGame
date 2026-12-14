@@ -59,7 +59,7 @@ Les sauvegardes contiennent des données personnelles : elles ne sont jamais com
 | Version | Depuis | Changement | Conversion depuis la version précédente |
 |---|---|---|---|
 | 1 | phase 04 | Format d'origine | — |
-| 2 | phase 10 | Champ `bannerUrl` ; `platformId` peut être `null` | Un `coverUrl` qui commence par `https://media.rawg.io/` passe dans `bannerUrl` (le `coverUrl` devient `null`) ; sinon `bannerUrl` vaut `null`. Même règle que la migration de la base |
+| 2 | phase 10 | Champ `bannerUrl` ; `platformId` peut être `null` | Un `coverUrl` qui commence par `https://media.rawg.io/` passe dans `bannerUrl` (le `coverUrl` devient `null`) ; sinon `bannerUrl` vaut `null` |
 
 ## Import et restauration
 

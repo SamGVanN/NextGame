@@ -22,12 +22,6 @@ pub fn all() -> Vec<Migration> {
             sql: include_str!("../../src/infrastructure/database/migrations/0001_seed_reference_lists.sql"),
             kind: MigrationKind::Up,
         },
-        Migration {
-            version: 3,
-            description: "phase10_banner_optional_platform",
-            sql: include_str!("../../src/infrastructure/database/migrations/0002_phase10_banner_optional_platform.sql"),
-            kind: MigrationKind::Up,
-        },
     ]
 }
 

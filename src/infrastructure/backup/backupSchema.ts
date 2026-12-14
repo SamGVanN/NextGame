@@ -27,7 +27,8 @@ const BACKUP_VERSION = 2;
 
 /**
  * Start of the images of RAWG. Before version 2 a single coverUrl held either image: the
- * landscape one of RAWG goes to the banner (same rule as the migration of the database).
+ * landscape one of RAWG goes to the banner. The database has no such migration: its migration 1
+ * already has both columns, and a library of before goes through an export and an import.
  */
 const RAWG_IMAGE_PREFIX = 'https://media.rawg.io/';
 
