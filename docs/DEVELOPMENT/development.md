@@ -171,6 +171,42 @@ npm run tauri build -- --debug
 > Le build desktop embarque le frontend indiqué par `build.frontendDist` dans
 > `src-tauri/tauri.conf.json`. Il doit pointer vers `../build`, comme `@sveltejs/adapter-static`.
 
+## Publier une version
+
+Le workflow GitHub Actions [release.yml](../../.github/workflows/release.yml) construit les
+installateurs Windows, Linux et macOS (Apple Silicon et Intel) et les joint à une release
+GitHub **en brouillon**. Rien n'est publié sans une relecture sur GitHub.
+
+1. **Monter la version**, la même dans les trois fichiers : `package.json`,
+   `src-tauri/tauri.conf.json` et `src-tauri/Cargo.toml` (`Cargo.lock` suit au prochain build
+   Rust). Vérifier avec :
+   ```bash
+   node scripts/check-release-version.mjs
+   ```
+2. **Lancer le workflow**, au choix :
+   - automatiquement, en poussant un tag `v<version>` sur le commit à livrer (en principe
+     `main`) :
+     ```bash
+     git tag v0.2.0
+     git push origin v0.2.0
+     ```
+   - à la main : GitHub > *Actions* > *Release* > *Run workflow*, en choisissant la branche.
+     Le tag `v<version>` sera créé sur ce commit à la publication de la release.
+3. **Relire puis publier** la release brouillon : GitHub > *Releases* > *Edit* > *Publish
+   release*.
+
+Le workflow commence par le job *Vérifier*, qui arrête tout si :
+
+- les trois versions diffèrent, ou si le tag poussé n'est pas `v` suivi de la version ;
+- une release `v<version>` est déjà publiée : il faut monter la version ;
+- `npm run check` ou `npm run test:coverage` échoue.
+
+Relancer le workflow pour une version encore en brouillon remplace les installateurs de ce
+brouillon.
+
+Les installateurs ne sont pas signés : Windows SmartScreen et macOS Gatekeeper avertissent à
+l'installation. La marche à suivre est dans le texte de chaque release.
+
 ## Dépannage
 
 | Symptôme | Solution |
