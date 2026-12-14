@@ -11,6 +11,10 @@ l'application installée.
 Fusion faite le 2026-12-14, sur l'accord du propriétaire (option A : fusion avant la recette,
 qui se joue sur la version livrée).
 
+Terminée le 2026-12-14 en version 0.2.0. La recette est réduite, sur décision du propriétaire,
+aux essais qu'il a faits sur l'application installée (PRD, « Changements de périmètre »).
+`main` (workflow de release GitHub Actions) a été fusionné dans la branche avant la clôture.
+
 ## Décisions du plan (validées par le propriétaire, 2026-12-14)
 
 - **D1 Périmètre** : bannière et jaquette, « Got it » qui demande la source, plateforme
@@ -92,10 +96,16 @@ qui se joue sur la version livrée).
   test échoue ; fichier remis. `migrations.rs` n'a plus que les versions 1 et 2 ; `cargo test`
   passe. Les tests de la migration 3 (`migration-phase10.spec.ts`) sont retirés avec elle ;
   leur preuve reste ci-dessus.
-- [ ] Recette des scénarios R10 sur l'application installée — installateur construit, à jouer
-  par le propriétaire.
-- [ ] `npm run check`, `npm run test:coverage` et `cargo test` à la clôture — passent à ce stade
-  (voir Vérifications), à refaire après la fusion.
+- [x] Recette sur l'application installée, réduite sur décision du propriétaire. Retours du
+  propriétaire, 2026-12-14, sur l'installateur du commit 6fd5ac3 (base neuve, migrations
+  fusionnées) :
+  - import de `recette-20-jeux.json` (format version 1) : réussi ;
+  - ajout d'un jeu sans plateforme ni source : réussi (partie de R10-3) ;
+  - « Got it » ouvre le menu des sources (partie de R10-5).
+  Non joués : R10-1, R10-2, R10-4, R10-6, R10-7 et la fin de R10-3 et R10-5. Ils restent dans le
+  guide pour une prochaine recette.
+- [x] `npm run check`, `npm run test:coverage` et `cargo test` à la clôture — voir
+  Vérifications, « Clôture ».
 
 ## Écarts avec le PRD
 
@@ -106,6 +116,19 @@ qui se joue sur la version livrée).
   (better-sqlite3 applique les migrations hors transaction).
 - Les scénarios R05-1, R05-3, R05-4, R07-1, R07-5 et R07-9 du guide décrivaient l'ancien
   comportement ; ils sont révisés (mention « révisé en phase 10 »).
+- R10-0 n'a pas été joué comme écrit (2026-12-14) : le propriétaire a désinstallé la 0.1.0 et
+  installé la nouvelle version, sans export ni mise à l'abri préalable. `%APPDATA%\com.nextgame.app`
+  a été vidé à la désinstallation (sans doute par la case de suppression des données du
+  désinstalleur, non vérifié) : base de recette 09 remplacée, `settings.json` (donc la clé RAWG)
+  remis à zéro.
+  Les vraies données ne sont pas perdues : le dossier
+  `com.nextgame.app.avant-recette-2026-12-13` mis à l'abri en phase 09 est dans la Corbeille,
+  intact (SHA-256 vérifiés, identiques au LOG 09 : `nextgame.db` FCEF77B9…598C89, `-shm`
+  FD4C9FDA…9389EB, `-wal` vide). Ce fichier ne s'ouvre pas dans la 0.2.0 (somme de contrôle de
+  la migration 1 changée) : il doit passer par un export depuis la 0.1.0 avant d'être importé
+  dans la 0.2.0 (hors phase, voir Suites).
+  `nextgame-export-2026-12-13.json` sur le Bureau n'est pas une copie des vraies données : c'est
+  le fichier rendu invalide exprès en recette 09 (2 jeux, JSON cassé).
 
 ## Vérifications
 
@@ -133,12 +156,31 @@ qui se joue sur la version livrée).
   `src-tauri\target\release\bundle\nsis\NextGame_0.1.0_x64-setup.exe` (2,83 Mio) et
   `…\msi\NextGame_0.1.0_x64_en-US.msi` (3,68 Mio).
 
+### Clôture, 2026-12-14 (code du commit 22d5255, version 0.2.0)
+
+- `npm run check` : typecheck sans erreur ni avertissement (1510 fichiers) ; 75 fichiers de
+  test, 981 tests passés.
+- `npm run test:coverage` : 100 % (1245 instructions, 651 branches, 490 fonctions,
+  1063 lignes).
+- `cargo test` : 5 passés.
+- `npm run tauri build` : succès en 3 min 51 s ;
+  `src-tauri\target\release\bundle\nsis\NextGame_0.2.0_x64-setup.exe` (2,83 Mio) et
+  `…\msi\NextGame_0.2.0_x64_en-US.msi` (3,68 Mio).
+- `node scripts/check-release-version.mjs` (après la fusion de `main`) : `0.2.0`, identique
+  dans les trois fichiers. La fusion de `main` n'ajoute que le workflow, sa documentation et ce
+  script, hors de `src/`.
+
 ## Suites
 
 - Lancé depuis Git Bash (`cd /d/...`), vitest échoue au chargement de 43 fichiers de test
   (« Cannot read properties of undefined (reading 'config') ») ; depuis PowerShell, tout passe.
   Probablement la lettre du lecteur vue en `D:` et `d:`, qui fait charger deux fois le moteur de
   vitest. À noter dans `development.md` si cela se confirme.
-- La version reste `0.1.0` : la nouvelle version porte le même numéro que celle installée, et
-  « About » ne les distingue pas. Passer à `0.2.0` avant la livraison serait plus clair ; hors
-  périmètre du PRD, à décider par le propriétaire.
+- ~~La version reste `0.1.0`~~ : passée à `0.2.0` le 2026-12-14 sur décision du propriétaire
+  (PRD, « Changements de périmètre »).
+- Vraies données du propriétaire : sortir `com.nextgame.app.avant-recette-2026-12-13` de la
+  Corbeille, l'exporter avec la 0.1.0 (ou un script de conversion), puis l'importer dans la
+  0.2.0 (scénario R10-7).
+- Le désinstalleur peut supprimer les données de l'application sans qu'un export ait été
+  proposé avant (voir Écarts, R10-0). À étudier dans une phase suivante : proposer ou faire un export
+  automatique hors de `%APPDATA%` avant une mise à jour qui change le schéma.

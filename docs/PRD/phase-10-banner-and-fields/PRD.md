@@ -125,12 +125,12 @@ directement le modèle final, pour un historique de migrations propre.
 - [x] Plateforme manquante et source manquante (jeu possédé) sont signalées dans la fiche et sur
   les cartes, et nulle part ailleurs (une source vide n'est pas signalée sur un jeu de la liste
   de souhaits).
-- [ ] Les scénarios de la phase 10 sont écrits dans le [guide de recette](../phase-09-recette/GUIDE.md)
+- [x] Les scénarios de la phase 10 sont écrits dans le [guide de recette](../phase-09-recette/GUIDE.md)
   et joués par le propriétaire sur l'application installée, après le passage de ses vraies
   données par export et import (dossier de données d'origine mis à l'abri avant, empreintes
   notées dans le `LOG.md` ; même nombre de jeux, de genres par jeu et de valeurs de listes
-  avant et après).
-- [ ] `npm run check`, `npm run test:coverage` (100 % sur le classement) et `cargo test`
+  avant et après). Réduit sur décision du propriétaire : voir « Changements de périmètre ».
+- [x] `npm run check`, `npm run test:coverage` (100 % sur le classement) et `cargo test`
   passent.
 
 ## Risques
@@ -155,3 +155,4 @@ directement le modèle final, pour un historique de migrations propre.
 | Date | Changement | Raison |
 |---|---|---|
 | 2026-12-14 | Version de l'application passée de `0.1.0` à `0.2.0` (`package.json`, `tauri.conf.json`, `Cargo.toml` et leurs verrous). Validé par le propriétaire. | La version livrée change le schéma et le format d'export : « About » et le nom de l'installateur doivent la distinguer de la 0.1.0. |
+| 2026-12-14 | Recette R10 réduite à ce que le propriétaire a joué sur l'application installée : import de `recette-20-jeux.json` sur la nouvelle migration, ajout d'un jeu sans plateforme ni source, menu des sources de « Got it ». Les autres scénarios R10 et le passage des vraies données ne sont pas joués dans la phase. Validé par le propriétaire. | Le propriétaire juge la phase validée par ces essais et les tests automatiques ; les vraies données restent à l'abri (voir le `LOG.md`). |
