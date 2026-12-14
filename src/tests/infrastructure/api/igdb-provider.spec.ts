@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { ProviderError } from '../../../application/errors/ProviderError';
 import type { Settings } from '../../../application/ports/SettingsRepository';
 import {
+  IGDB_BANNER_URL,
   IGDB_COVER_URL,
   IGDB_GAMES_URL,
   IgdbProvider,
@@ -74,6 +75,7 @@ describe('IgdbProvider', () => {
         title: 'Hollow Knight',
         metascore: null,
         coverUrl: `${IGDB_COVER_URL}/cobfzp.jpg`,
+        bannerUrl: null,
         releaseDate: '2017-02-24',
         releaseState: null,
         platformNames: [
@@ -95,6 +97,7 @@ describe('IgdbProvider', () => {
         title: 'Hollow Knight',
         metascore: null,
         coverUrl: `${IGDB_COVER_URL}/cocpbl.jpg`,
+        bannerUrl: null,
         releaseDate: '2023-11-13',
         releaseState: null,
         platformNames: ['PlayStation Vita'],
@@ -105,6 +108,7 @@ describe('IgdbProvider', () => {
         title: 'Hollow Knight Silksong',
         metascore: null,
         coverUrl: `${IGDB_COVER_URL}/coaob9.jpg`,
+        bannerUrl: null,
         releaseDate: '2021-07-28',
         releaseState: null,
         platformNames: ['Game Boy Color'],
@@ -124,11 +128,24 @@ describe('IgdbProvider', () => {
         title: 'Hollow Knight: Voidheart Edition',
         metascore: null,
         coverUrl: null,
+        bannerUrl: null,
         releaseDate: null,
         releaseState: null,
         platformNames: [],
       },
     ]);
+  });
+
+  it('takes the banner from the first artwork, or else from the first screenshot', async () => {
+    const { http, provider } = setup();
+    http.replyJson(200, [
+      { id: 1, name: 'Art', artworks: [{ image_id: 'ar1' }, { image_id: 'ar2' }], screenshots: [{ image_id: 'sc1' }] },
+      { id: 2, name: 'Shot', artworks: [], screenshots: [{ image_id: 'sc2' }] },
+      { id: 3, name: 'None', artworks: [], screenshots: [] },
+    ]);
+
+    const banners = (await provider.search('A')).map((candidate) => candidate.bannerUrl);
+    expect(banners).toEqual([`${IGDB_BANNER_URL}/ar1.jpg`, `${IGDB_BANNER_URL}/sc2.jpg`, null]);
   });
 
   it('sends one Apicalypse search with the saved token, without redirection and with a timeout', async () => {
@@ -142,7 +159,9 @@ describe('IgdbProvider', () => {
       url: IGDB_GAMES_URL,
       method: 'POST',
       headers: { 'client-id': CLIENT_ID, authorization: `Bearer ${SAVED_TOKEN}` },
-      body: 'search "Hollow Knight"; fields name, first_release_date, cover.image_id, platforms.name; limit 10;',
+      body:
+        'search "Hollow Knight"; fields name, first_release_date, cover.image_id, artworks.image_id, ' +
+        'screenshots.image_id, platforms.name; limit 10;',
       maxRedirections: 0,
       hasTimeout: true,
     });

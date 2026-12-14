@@ -9,7 +9,7 @@ import type { Game } from '../entities/Game';
 import type { GameMetadata } from '../types/GameMetadata';
 
 /** Fields of a game that an API result may fill. Durations are entered by hand (no API). */
-const ENRICHABLE_FIELDS = ['metascore', 'coverUrl', 'releaseDate', 'releaseState', 'rawgId', 'igdbId'] as const;
+const ENRICHABLE_FIELDS = ['metascore', 'coverUrl', 'bannerUrl', 'releaseDate', 'releaseState', 'rawgId', 'igdbId'] as const;
 
 type EnrichableField = (typeof ENRICHABLE_FIELDS)[number];
 
@@ -27,6 +27,7 @@ function proposeMetadata(metadata: GameMetadata): EnrichmentProposal {
   return {
     metascore: metadata.metascore,
     coverUrl: metadata.coverUrl,
+    bannerUrl: metadata.bannerUrl,
     releaseDate: metadata.releaseDate,
     releaseState: metadata.releaseState,
     [metadata.provider === 'rawg' ? 'rawgId' : 'igdbId']: metadata.externalId,

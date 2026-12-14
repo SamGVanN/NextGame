@@ -19,7 +19,8 @@ interface GameMetadata {
   externalId: number;                  // Stored in rawgId or igdbId, depending on the provider
   title: string;                       // To recognise the game: never applied to an existing game
   metascore: Metascore | null;
-  coverUrl: string | null;
+  coverUrl: string | null;             // Portrait image
+  bannerUrl: string | null;            // Landscape image
   releaseDate: string | null;          // ISO YYYY-MM-DD
   releaseState: ReleaseState | null;   // Proposed state: 'tba' when the API says so, null when it says nothing
 }

@@ -59,6 +59,8 @@ interface Dictionary {
     notSet: string;
     /** An archived entry of a list, still used by a game */
     archived: (label: string) => string;
+    /** A field still to fill in, shown under it in the sheet */
+    notSetYet: string;
   };
   format: {
     /** A duration in hours, already formatted */
@@ -82,6 +84,7 @@ interface Dictionary {
     timePlayed: string;
     notes: string;
     coverUrl: string;
+    bannerUrl: string;
     releaseDate: string;
     rawgId: string;
     igdbId: string;
@@ -135,15 +138,24 @@ interface Dictionary {
     dragHint: string;
     finished: (count: number) => string;
     coverAlt: (title: string) => string;
+    bannerAlt: (title: string) => string;
     open: (title: string) => string;
+    /** Marks of a card whose platform, or source for an owned game, is still to fill in */
+    missing: { platform: string; source: string };
     /** The link to the page of the lists of values */
     manageValues: string;
     /** The button of a wish-list card that moves the game to the owned games */
     gotIt: string;
     gotItAction: (title: string) => string;
+    /** The menu of « Got it »: the source of the game, or none yet */
+    gotItMenu: (title: string) => string;
+    noSourceYet: string;
     movedToOwned: (title: string) => string;
     /** Same, for a finished or abandoned game, which has no rank */
     movedToOwnedUnranked: (title: string) => string;
+    /** Same two, when the source was chosen in the menu */
+    movedToOwnedFrom: (title: string, source: string) => string;
+    movedToOwnedUnrankedFrom: (title: string, source: string) => string;
   };
   ranking: {
     columns: {
@@ -177,6 +189,7 @@ interface Dictionary {
       metascoreMax: string;
       search: string;
       noSource: string;
+      noPlatform: string;
       reset: string;
     };
   };

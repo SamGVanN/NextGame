@@ -13,7 +13,7 @@ import type { UseCaseDependencies } from '../dependencies';
 
 /** References a game input may carry; a missing one is not checked */
 interface GameReferences {
-  platformId?: string;
+  platformId?: string | null;
   sourceId?: string | null;
   genreIds?: readonly string[];
 }
@@ -54,7 +54,7 @@ async function assertUsableReferences(
   current: Game | null
 ): Promise<void> {
   const { platformId, sourceId, genreIds = [] } = references;
-  if (platformId !== undefined) {
+  if (platformId !== undefined && platformId !== null) {
     await assertUsable(deps.platforms, 'Platform', platformId, current?.platformId === platformId);
   }
   if (sourceId !== undefined && sourceId !== null) {

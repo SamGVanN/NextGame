@@ -22,7 +22,7 @@ interface GameFormValues {
   title: string;
   owned: boolean;
   status: PlayStatus;
-  /** Null until the user picks one: a new game has no platform yet */
+  /** Null until the user picks one: the platform may wait */
   platformId: string | null;
   sourceId: string | null;
   genreIds: string[];
@@ -38,6 +38,7 @@ interface GameFormValues {
   notes: string;
   /** '' when empty, as the text inputs give it */
   coverUrl: string;
+  bannerUrl: string;
   /** ISO YYYY-MM-DD, '' when empty */
   releaseDate: string;
   rawgId: number | null;
@@ -89,6 +90,7 @@ function newGameForm(owned: boolean, title = ''): GameFormValues {
     timePlayed: null,
     notes: '',
     coverUrl: '',
+    bannerUrl: '',
     releaseDate: '',
     rawgId: null,
     igdbId: null,
@@ -117,6 +119,7 @@ function formFromGame(game: Game): GameFormValues {
     timePlayed: minutesToHours(game.timePlayed),
     notes: game.notes,
     coverUrl: game.coverUrl ?? '',
+    bannerUrl: game.bannerUrl ?? '',
     releaseDate: game.releaseDate ?? '',
     rawgId: game.rawgId,
     igdbId: game.igdbId,
@@ -136,6 +139,7 @@ function formFromCandidate(form: GameFormValues, candidate: MetadataCandidate): 
     title: candidate.title,
     metascore: candidate.metascore,
     coverUrl: candidate.coverUrl ?? '',
+    bannerUrl: candidate.bannerUrl ?? '',
     releaseDate: candidate.releaseDate ?? '',
     releaseState: candidate.releaseState ?? form.releaseState,
     rawgId: candidate.provider === 'rawg' ? candidate.externalId : form.rawgId,
@@ -144,20 +148,20 @@ function formFromCandidate(form: GameFormValues, candidate: MetadataCandidate): 
 }
 
 /**
- * Tells whether the sheet can be saved: the title and the platform are required
+ * Tells whether the sheet can be saved: only the title is required, the platform may wait
  * @param values The fields
  */
 function isComplete(values: GameFormValues): boolean {
-  return values.title.trim() !== '' && values.platformId !== null;
+  return values.title.trim() !== '';
 }
 
 /**
  * The descriptive fields to send; a game that is not owned has no source
  */
-function descriptiveFields(values: GameFormValues, platformId: string): DescriptiveFields {
+function descriptiveFields(values: GameFormValues): DescriptiveFields {
   return {
     title: values.title,
-    platformId,
+    platformId: values.platformId,
     sourceId: values.owned ? values.sourceId : null,
     genreIds: [...values.genreIds],
     gameModes: [...values.gameModes],
@@ -170,6 +174,7 @@ function descriptiveFields(values: GameFormValues, platformId: string): Descript
     timePlayed: hoursToMinutes(values.timePlayed),
     notes: values.notes,
     coverUrl: textOrNull(values.coverUrl),
+    bannerUrl: textOrNull(values.bannerUrl),
     releaseDate: textOrNull(values.releaseDate),
     rawgId: values.rawgId,
     igdbId: values.igdbId,
@@ -179,11 +184,11 @@ function descriptiveFields(values: GameFormValues, platformId: string): Descript
 /**
  * The input of addGame
  * @param values The fields of the new game
- * @returns Null if the title or the platform is missing
+ * @returns Null if the title is missing
  */
 function toAddGameInput(values: GameFormValues): AddGameInput | null {
-  if (!isComplete(values) || values.platformId === null) return null;
-  return { ...descriptiveFields(values, values.platformId), owned: values.owned, status: values.status };
+  if (!isComplete(values)) return null;
+  return { ...descriptiveFields(values), owned: values.owned, status: values.status };
 }
 
 /**
@@ -207,7 +212,7 @@ function differs(stored: unknown, edited: unknown): boolean {
  * @param values The fields of its sheet
  */
 function gameEdit(game: Game, values: GameFormValues): GameEdit {
-  const fields = descriptiveFields(values, values.platformId ?? game.platformId);
+  const fields = descriptiveFields(values);
   const changes: GameChanges = {};
   // The keys of the schema of updateGame: every descriptive field, typed
   for (const key of gameChangesSchema.keyof().options) {

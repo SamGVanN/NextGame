@@ -2,7 +2,7 @@
   ListsPage
   The "Lists" page: owned games and wish list side by side, each in its order. Drag a game to
   change its rank; a click opens its sheet; "Add a game" starts the addition; "Got it" moves a
-  wish-list game to the top of the owned games. The lists of values have their own page, linked
+  wish-list game to the top of the owned games, with the source chosen in its menu. The lists of values have their own page, linked
   from here.
 -->
 <script lang="ts">
@@ -17,7 +17,7 @@
   import { t } from '$presentation/i18n/locale';
   import { getAppState } from '$presentation/stores/appState.svelte';
 
-  const { games, notifications } = getAppState();
+  const { games, notifications, referenceLists } = getAppState();
 
   let adding = $state(false);
   /** The sheet open: a stored game, or a new one with its fields */
@@ -32,12 +32,20 @@
     void games.moveGame({ gameId, newRank });
   }
 
-  /** "Got it": the game is bought. A ranked game goes to the top of the owned games, without source. */
-  async function markOwned(game: Game): Promise<void> {
-    const moved = await games.setOwned({ gameId: game.id, owned: true });
+  /**
+   * "Got it": the game is bought. A ranked game goes to the top of the owned games, with the
+   * source chosen in the menu; without source, the message says to set it later.
+   */
+  async function markOwned(game: Game, sourceId: string | null): Promise<void> {
+    const moved = await games.setOwned({ gameId: game.id, owned: true, sourceId });
     if (!moved.ok) return;
-    const message = game.manualRank === null ? t.lists.movedToOwnedUnranked : t.lists.movedToOwned;
-    notifications.success(message(game.title));
+    const unranked = game.manualRank === null;
+    const source = sourceId === null ? null : referenceLists.label('sources', sourceId);
+    if (source === null) {
+      notifications.success((unranked ? t.lists.movedToOwnedUnranked : t.lists.movedToOwned)(game.title));
+    } else {
+      notifications.success((unranked ? t.lists.movedToOwnedUnrankedFrom : t.lists.movedToOwnedFrom)(game.title, source));
+    }
   }
 </script>
 
@@ -64,7 +72,7 @@
       list={games.lists.wishlist}
       onmove={move}
       onopen={open}
-      onowned={(game) => void markOwned(game)}
+      onowned={(game, sourceId) => void markOwned(game, sourceId)}
     />
   </div>
   <footer class="mt-6"><RawgCredit /></footer>

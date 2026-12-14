@@ -46,17 +46,50 @@ describe('Game sheet', () => {
     expect(within(sheet).getByLabelText<HTMLSelectElement>(EN.fields.platform).value).toBe(PLATFORM_PC);
   });
 
-  it('shows the cover large and whole, where the card shows a small cropped thumbnail', async () => {
-    const url = 'https://media.rawg.io/1.jpg';
-    await renderPages([ListsPage], [storedGame(1, { coverUrl: url })], ready);
+  it('shows the banner across the top and the cover on it, where the card shows the cover', async () => {
+    const cover = 'https://images.igdb.com/1.jpg';
+    const banner = 'https://media.rawg.io/1.jpg';
+    await renderPages([ListsPage], [storedGame(1, { coverUrl: cover, bannerUrl: banner })], ready);
     const thumbnail = within(screen.getByRole('button', { name: EN.lists.open('Game 1') })).getByRole('img');
+    expect(thumbnail.getAttribute('src')).toBe(cover);
     expect(thumbnail.getAttribute('data-fit')).toBe('cover');
     const sheet = await openSheet('Game 1');
-    const cover = within(sheet).getByRole('img', { name: EN.lists.coverAlt('Game 1') });
-    expect(cover.getAttribute('src')).toBe(url);
-    expect(cover.getAttribute('data-fit')).toBe('contain');
-    expect(cover.classList).toContain('object-contain');
-    expect(cover.classList).toContain('w-64');
+    expect(within(sheet).getByRole('img', { name: EN.lists.bannerAlt('Game 1') }).getAttribute('src')).toBe(banner);
+    expect(within(sheet).getByRole('img', { name: EN.lists.coverAlt('Game 1') }).getAttribute('src')).toBe(cover);
+    expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.bannerUrl).value).toBe(banner);
+  });
+
+  it('shows the banner on the card of a game without cover, and a plain band in a sheet without banner', async () => {
+    const banner = 'https://media.rawg.io/1.jpg';
+    await renderPages([ListsPage], [storedGame(1, { bannerUrl: banner }), storedGame(2)], ready);
+    const thumbnail = within(screen.getByRole('button', { name: EN.lists.open('Game 1') })).getByRole('img');
+    expect(thumbnail.getAttribute('src')).toBe(banner);
+    const sheet = await openSheet('Game 2');
+    expect(within(sheet).queryByRole('img', { name: EN.lists.bannerAlt('Game 2') })).toBeNull();
+    expect(within(sheet).getByTestId('banner-placeholder')).toBeTruthy();
+  });
+
+  it('points out a platform still to choose, and saves the game without it', async () => {
+    const { deps } = await renderPages([ListsPage], [storedGame(1, { platformId: null, sourceId: SOURCE_STEAM })], ready);
+    const sheet = await openSheet('Game 1');
+    const platform = within(sheet).getByLabelText<HTMLSelectElement>(EN.fields.platform);
+    expect(platform.value).toBe('');
+    expect(within(sheet).getByText(EN.common.notSetYet)).toBeTruthy();
+    expect(platform.getAttribute('aria-describedby')).toBe(within(sheet).getByText(EN.common.notSetYet).id);
+    await fireEvent.input(within(sheet).getByLabelText(EN.fields.notes), { target: { value: 'Later' } });
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(stored(deps, 1)).toMatchObject({ notes: 'Later', platformId: null }));
+  });
+
+  it('points out the source of an owned game only', async () => {
+    await renderPages([ListsPage], [storedGame(1), storedGame(2, { owned: false })], ready);
+    const owned = await openSheet('Game 1');
+    expect(within(owned).getByText(EN.common.notSetYet)).toBeTruthy();
+    await fireEvent.change(within(owned).getByLabelText(EN.fields.source), { target: { value: SOURCE_STEAM } });
+    expect(within(owned).queryByText(EN.common.notSetYet)).toBeNull();
+    await fireEvent.click(within(owned).getByRole('button', { name: EN.common.cancel }));
+    const wished = await openSheet('Game 2');
+    expect(within(wished).queryByText(EN.common.notSetYet)).toBeNull();
   });
 
   it('saves what changed, in minutes, and closes', async () => {
@@ -151,7 +184,7 @@ describe('Archived values in the sheet', () => {
   it('are still offered, and shown as such, on the game that uses them', async () => {
     await renderPages([ListsPage], [usingArchived, storedGame(2)], ready);
     const sheet = await openSheet('Game 1');
-    expect(optionLabels(sheet, EN.fields.platform)).toEqual(['PC', 'Switch', 'Dreamcast (archived)']);
+    expect(optionLabels(sheet, EN.fields.platform)).toEqual([EN.common.noSelection, 'PC', 'Switch', 'Dreamcast (archived)']);
     expect(within(sheet).getByLabelText<HTMLSelectElement>(EN.fields.platform).value).toBe(PLATFORM_ARCHIVED);
     expect(optionLabels(sheet, EN.fields.source)).toEqual([EN.common.noSelection, 'Steam', 'Origin (archived)']);
     expect(within(sheet).getByLabelText<HTMLInputElement>('Zombies (archived)').checked).toBe(true);
@@ -160,7 +193,7 @@ describe('Archived values in the sheet', () => {
   it('are not offered to the other games', async () => {
     await renderPages([ListsPage], [usingArchived, storedGame(2)], ready);
     const sheet = await openSheet('Game 2');
-    expect(optionLabels(sheet, EN.fields.platform)).toEqual(['PC', 'Switch']);
+    expect(optionLabels(sheet, EN.fields.platform)).toEqual([EN.common.noSelection, 'PC', 'Switch']);
     expect(optionLabels(sheet, EN.fields.source)).toEqual([EN.common.noSelection, 'Steam']);
     expect(within(sheet).queryByLabelText(/Zombies/)).toBeNull();
   });
@@ -171,7 +204,7 @@ describe('Archived values in the sheet', () => {
     await fireEvent.input(screen.getByRole('textbox', { name: /Title/ }), { target: { value: 'Hades' } });
     await fireEvent.click(screen.getByRole('button', { name: EN.addGame.byHand }));
     const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
-    expect(optionLabels(sheet, EN.fields.platform)).toEqual(['', 'PC', 'Switch']);
+    expect(optionLabels(sheet, EN.fields.platform)).toEqual([EN.common.noSelection, 'PC', 'Switch']);
   });
 });
 
@@ -189,11 +222,11 @@ describe('Metadata in the sheet', () => {
     const sheet = await openSheet('Game 1');
     const review = await searchRawg(sheet);
     expect(within(review).getByRole('row', { name: /Metascore/ }).textContent).toContain('50');
-    expect(within(review).getByRole('row', { name: /Cover URL/ }).textContent).toContain(EN.metadata.fill);
+    expect(within(review).getByRole('row', { name: /Banner URL/ }).textContent).toContain(EN.metadata.fill);
     expect(within(review).getByLabelText<HTMLInputElement>(EN.metadata.replace).checked).toBe(false);
     await fireEvent.click(within(review).getByRole('button', { name: EN.metadata.apply }));
     await waitFor(() => expect(stored(deps, 1)).toMatchObject({ rawgId: 9767 }));
-    expect(stored(deps, 1)).toMatchObject({ metascore: 50, coverUrl: 'https://media.rawg.io/9767.jpg', releaseDate: '2017-02-24' });
+    expect(stored(deps, 1)).toMatchObject({ metascore: 50, bannerUrl: 'https://media.rawg.io/9767.jpg', releaseDate: '2017-02-24' });
     // The sheet shows the stored game again, once read
     await waitFor(() => expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.rawgId).value).toBe('9767'));
     expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.metascore).value).toBe('50');
@@ -222,7 +255,7 @@ describe('Metadata in the sheet', () => {
   });
 
   it('says when a result brings nothing new', async () => {
-    const same = storedGame(1, { metascore: createMetascore(87), rawgId: 9767, coverUrl: 'https://media.rawg.io/9767.jpg', releaseDate: '2017-02-24' });
+    const same = storedGame(1, { metascore: createMetascore(87), rawgId: 9767, bannerUrl: 'https://media.rawg.io/9767.jpg', releaseDate: '2017-02-24' });
     const { deps } = await renderPages([ListsPage], [same], ready);
     deps.rawg.willAnswer([candidate(9767, 'Game 1')]);
     const review = await searchRawg(await openSheet('Game 1'));

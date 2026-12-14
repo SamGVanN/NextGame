@@ -19,7 +19,8 @@ const RAWG_CANDIDATE: MetadataCandidate = {
   externalId: 9767,
   title: 'Hollow Knight',
   metascore: createMetascore(87),
-  coverUrl: 'https://media.rawg.io/hollow-knight.jpg',
+  coverUrl: null,
+  bannerUrl: 'https://media.rawg.io/hollow-knight.jpg',
   releaseDate: '2017-02-24',
   releaseState: null,
   platformNames: ['PC'],
@@ -31,6 +32,7 @@ const IGDB_CANDIDATE: MetadataCandidate = {
   title: 'Hollow Knight',
   metascore: null,
   coverUrl: 'https://images.igdb.com/co1rgi.jpg',
+  bannerUrl: 'https://images.igdb.com/ar5l8.jpg',
   releaseDate: '2017-02-24',
   releaseState: null,
   platformNames: ['PC (Microsoft Windows)'],
@@ -44,6 +46,7 @@ function withFilledGame() {
     storedGame(1, {
       metascore: createMetascore(80),
       coverUrl: 'my-cover.jpg',
+      bannerUrl: 'my-banner.jpg',
       releaseDate: '2017-03-01',
       releaseState: 'early_access',
       hltbMain: createMinutes(1500),
@@ -181,7 +184,7 @@ describe('applyMetadata', () => {
 
     const result = await createUseCases(deps).applyMetadata({
       gameId: GAME_ID,
-      candidate: { ...RAWG_CANDIDATE, coverUrl: null, releaseDate: null },
+      candidate: { ...RAWG_CANDIDATE, bannerUrl: null, releaseDate: null },
       replace: [],
     });
 

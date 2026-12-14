@@ -14,7 +14,8 @@ const gameFilterSchema = z.strictObject({
   sourceIds: z.array(z.string().nullable()).optional(),
   statuses: z.array(z.enum(PLAY_STATUSES)).optional(),
   releaseStates: z.array(z.enum(RELEASE_STATES)).optional(),
-  platformIds: z.array(z.string()).optional(),
+  /** Platform ids; null stands for "no platform" */
+  platformIds: z.array(z.string().nullable()).optional(),
   /** Bounds included; a game without Metascore is left out as soon as a bound is set */
   metascoreMin: z.number().nullable().optional(),
   metascoreMax: z.number().nullable().optional(),

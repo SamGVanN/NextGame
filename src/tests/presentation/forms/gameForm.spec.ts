@@ -22,7 +22,8 @@ const CANDIDATE: MetadataCandidate = {
   externalId: 9767,
   title: 'Hollow Knight',
   metascore: createMetascore(87),
-  coverUrl: 'https://media.rawg.io/hk.jpg',
+  coverUrl: null,
+  bannerUrl: 'https://media.rawg.io/hk.jpg',
   releaseDate: '2017-02-24',
   releaseState: null,
   platformNames: ['PC'],
@@ -35,7 +36,8 @@ function storedGame() {
     genreIds: [GENRE_RPG, GENRE_ACTION],
     gameModes: ['solo'],
     hltbMain: createMinutes(1590),
-    coverUrl: 'https://media.rawg.io/hk.jpg',
+    coverUrl: 'https://images.igdb.com/hk.jpg',
+    bannerUrl: 'https://media.rawg.io/hk.jpg',
     releaseDate: '2017-02-24',
   });
 }
@@ -44,13 +46,13 @@ describe('game form', () => {
   it('starts a new game in the chosen list, to do, released, without platform', () => {
     const form = newGameForm(false, 'Hades');
     expect(form).toMatchObject({ title: 'Hades', owned: false, status: 'todo', releaseState: 'released', platformId: null });
-    expect(isComplete(form)).toBe(false);
-    expect(toAddGameInput(form)).toBeNull();
   });
 
-  it('requires a title and a platform', () => {
+  it('requires a title only: the platform may wait', () => {
     expect(isComplete({ ...newGameForm(true, '  '), platformId: PLATFORM_PC })).toBe(false);
-    expect(isComplete({ ...newGameForm(true, 'Hades'), platformId: PLATFORM_PC })).toBe(true);
+    expect(toAddGameInput(newGameForm(true, '  '))).toBeNull();
+    expect(isComplete(newGameForm(true, 'Hades'))).toBe(true);
+    expect(toAddGameInput(newGameForm(true, 'Hades'))).toMatchObject({ title: 'Hades', platformId: null });
   });
 
   it('builds the input of addGame, durations in minutes and empty texts as null', () => {
@@ -63,6 +65,7 @@ describe('game form', () => {
       sourceId: SOURCE_STEAM,
       hltbMain: 1350,
       coverUrl: null,
+      bannerUrl: null,
       releaseDate: null,
     });
   });
@@ -78,7 +81,8 @@ describe('game form', () => {
       title: 'Hollow Knight',
       platformId: PLATFORM_PC,
       metascore: 87,
-      coverUrl: 'https://media.rawg.io/hk.jpg',
+      coverUrl: '',
+      bannerUrl: 'https://media.rawg.io/hk.jpg',
       releaseDate: '2017-02-24',
       releaseState: 'released',
       rawgId: 9767,
@@ -87,21 +91,28 @@ describe('game form', () => {
   });
 
   it('takes the proposed release state, an IGDB id, and empty values from a result', () => {
-    const igdb: MetadataCandidate = { ...CANDIDATE, provider: 'igdb', externalId: 14593, metascore: null, coverUrl: null, releaseDate: null, releaseState: 'tba' };
+    const igdb: MetadataCandidate = { ...CANDIDATE, provider: 'igdb', externalId: 14593, metascore: null, coverUrl: null, bannerUrl: null, releaseDate: null, releaseState: 'tba' };
     expect(formFromCandidate(newGameForm(true), igdb)).toMatchObject({
       releaseState: 'tba',
       igdbId: 14593,
       rawgId: null,
       metascore: null,
       coverUrl: '',
+      bannerUrl: '',
       releaseDate: '',
     });
   });
 
   it('shows a stored game with its durations in hours', () => {
     const form = formFromGame(storedGame());
-    expect(form).toMatchObject({ title: 'Hollow Knight', hltbMain: 26.5, hltbMainExtra: null, coverUrl: 'https://media.rawg.io/hk.jpg' });
-    expect(formFromGame(makeGame()).coverUrl).toBe('');
+    expect(form).toMatchObject({
+      title: 'Hollow Knight',
+      hltbMain: 26.5,
+      hltbMainExtra: null,
+      coverUrl: 'https://images.igdb.com/hk.jpg',
+      bannerUrl: 'https://media.rawg.io/hk.jpg',
+    });
+    expect(formFromGame(makeGame())).toMatchObject({ coverUrl: '', bannerUrl: '' });
   });
 
   it('finds no change in an untouched sheet, whatever the order of the lists', () => {
@@ -136,8 +147,8 @@ describe('game form', () => {
     expect(isEmptyEdit({ owned: true, changes: {} })).toBe(false);
   });
 
-  it('keeps the stored platform while the sheet has none', () => {
+  it('removes the platform when the sheet has none: the platform may wait', () => {
     const game = storedGame();
-    expect(gameEdit(game, { ...formFromGame(game), platformId: null }).changes).toEqual({});
+    expect(gameEdit(game, { ...formFromGame(game), platformId: null }).changes).toEqual({ platformId: null });
   });
 });

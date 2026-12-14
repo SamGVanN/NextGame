@@ -14,7 +14,7 @@ describe('metadataRows', () => {
     const rows = metadataRows(makeGame(), candidate(9767, 'Hollow Knight'), EN);
     expect(rows).toEqual([
       { field: 'metascore', current: null, proposed: '87', kind: 'fill' },
-      { field: 'coverUrl', current: null, proposed: 'https://media.rawg.io/9767.jpg', kind: 'fill' },
+      { field: 'bannerUrl', current: null, proposed: 'https://media.rawg.io/9767.jpg', kind: 'fill' },
       { field: 'releaseDate', current: null, proposed: '2017-02-24', kind: 'fill' },
       { field: 'rawgId', current: null, proposed: '9767', kind: 'fill' },
     ]);
@@ -30,7 +30,7 @@ describe('metadataRows', () => {
   it('leaves out what the API does not know: an API never empties a field', () => {
     const rows = metadataRows(
       makeGame({ metascore: createMetascore(50) }),
-      candidate(1, 'X', { metascore: null, coverUrl: null, releaseDate: null }),
+      candidate(1, 'X', { metascore: null, coverUrl: null, bannerUrl: null, releaseDate: null }),
       EN
     );
     expect(rows.map((row) => row.field)).toEqual(['rawgId']);
@@ -44,6 +44,13 @@ describe('metadataRows', () => {
       proposed: EN.releaseState.tba,
       kind: 'replace',
     });
+  });
+
+  it('proposes the cover and the banner of an IGDB result, each on its own row', () => {
+    const igdb = candidate(14593, 'X', { provider: 'igdb', coverUrl: 'https://igdb/cover.jpg', bannerUrl: 'https://igdb/art.jpg' });
+    const rows = metadataRows(makeGame({ bannerUrl: 'mine.jpg' }), igdb, EN);
+    expect(rows.find((row) => row.field === 'coverUrl')).toMatchObject({ current: null, proposed: 'https://igdb/cover.jpg', kind: 'fill' });
+    expect(rows.find((row) => row.field === 'bannerUrl')).toMatchObject({ current: 'mine.jpg', proposed: 'https://igdb/art.jpg', kind: 'replace' });
   });
 
   it('proposes the IGDB id for an IGDB result', () => {

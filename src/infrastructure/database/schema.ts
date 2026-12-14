@@ -41,9 +41,7 @@ export const games = sqliteTable('games', {
   title: text('title').notNull(),
   owned: integer('owned', { mode: 'boolean' }).notNull(),
   manualRank: integer('manual_rank'),
-  platformId: text('platform_id')
-    .notNull()
-    .references(() => platforms.id, { onDelete: 'restrict' }),
+  platformId: text('platform_id').references(() => platforms.id, { onDelete: 'restrict' }),
   sourceId: text('source_id').references(() => sources.id, { onDelete: 'restrict' }),
   gameModes: text('game_modes').notNull(), // JSON array of GameMode codes
   status: text('status').notNull(),
@@ -56,6 +54,7 @@ export const games = sqliteTable('games', {
   timePlayed: integer('time_played'),
   notes: text('notes').notNull(),
   coverUrl: text('cover_url'),
+  bannerUrl: text('banner_url'),
   releaseDate: text('release_date'),
   rawgId: integer('rawg_id'),
   igdbId: integer('igdb_id'),

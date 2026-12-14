@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { ValidationError } from '../../domain/errors/ValidationError';
 import { BACKUP_FORMAT, BACKUP_VERSION, parseBackup, serializeBackup } from '../../infrastructure/backup/backupSchema';
-import { fullLibrary } from '../helpers/library';
+import { LIBRARY_IDS, fullLibrary } from '../helpers/library';
 
 const META = { appVersion: '0.1.0', exportedAt: new Date('2026-12-12T10:00:00.000Z') };
 
@@ -65,9 +65,52 @@ describe('parseBackup', () => {
   });
 
   it('refuses a file of a newer version, saying so', () => {
-    expect(refusal({ ...fileObject(), version: 2 })).toBe(
-      'This file comes from a newer version of NextGame (backup version 2, this version reads up to 1)'
+    expect(refusal({ ...fileObject(), version: 3 })).toBe(
+      'This file comes from a newer version of NextGame (backup version 3, this version reads up to 2)'
     );
+  });
+
+  describe('a file of version 1, before the banner and the optional platform', () => {
+    /** The library as NextGame 0.1.0 wrote it: one image, no banner field, a platform everywhere */
+    function version1(coverUrl: string | null): Record<string, any> {
+      const file = fileObject();
+      file.version = 1;
+      for (const game of file.data.games) {
+        delete game.bannerUrl;
+        game.platformId ??= LIBRARY_IDS.pc;
+      }
+      file.data.games[0].coverUrl = coverUrl;
+      return file;
+    }
+
+    const read = (file: Record<string, any>) => parseBackup(JSON.stringify(file)).games[0]!;
+
+    it('moves an image of RAWG to the banner', () => {
+      const image = 'https://media.rawg.io/media/games/elden-ring.jpg';
+      expect(read(version1(image))).toMatchObject({ coverUrl: null, bannerUrl: image });
+    });
+
+    it('keeps any other image as the cover, without banner', () => {
+      const igdb = 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg';
+      expect(read(version1(igdb))).toMatchObject({ coverUrl: igdb, bannerUrl: null });
+      const typed = 'http://media.rawg.io/typed.jpg';
+      expect(read(version1(typed))).toMatchObject({ coverUrl: typed, bannerUrl: null });
+      expect(read(version1(null))).toMatchObject({ coverUrl: null, bannerUrl: null });
+    });
+
+    it('keeps every other field', () => {
+      const converted = parseBackup(JSON.stringify(version1('https://images.igdb.com/x.jpg')));
+      const expected = fullLibrary();
+      expected.games[0] = { ...expected.games[0]!, coverUrl: 'https://images.igdb.com/x.jpg', bannerUrl: null };
+      expected.games[2] = { ...expected.games[2]!, platformId: LIBRARY_IDS.pc };
+      expect(converted).toEqual(expected);
+    });
+
+    it('still requires a platform, as version 1 did', () => {
+      const file = version1(null);
+      file.data.games[0].platformId = null;
+      expect(refusal(file)).toContain('data.games.0.platformId');
+    });
   });
 
   it.each([0, -1, 1.5, '1', null, undefined])('refuses the unknown version %j', (version) => {

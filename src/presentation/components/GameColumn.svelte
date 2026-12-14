@@ -24,7 +24,7 @@
     onmove: (gameId: string, newRank: number) => void;
     onopen: (game: Game) => void;
     /** Given only on the wish list: each card gets a "Got it" button */
-    onowned?: ((game: Game) => void) | undefined;
+    onowned?: ((game: Game, sourceId: string | null) => void) | undefined;
   }
 
   let { title, group, list, onmove, onopen, onowned }: Props = $props();

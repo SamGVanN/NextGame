@@ -18,14 +18,20 @@
 
   const { filters, games, referenceLists } = getAppState();
 
-  /** Stands for "no source" (the wish list) in the source choices */
+  /** Stands for "no source" (the wish list) in the source choices, and "no platform" in the platform ones */
   const NO_SOURCE = '';
+  const NO_PLATFORM = '';
 
   // Archived entries are offered as long as a game uses them
   const used = $derived(
-    new Set(games.all.flatMap((game) => [game.platformId, ...(game.sourceId === null ? [] : [game.sourceId]), ...game.genreIds]))
+    new Set(
+      games.all.flatMap((game) => [game.platformId, game.sourceId, ...game.genreIds].filter((id) => id !== null))
+    )
   );
-  const platformOptions = $derived(referenceOptions(filterEntries(referenceLists.entries.platforms, used), t));
+  const platformOptions = $derived([
+    { value: NO_PLATFORM, label: t.ranking.filters.noPlatform },
+    ...referenceOptions(filterEntries(referenceLists.entries.platforms, used), t),
+  ]);
   const genreOptions = $derived(referenceOptions(filterEntries(referenceLists.entries.genres, used), t));
   const sourceOptions = $derived([
     { value: NO_SOURCE, label: t.ranking.filters.noSource },
@@ -37,6 +43,7 @@
 
   const criteria = $derived(filters.criteria);
   const sourceValues = $derived((criteria.sourceIds ?? []).map((id) => id ?? NO_SOURCE));
+  const platformValues = $derived((criteria.platformIds ?? []).map((id) => id ?? NO_PLATFORM));
 </script>
 
 <section aria-label={t.ranking.filters.label} class="mb-4 flex flex-col gap-3 rounded-card border border-line bg-panel p-3">
@@ -73,8 +80,8 @@
     <MultiSelect
       label={t.fields.platform}
       options={platformOptions}
-      values={criteria.platformIds ?? []}
-      onchange={(platformIds) => filters.set({ platformIds })}
+      values={platformValues}
+      onchange={(values) => filters.set({ platformIds: values.map((id) => (id === NO_PLATFORM ? null : id)) })}
     />
     <MultiSelect
       label={t.fields.gameModes}
