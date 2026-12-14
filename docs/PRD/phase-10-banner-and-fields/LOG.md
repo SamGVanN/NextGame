@@ -8,6 +8,9 @@ manquants signalés, « Got it » avec son menu des sources. Les scénarios R10 
 de recette. Restent : la fusion de la migration 3 dans la migration 1, puis la recette sur
 l'application installée.
 
+Fusion faite le 2026-12-14, sur l'accord du propriétaire (option A : fusion avant la recette,
+qui se joue sur la version livrée).
+
 ## Décisions du plan (validées par le propriétaire, 2026-12-14)
 
 - **D1 Périmètre** : bannière et jaquette, « Got it » qui demande la source, plateforme
@@ -77,8 +80,20 @@ l'application installée.
   est choisie), `ListsPage.spec.ts` (marques « No platform » et « No source » ; aucune sur une
   carte complète ni sur la liste de souhaits), `RankingPage.spec.ts` (marques sur le podium,
   aucune dans le tableau).
-- [ ] Livraison : fusion de la migration 3 dans la migration 1 — à faire.
-- [ ] Recette des scénarios R10 sur l'application installée — à faire, après la fusion.
+- [x] Livraison : fusion de la migration 3 dans la migration 1 — commit 6fd5ac3. Avant la
+  fusion, la structure construite par les migrations 1, 2 et 3 (colonnes, clés étrangères,
+  index avec leur collation) est enregistrée dans
+  `src/tests/fixtures/schema/before-folding-phase-10.json`. Les dossiers de migrations sont
+  vidés et régénérés par drizzle-kit depuis `schema.ts` (`0000_init`, puis `0001` en
+  `--custom`, dont le SQL d'origine est remis : `cmp` identique octet pour octet). Le nouveau
+  `0000_init.sql` ne diffère de l'ancien que par `platform_id` sans `NOT NULL` et la colonne
+  `banner_url`. `migration-history.spec.ts` : deux migrations dans le journal, structure
+  identique à l'enregistrement. **Contre-épreuve** : sans `banner_url` dans `0000_init.sql`, le
+  test échoue ; fichier remis. `migrations.rs` n'a plus que les versions 1 et 2 ; `cargo test`
+  passe. Les tests de la migration 3 (`migration-phase10.spec.ts`) sont retirés avec elle ;
+  leur preuve reste ci-dessus.
+- [ ] Recette des scénarios R10 sur l'application installée — installateur construit, à jouer
+  par le propriétaire.
 - [ ] `npm run check`, `npm run test:coverage` et `cargo test` à la clôture — passent à ce stade
   (voir Vérifications), à refaire après la fusion.
 
@@ -107,9 +122,23 @@ l'application installée.
   1063 lignes).
 - `cargo test` : 5 passés (la migration 3 est embarquée dans `migrations.rs`).
 
+### Après la fusion des migrations, 2026-12-14 (commit 6fd5ac3)
+
+- `npm run check` : typecheck sans erreur ni avertissement (1510 fichiers) ; 75 fichiers de
+  test, 981 tests passés (les 6 tests de la migration 3 retirés, 2 ajoutés).
+- `npm run test:coverage` : 100 % (1245 instructions, 651 branches, 490 fonctions,
+  1063 lignes).
+- `cargo test` : 5 passés.
+- `npm run tauri build` (commit 6fd5ac3) : succès en 2 min 21 s ;
+  `src-tauri\target\release\bundle\nsis\NextGame_0.1.0_x64-setup.exe` (2,83 Mio) et
+  `…\msi\NextGame_0.1.0_x64_en-US.msi` (3,68 Mio).
+
 ## Suites
 
 - Lancé depuis Git Bash (`cd /d/...`), vitest échoue au chargement de 43 fichiers de test
   (« Cannot read properties of undefined (reading 'config') ») ; depuis PowerShell, tout passe.
   Probablement la lettre du lecteur vue en `D:` et `d:`, qui fait charger deux fois le moteur de
   vitest. À noter dans `development.md` si cela se confirme.
+- La version reste `0.1.0` : la nouvelle version porte le même numéro que celle installée, et
+  « About » ne les distingue pas. Passer à `0.2.0` avant la livraison serait plus clair ; hors
+  périmètre du PRD, à décider par le propriétaire.

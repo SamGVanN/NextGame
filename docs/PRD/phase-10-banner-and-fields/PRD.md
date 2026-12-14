@@ -107,7 +107,7 @@ directement le modèle final, pour un historique de migrations propre.
   jeux avec genres, range les images selon l'hôte, rend `platform_id` facultatif et **ne perd
   aucune ligne** de `games` ni de `game_genres` (test automatique, clés étrangères actives, dans
   une transaction comme le plugin SQL).
-- [ ] Livraison : la migration 3 est fusionnée dans la migration 1 ; le schéma créé est
+- [x] Livraison : la migration 3 est fusionnée dans la migration 1 ; le schéma créé est
   identique à celui des anciennes migrations 1, 2 et 3 (test automatique) ; il ne reste que deux
   migrations, et `cargo test` passe.
 - [x] Un export de version 1 (dont `recette-20-jeux.json`) s'importe : images rangées selon
