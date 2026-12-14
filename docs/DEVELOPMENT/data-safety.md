@@ -31,7 +31,7 @@ Les sauvegardes contiennent des données personnelles : elles ne sont jamais com
   "format": "nextgame-backup",
   "version": 2,
   "exportedAt": "2026-12-12T10:00:00.000Z",
-  "appVersion": "0.1.0",
+  "appVersion": "0.2.0",
   "data": {
     "platforms": [],
     "sources": [],

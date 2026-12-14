@@ -154,3 +154,4 @@ directement le modèle final, pour un historique de migrations propre.
 
 | Date | Changement | Raison |
 |---|---|---|
+| 2026-12-14 | Version de l'application passée de `0.1.0` à `0.2.0` (`package.json`, `tauri.conf.json`, `Cargo.toml` et leurs verrous). Validé par le propriétaire. | La version livrée change le schéma et le format d'export : « About » et le nom de l'installateur doivent la distinguer de la 0.1.0. |

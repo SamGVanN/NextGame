@@ -505,7 +505,8 @@ ensuite le fichier.
 
 ### R08-10 À propos
 
-Attendu : la section « About » affiche « Version 0.1.0 » (la version de `tauri.conf.json`) ;
+Attendu : la section « About » affiche la version de `tauri.conf.json` (« Version 0.1.0 » en
+phase 09, « Version 0.2.0 » depuis la phase 10 ; révisé en phase 10) ;
 « Data from RAWG » ouvre https://rawg.io/ dans le navigateur.
 
 Ensuite : remettre les données réelles (voir « Avant de commencer »).
