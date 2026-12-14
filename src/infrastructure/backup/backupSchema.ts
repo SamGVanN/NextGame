@@ -23,7 +23,14 @@ import { parseInput } from '../../application/dto/parseInput';
 const BACKUP_FORMAT = 'nextgame-backup';
 
 /** Version of the format written by this version of NextGame; raised at each format change */
-const BACKUP_VERSION = 1;
+const BACKUP_VERSION = 2;
+
+/**
+ * Start of the images of RAWG. Before version 2 a single coverUrl held either image: the
+ * landscape one of RAWG goes to the banner. The database has no such migration: its migration 1
+ * already has both columns, and a library of before goes through an export and an import.
+ */
+const RAWG_IMAGE_PREFIX = 'https://media.rawg.io/';
 
 const isoDateTimeSchema = z.iso.datetime();
 
@@ -34,8 +41,8 @@ const referenceItemSchema = z.object({
   sortOrder: z.number(),
 });
 
-/** A game as written in the file: the fields of domain-model.md, dates in ISO 8601 */
-const gameSchema = z.object({
+/** A game as written in a file of version 1: one image, a platform always set */
+const gameSchemaV1 = z.object({
   id: z.string(),
   title: z.string(),
   owned: z.boolean(),
@@ -61,21 +68,57 @@ const gameSchema = z.object({
   updatedAt: isoDateTimeSchema,
 });
 
-/** Version 1 of the format */
-const backupSchema = z.object({
-  format: z.literal(BACKUP_FORMAT),
-  version: z.literal(BACKUP_VERSION),
-  exportedAt: isoDateTimeSchema,
-  appVersion: z.string(),
-  data: z.object({
-    platforms: z.array(referenceItemSchema),
-    sources: z.array(referenceItemSchema),
-    genres: z.array(referenceItemSchema),
-    games: z.array(gameSchema),
-  }),
+/** A game as written in the file: the fields of domain-model.md, dates in ISO 8601 */
+const gameSchema = gameSchemaV1.extend({
+  platformId: z.string().nullable(),
+  bannerUrl: z.string().nullable(),
 });
 
+/**
+ * The whole file, for one shape of game
+ * @param version The version of the format
+ * @param game The shape of a game in this version
+ */
+function fileSchema<Game extends z.ZodType>(version: number, game: Game) {
+  return z.object({
+    format: z.literal(BACKUP_FORMAT),
+    version: z.literal(version),
+    exportedAt: isoDateTimeSchema,
+    appVersion: z.string(),
+    data: z.object({
+      platforms: z.array(referenceItemSchema),
+      sources: z.array(referenceItemSchema),
+      genres: z.array(referenceItemSchema),
+      games: z.array(game),
+    }),
+  });
+}
+
+/** Version 2 of the format, written by this version */
+const backupSchema = fileSchema(BACKUP_VERSION, gameSchema);
+
+/** Version 1 of the format, read and converted */
+const backupSchemaV1 = fileSchema(1, gameSchemaV1);
+
 type BackupFileContent = z.input<typeof backupSchema>;
+
+type BackupData = z.output<typeof backupSchema>['data'];
+
+/**
+ * Converts the data of a file of version 1: the image of RAWG becomes the banner, any other
+ * image stays the cover
+ * @param data The data as read in version 1
+ * @returns The same data in version 2
+ */
+function upgradeFromV1(data: z.output<typeof backupSchemaV1>['data']): BackupData {
+  return {
+    ...data,
+    games: data.games.map((game) => {
+      const isBanner = game.coverUrl?.startsWith(RAWG_IMAGE_PREFIX) ?? false;
+      return { ...game, coverUrl: isBanner ? null : game.coverUrl, bannerUrl: isBanner ? game.coverUrl : null };
+    }),
+  };
+}
 
 /**
  * Writes a snapshot in the backup format
@@ -106,9 +149,10 @@ function serializeBackup(snapshot: DataSnapshot, meta: { appVersion: string; exp
 /**
  * Checks the format and version fields before anything else, so that a file of another kind
  * or of a newer NextGame gets a message about that rather than about its fields
+ * @returns The version of the file, one this version can read
  * @throws {ValidationError} If the file is not a backup this version can read
  */
-function assertReadableVersion(raw: unknown): void {
+function readableVersion(raw: unknown): number {
   const header = typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
   if (header.format !== BACKUP_FORMAT) {
     throw new ValidationError(`This file is not a NextGame backup: "format" must be "${BACKUP_FORMAT}"`);
@@ -119,8 +163,11 @@ function assertReadableVersion(raw: unknown): void {
       `This file comes from a newer version of NextGame (backup version ${version}, this version reads up to ${BACKUP_VERSION})`
     );
   }
-  // Older versions will be converted here, one tested function per version: there is none yet
-  if (version !== BACKUP_VERSION) throw new ValidationError(`Unknown backup version: ${JSON.stringify(version)}`);
+  // Older versions are converted by parseBackup(), one tested function per version
+  if (version !== 1 && version !== BACKUP_VERSION) {
+    throw new ValidationError(`Unknown backup version: ${JSON.stringify(version)}`);
+  }
+  return version;
 }
 
 /**
@@ -172,7 +219,7 @@ function toGame(game: z.output<typeof gameSchema>, index: number): Game {
  * @param text The content of the file
  * @returns The data, every object built by the domain factories
  * @throws {ValidationError} On the first problem: broken JSON, other format, unknown version,
- *   missing or invalid field, object refused by the domain
+ *   missing or invalid field, object refused by the domain. A file of version 1 is converted.
  */
 function parseBackup(text: string): DataSnapshot {
   let raw: unknown;
@@ -182,8 +229,8 @@ function parseBackup(text: string): DataSnapshot {
     // JSON.parse only throws SyntaxError
     throw new ValidationError(`The file is not valid JSON: ${(error as SyntaxError).message}`);
   }
-  assertReadableVersion(raw);
-  const { data } = parseInput(backupSchema, raw);
+  const data =
+    readableVersion(raw) === 1 ? upgradeFromV1(parseInput(backupSchemaV1, raw).data) : parseInput(backupSchema, raw).data;
   return {
     platforms: toItems('platforms', data.platforms),
     sources: toItems('sources', data.sources),
@@ -192,4 +239,4 @@ function parseBackup(text: string): DataSnapshot {
   };
 }
 
-export { BACKUP_FORMAT, BACKUP_VERSION, parseBackup, serializeBackup };
+export { BACKUP_FORMAT, BACKUP_VERSION, RAWG_IMAGE_PREFIX, parseBackup, serializeBackup };

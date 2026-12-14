@@ -82,6 +82,12 @@ describe('assertConsistentSnapshot', () => {
     );
   });
 
+  it('accepts a game without platform', () => {
+    const base = snapshot();
+    const games = [...base.games, makeGame({ title: 'E', manualRank: rank(3), platformId: null })];
+    expect(() => assertConsistentSnapshot({ ...base, games })).not.toThrow();
+  });
+
   it('refuses a gap in the ranks of the owned games', () => {
     const base = snapshot();
     const games = [...base.games, makeGame({ title: 'E', manualRank: rank(4) })];

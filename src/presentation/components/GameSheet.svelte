@@ -2,7 +2,9 @@
   GameSheet
   The sheet of a game, in a modal window: every field of domain-model.md. For a stored game it
   saves what changed, searches metadata and deletes the game; for a new one it adds it.
-  Rating and time played come first once the game is finished or abandoned.
+  Rating and time played come first once the game is finished or abandoned. The banner runs across
+  the top with the cover on it; a platform, or the source of an owned game, still to fill in is
+  pointed out.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -29,6 +31,7 @@
   import CandidatePicker from './CandidatePicker.svelte';
   import Checkbox from './Checkbox.svelte';
   import ConfirmDialog from './ConfirmDialog.svelte';
+  import GameBanner from './GameBanner.svelte';
   import GameCover from './GameCover.svelte';
   import MetadataReview from './MetadataReview.svelte';
   import Modal from './Modal.svelte';
@@ -76,7 +79,7 @@
   ];
   // The active entries, plus the archived ones the stored game already uses (domain-model.md)
   const platformOptions = $derived(
-    referenceOptions(referenceLists.choices('platforms', game === null ? [] : [game.platformId]), t)
+    referenceOptions(referenceLists.choices('platforms', game?.platformId == null ? [] : [game.platformId]), t)
   );
   const sourceOptions = $derived(
     referenceOptions(referenceLists.choices('sources', game?.sourceId == null ? [] : [game.sourceId]), t)
@@ -172,14 +175,14 @@
         </section>
       {/if}
 
-      <section class="flex gap-4">
-        <GameCover
-          url={values.coverUrl === '' ? null : values.coverUrl}
-          title={values.title}
-          class="h-40 w-64"
-          fit="contain"
-        />
-        <div class="grid flex-1 grid-cols-2 gap-3">
+      <section>
+        <div class="relative mb-3">
+          <GameBanner url={values.bannerUrl === '' ? null : values.bannerUrl} title={values.title} class="h-40 w-full" />
+          <div class="absolute bottom-0 left-4 translate-y-1/3 rounded border-4 border-panel bg-panel">
+            <GameCover url={values.coverUrl === '' ? null : values.coverUrl} title={values.title} class="h-36 w-24" />
+          </div>
+        </div>
+        <div class="ml-32 grid grid-cols-2 gap-3">
           <div class="col-span-2">
             <TextField label={t.fields.title} bind:value={values.title} required />
           </div>
@@ -192,7 +195,13 @@
               if (values !== null && value !== null && isPlayStatus(value)) values.status = value;
             }}
           />
-          <Select label={t.fields.platform} options={platformOptions} bind:value={values.platformId} />
+          <Select
+            label={t.fields.platform}
+            options={platformOptions}
+            bind:value={values.platformId}
+            noneLabel={t.common.noSelection}
+            missing={t.common.notSetYet}
+          />
           <div class="flex flex-col gap-1">
             <Select
               label={t.fields.source}
@@ -200,6 +209,7 @@
               bind:value={values.sourceId}
               noneLabel={t.common.noSelection}
               disabled={!values.owned}
+              missing={values.owned ? t.common.notSetYet : undefined}
             />
             {#if !values.owned}
               <p class="text-xs text-ink-muted">{t.gameSheet.sourceNeedsOwned}</p>
@@ -274,13 +284,14 @@
             {/if}
           </div>
         {/if}
-        <div class="grid grid-cols-4 gap-3">
+        <div class="grid grid-cols-3 gap-3">
           <NumberField label={t.fields.metascore} bind:value={values.metascore} min={MIN_METASCORE} max={MAX_METASCORE} />
-          <div class="col-span-3">
-            <TextField label={t.fields.coverUrl} type="url" bind:value={values.coverUrl} />
-          </div>
           <NumberField label={t.fields.rawgId} bind:value={values.rawgId} min={1} />
           <NumberField label={t.fields.igdbId} bind:value={values.igdbId} min={1} />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <TextField label={t.fields.coverUrl} type="url" bind:value={values.coverUrl} />
+          <TextField label={t.fields.bannerUrl} type="url" bind:value={values.bannerUrl} />
         </div>
         <RawgCredit />
       </section>

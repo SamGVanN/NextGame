@@ -41,6 +41,7 @@ function proposals(candidate: MetadataCandidate): Partial<Record<MetadataField, 
   return {
     ...(candidate.metascore !== null && { metascore: candidate.metascore }),
     ...(candidate.coverUrl !== null && { coverUrl: candidate.coverUrl }),
+    ...(candidate.bannerUrl !== null && { bannerUrl: candidate.bannerUrl }),
     ...(candidate.releaseDate !== null && { releaseDate: candidate.releaseDate }),
     ...(candidate.releaseState !== null && { releaseState: candidate.releaseState }),
     [externalId]: candidate.externalId,

@@ -44,6 +44,13 @@ describe('addGame', () => {
     expectContiguous(deps.games.all());
   });
 
+  it('adds a game without platform: the platform may wait', async () => {
+    const deps = createTestDependencies(collection());
+    const { platformId: _left, ...withoutPlatform } = input();
+    expect((await makeAddGame(deps)(withoutPlatform)).platformId).toBeNull();
+    expect((await makeAddGame(deps)(input({ platformId: null }))).platformId).toBeNull();
+  });
+
   it('ranks the first game of an empty collection first', async () => {
     const deps = createTestDependencies();
     expect((await makeAddGame(deps)(input())).manualRank).toBe(1);

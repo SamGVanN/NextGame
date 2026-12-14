@@ -13,16 +13,29 @@ const RAWG: GameMetadata = {
   externalId: 9767,
   title: 'Hollow Knight',
   metascore: createMetascore(87),
-  coverUrl: 'https://rawg/cover.jpg',
+  coverUrl: null,
+  bannerUrl: 'https://rawg/banner.jpg',
   releaseDate: '2017-02-24',
   releaseState: 'tba',
+};
+
+const IGDB: GameMetadata = {
+  provider: 'igdb',
+  externalId: 14593,
+  title: 'Hollow Knight',
+  metascore: null,
+  coverUrl: 'https://igdb/cover.jpg',
+  bannerUrl: 'https://igdb/artwork.jpg',
+  releaseDate: null,
+  releaseState: null,
 };
 
 describe('proposeMetadata', () => {
   it('proposes the RAWG id with the metadata, never the title', () => {
     expect(proposeMetadata(RAWG)).toEqual({
       metascore: 87,
-      coverUrl: 'https://rawg/cover.jpg',
+      coverUrl: null,
+      bannerUrl: 'https://rawg/banner.jpg',
       releaseDate: '2017-02-24',
       releaseState: 'tba',
       rawgId: 9767,
@@ -40,6 +53,7 @@ describe('pickEnrichment', () => {
   const filled = makeGame({
     metascore: createMetascore(80),
     coverUrl: 'mine.jpg',
+    bannerUrl: 'my-banner.jpg',
     releaseDate: '2017-03-01',
     releaseState: 'released',
     rawgId: 1,
@@ -49,9 +63,25 @@ describe('pickEnrichment', () => {
   it('fills every empty field', () => {
     expect(pickEnrichment(empty, proposeMetadata(RAWG), [])).toEqual({
       metascore: 87,
-      coverUrl: 'https://rawg/cover.jpg',
+      bannerUrl: 'https://rawg/banner.jpg',
       releaseDate: '2017-02-24',
       rawgId: 9767,
+    });
+  });
+
+  it('fills the cover and the banner of an IGDB result, each on its own', () => {
+    expect(pickEnrichment(empty, proposeMetadata(IGDB), [])).toEqual({
+      coverUrl: 'https://igdb/cover.jpg',
+      bannerUrl: 'https://igdb/artwork.jpg',
+      igdbId: 14593,
+    });
+    const withBanner = makeGame({ releaseState: 'released', bannerUrl: 'my-banner.jpg' });
+    expect(pickEnrichment(withBanner, proposeMetadata(IGDB), [])).toEqual({
+      coverUrl: 'https://igdb/cover.jpg',
+      igdbId: 14593,
+    });
+    expect(pickEnrichment(withBanner, proposeMetadata(IGDB), ['bannerUrl'])).toMatchObject({
+      bannerUrl: 'https://igdb/artwork.jpg',
     });
   });
 
@@ -72,8 +102,10 @@ describe('pickEnrichment', () => {
   });
 
   it('never empties a field, even ticked, when the API does not know the value', () => {
-    const unknown = { metascore: null, coverUrl: null, releaseDate: null, releaseState: null, rawgId: null };
-    expect(pickEnrichment(filled, unknown, ['metascore', 'coverUrl', 'releaseDate', 'releaseState', 'rawgId'])).toEqual({});
+    const unknown = { metascore: null, coverUrl: null, bannerUrl: null, releaseDate: null, releaseState: null, rawgId: null };
+    expect(
+      pickEnrichment(filled, unknown, ['metascore', 'coverUrl', 'bannerUrl', 'releaseDate', 'releaseState', 'rawgId'])
+    ).toEqual({});
   });
 
   it('does not count a value equal to the current one as a change', () => {

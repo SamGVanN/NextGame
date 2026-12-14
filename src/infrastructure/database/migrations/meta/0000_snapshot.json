@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "39e91271-3b5b-4a3b-addf-f9637d6c68b8",
+  "id": "45c575d0-0aab-4893-b8f3-bc80ecd4652b",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "game_genres": {
@@ -105,7 +105,7 @@
           "name": "platform_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "source_id": {
@@ -187,6 +187,13 @@
         },
         "cover_url": {
           "name": "cover_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "banner_url": {
+          "name": "banner_url",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

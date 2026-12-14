@@ -247,6 +247,20 @@ describe('changeOwned', () => {
     expect(changeOwned(games, id(1), true, NOW)).toEqual(games);
   });
 
+  it('gives its source to a game that becomes owned', () => {
+    const result = changeOwned(collection(), id(12), true, NOW, SOURCE_STEAM);
+    expect(byId(result, 12)).toMatchObject({ owned: true, sourceId: SOURCE_STEAM, manualRank: 1 });
+  });
+
+  it('refuses a source for a game that does not become owned', () => {
+    expect(() => changeOwned(collection(), id(1), false, NOW, SOURCE_STEAM)).toThrow(ValidationError);
+    expect(() => changeOwned(collection(), id(1), true, NOW, SOURCE_STEAM)).toThrow(ValidationError);
+  });
+
+  it('refuses a source id that is not a UUID v4', () => {
+    expect(() => changeOwned(collection(), id(12), true, NOW, 'Steam')).toThrow(ValidationError);
+  });
+
   it('throws NotFoundError for an unknown game', () => {
     expect(() => changeOwned(collection(), id(99), true, NOW)).toThrow(NotFoundError);
   });

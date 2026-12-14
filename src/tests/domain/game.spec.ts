@@ -31,6 +31,7 @@ describe('createGame', () => {
         timePlayed: null,
         notes: '',
         coverUrl: null,
+        bannerUrl: null,
         releaseDate: null,
         rawgId: null,
         igdbId: null,
@@ -55,7 +56,8 @@ describe('createGame', () => {
         rating: createPersonalRating(8.5),
         timePlayed: createMinutes(120),
         notes: 'Avec les amis',
-        coverUrl: 'https://media.rawg.io/cover.jpg',
+        coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg',
+        bannerUrl: 'https://media.rawg.io/banner.jpg',
         releaseDate: '2022-02-25',
         rawgId: 326243,
         igdbId: 119133,
@@ -129,6 +131,12 @@ describe('createGame', () => {
   describe('references to user-managed lists', () => {
     it('rejects a platform id that is not a UUID v4', () => {
       expect(() => createGame(params({ platformId: 'PC' }))).toThrow(ValidationError);
+    });
+
+    it('accepts a game without platform, given as null or left out', () => {
+      expect(createGame(params({ platformId: null })).platformId).toBeNull();
+      const { platformId: _left, ...withoutPlatform } = params();
+      expect(createGame(withoutPlatform).platformId).toBeNull();
     });
 
     it('rejects a source id that is not a UUID v4', () => {

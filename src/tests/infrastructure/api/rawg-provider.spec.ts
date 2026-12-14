@@ -48,7 +48,8 @@ describe('RawgProvider', () => {
         externalId: 9767,
         title: 'Hollow Knight',
         metascore: 88,
-        coverUrl: 'https://media.rawg.io/media/games/4cf/4cfc6b7f1850590a4634b08bfab308ab.jpg',
+        coverUrl: null,
+        bannerUrl: 'https://media.rawg.io/media/games/4cf/4cfc6b7f1850590a4634b08bfab308ab.jpg',
         releaseDate: '2017-02-23',
         releaseState: null,
         platformNames: ['PC', 'Xbox One', 'PlayStation 4', 'Nintendo Switch', 'macOS', 'Linux'],
@@ -58,7 +59,8 @@ describe('RawgProvider', () => {
         externalId: 292844,
         title: 'Hollow Knight: Silksong',
         metascore: null,
-        coverUrl: 'https://media.rawg.io/media/games/27c/27cd8b7dead05a870f8a514a9a1915ad.jpg',
+        coverUrl: null,
+        bannerUrl: 'https://media.rawg.io/media/games/27c/27cd8b7dead05a870f8a514a9a1915ad.jpg',
         releaseDate: '2025-09-04',
         releaseState: null,
         platformNames: ['PC', 'PlayStation 5', 'Xbox One', 'PlayStation 4', 'Xbox Series S/X', 'Nintendo Switch', 'macOS', 'Linux'],
@@ -68,7 +70,8 @@ describe('RawgProvider', () => {
         externalId: 703361,
         title: 'Hollow Knight-Scene Design',
         metascore: null,
-        coverUrl: 'https://media.rawg.io/media/screenshots/000/000eb16b1d4c99c7f9d215af989a333e.jpg',
+        coverUrl: null,
+        bannerUrl: 'https://media.rawg.io/media/screenshots/000/000eb16b1d4c99c7f9d215af989a333e.jpg',
         releaseDate: '2021-12-01',
         releaseState: null,
         platformNames: ['PC'],
@@ -90,6 +93,7 @@ describe('RawgProvider', () => {
       title: 'Hollow Knight',
       metascore: null,
       coverUrl: null,
+      bannerUrl: null,
       releaseDate: null,
       releaseState: 'tba',
       platformNames: [],
@@ -101,7 +105,8 @@ describe('RawgProvider', () => {
     http.replyJson(200, { results: [{ id: 1, name: 'Bare' }] });
 
     expect(await provider.search('Bare')).toEqual([
-      { provider: 'rawg', externalId: 1, title: 'Bare', metascore: null, coverUrl: null, releaseDate: null, releaseState: null, platformNames: [] },
+      { provider: 'rawg', externalId: 1, title: 'Bare', metascore: null, coverUrl: null, bannerUrl: null, releaseDate: null, releaseState: null,
+        platformNames: [] },
     ]);
   });
 

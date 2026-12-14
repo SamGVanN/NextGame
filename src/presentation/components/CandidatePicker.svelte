@@ -4,6 +4,7 @@
   one, or none. Nothing is applied before a choice.
 -->
 <script lang="ts">
+  import { thumbnailUrl } from '$presentation/format/images';
   import { t } from '$presentation/i18n/locale';
   import type { MetadataSearch } from '$presentation/stores/metadataSearch.svelte';
   import Button from './Button.svelte';
@@ -32,7 +33,7 @@
     <ul class="flex flex-col divide-y divide-line">
       {#each pending.candidates as candidate (`${candidate.provider}-${candidate.externalId}`)}
         <li class="flex items-center gap-3 py-2">
-          <GameCover url={candidate.coverUrl} title={candidate.title} />
+          <GameCover url={thumbnailUrl(candidate)} title={candidate.title} />
           <div class="min-w-0 flex-1">
             <p class="font-medium">{candidate.title}</p>
             <p class="text-xs text-ink-muted">

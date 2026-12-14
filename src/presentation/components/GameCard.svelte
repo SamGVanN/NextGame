@@ -1,24 +1,31 @@
 <!--
   GameCard
-  A game in a list: cover, title, platform, status, Metascore and Main + Extra duration. A click
-  opens its sheet. A wish-list card can also have "Got it", which moves the game to the owned games.
+  A game in a list: cover (or banner), title, platform, status, Metascore and Main + Extra
+  duration, and a mark for a platform or a source still to fill in. A click opens its sheet. A
+  wish-list card can also have "Got it", which moves the game to the owned games with its source.
 -->
 <script lang="ts">
   import type { Game } from '../../domain/entities/Game';
   import type { PlayStatus } from '../../domain/value-objects/PlayStatus';
   import { formatDuration } from '$presentation/format/duration';
+  import { thumbnailUrl } from '$presentation/format/images';
   import { metascoreTone } from '$presentation/format/metascore';
+  import { referenceOptions } from '$presentation/forms/options';
   import { t } from '$presentation/i18n/locale';
   import { getAppState } from '$presentation/stores/appState.svelte';
   import Badge from './Badge.svelte';
-  import Button from './Button.svelte';
   import GameCover from './GameCover.svelte';
+  import GotItMenu from './GotItMenu.svelte';
+  import MissingMarks from './MissingMarks.svelte';
 
   interface Props {
     game: Game;
     onopen: (game: Game) => void;
-    /** Given only on the wish list: the "Got it" button moves the game to the owned games */
-    onowned?: ((game: Game) => void) | undefined;
+    /**
+     * Given only on the wish list: "Got it" moves the game to the owned games, with the source
+     * chosen in its menu, or none
+     */
+    onowned?: ((game: Game, sourceId: string | null) => void) | undefined;
   }
 
   let { game, onopen, onowned }: Props = $props();
@@ -34,8 +41,12 @@
     abandoned: 'danger',
   };
 
-  // The label of an archived platform still shows on the games that use it
-  const platform = $derived(referenceLists.label('platforms', game.platformId) ?? t.common.notSet);
+  // The label of an archived platform still shows on the games that use it; no platform is a mark
+  const platform = $derived(
+    game.platformId === null ? null : (referenceLists.label('platforms', game.platformId) ?? t.common.notSet)
+  );
+  // « Got it » offers the active sources only: an archived one is no longer offered
+  const sourceOptions = $derived(onowned === undefined ? [] : referenceOptions(referenceLists.choices('sources'), t));
 </script>
 
 <div class="flex w-full items-center gap-2 rounded-card border border-line bg-panel pr-2 shadow-panel hover:border-accent">
@@ -48,11 +59,14 @@
     {#if game.manualRank !== null}
       <span data-testid="rank" class="w-6 shrink-0 text-center text-sm font-semibold text-ink-muted">{game.manualRank}</span>
     {/if}
-    <GameCover url={game.coverUrl} title={game.title} />
+    <GameCover url={thumbnailUrl(game)} title={game.title} />
     <span class="flex min-w-0 flex-1 flex-col gap-1">
       <span class="truncate font-medium">{game.title}</span>
       <span class="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
-        <span>{platform}</span>
+        {#if platform !== null}
+          <span>{platform}</span>
+        {/if}
+        <MissingMarks {game} />
         <Badge tone={STATUS_TONES[game.status]}>{t.playStatus[game.status]}</Badge>
         {#if game.metascore !== null}
           <Badge tone={metascoreTone(game.metascore)}>{game.metascore}</Badge>
@@ -62,8 +76,6 @@
     </span>
   </button>
   {#if onowned !== undefined}
-    <Button aria-label={t.lists.gotItAction(game.title)} onclick={() => onowned(game)} class="shrink-0">
-      {t.lists.gotIt}
-    </Button>
+    <GotItMenu title={game.title} sources={sourceOptions} onchoose={(sourceId) => onowned(game, sourceId)} />
   {/if}
 </div>

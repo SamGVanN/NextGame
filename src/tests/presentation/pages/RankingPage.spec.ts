@@ -304,3 +304,40 @@ describe('Podium', () => {
     expect(screen.getByRole('dialog', { name: 'Celeste' })).toBeTruthy();
   });
 });
+
+describe('Images and fields to complete (phase 10)', () => {
+  const HADES_COVER = 'https://images.igdb.com/hades.jpg';
+  const CELESTE_BANNER = 'https://media.rawg.io/celeste.jpg';
+
+  /** Hades has both images, Celeste a banner only and no platform yet, Silksong no image */
+  function withImages() {
+    return library().map((game) => {
+      if (game.title === 'Hades') return { ...game, coverUrl: HADES_COVER, bannerUrl: 'https://media.rawg.io/hades.jpg' };
+      if (game.title === 'Celeste') return { ...game, bannerUrl: CELESTE_BANNER, platformId: null };
+      return game;
+    });
+  }
+
+  it('shows on the podium the cover of each game, or else its banner, or else its initial', async () => {
+    await renderPages([RankingPage], withImages(), ready);
+    const top = within(screen.getByRole('region', { name: EN.ranking.podium.label }));
+    expect(top.getAllByRole('img').map((image) => image.getAttribute('src'))).toEqual([HADES_COVER, CELESTE_BANNER, null]);
+  });
+
+  it('marks a missing platform or source on the podium, and nowhere in the table', async () => {
+    await renderPages([RankingPage], withImages(), ready);
+    const [FIRST, SECOND] = EN.ranking.podium.places;
+    const celeste = screen.getByRole('button', { name: EN.ranking.podium.open(SECOND, 'Celeste') });
+    expect(celeste.textContent).toContain(EN.lists.missing.platform);
+    expect(celeste.textContent).toContain(EN.lists.missing.source);
+    const hades = screen.getByRole('button', { name: EN.ranking.podium.open(FIRST, 'Hades') });
+    expect(hades.textContent).not.toContain(EN.lists.missing.platform);
+    expect(rows(RANKING).flat().join(' ')).not.toContain(EN.lists.missing.platform);
+  });
+
+  it('finds the games without platform with « No platform »', async () => {
+    await renderPages([RankingPage], withImages(), ready);
+    await tick(EN.fields.platform, EN.ranking.filters.noPlatform);
+    expect(ranking()).toEqual(['2/1 Celeste']);
+  });
+});

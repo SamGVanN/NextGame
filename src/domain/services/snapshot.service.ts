@@ -46,7 +46,7 @@ function assertUniqueLabels(name: ListName, items: readonly ReferenceItem[]): vo
  */
 function assertReferences(game: Game, ids: Record<ListName, Set<string>>): void {
   const used: [ListName, string][] = [
-    ['platforms', game.platformId],
+    ...(game.platformId === null ? [] : [['platforms', game.platformId] as [ListName, string]]),
     ...(game.sourceId === null ? [] : [['sources', game.sourceId] as [ListName, string]]),
     ...game.genreIds.map((genreId): [ListName, string] => ['genres', genreId]),
   ];

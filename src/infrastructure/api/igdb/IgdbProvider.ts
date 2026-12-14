@@ -16,6 +16,7 @@ import { ApiClient, type HttpFetch } from '../apiClient';
 const TWITCH_TOKEN_URL = 'https://id.twitch.tv/oauth2/token';
 const IGDB_GAMES_URL = 'https://api.igdb.com/v4/games';
 const IGDB_COVER_URL = 'https://images.igdb.com/igdb/image/upload/t_cover_big';
+const IGDB_BANNER_URL = 'https://images.igdb.com/igdb/image/upload/t_screenshot_big';
 
 /** Candidates per search */
 const IGDB_LIMIT = 10;
@@ -34,12 +35,20 @@ const igdbGameSchema = z.object({
   name: z.string(),
   first_release_date: z.number().int().optional(), // Unix time, in seconds
   cover: z.object({ image_id: z.string().min(1) }).optional(),
+  artworks: z.array(z.object({ image_id: z.string().min(1) })).optional(),
+  screenshots: z.array(z.object({ image_id: z.string().min(1) })).optional(),
   platforms: z.array(z.object({ name: z.string() })).optional(),
 });
 
 const igdbSearchSchema = z.array(igdbGameSchema);
 
 type IgdbGame = z.output<typeof igdbGameSchema>;
+
+/** The banner of a game: its first artwork, or else its first screenshot */
+function bannerUrl(game: IgdbGame): string | null {
+  const image = game.artworks?.[0] ?? game.screenshots?.[0];
+  return image === undefined ? null : `${IGDB_BANNER_URL}/${image.image_id}.jpg`;
+}
 
 /** Builds a candidate from a game of IGDB. IGDB has no Metascore. */
 function toCandidate(game: IgdbGame): MetadataCandidate {
@@ -49,6 +58,7 @@ function toCandidate(game: IgdbGame): MetadataCandidate {
     title: game.name,
     metascore: null,
     coverUrl: game.cover === undefined ? null : `${IGDB_COVER_URL}/${game.cover.image_id}.jpg`,
+    bannerUrl: bannerUrl(game),
     releaseDate:
       game.first_release_date === undefined ? null : new Date(game.first_release_date * 1000).toISOString().slice(0, 10),
     releaseState: null,
@@ -62,7 +72,7 @@ function toCandidate(game: IgdbGame): MetadataCandidate {
  */
 function searchQuery(title: string): string {
   const searched = title.replace(/["\\]/g, ' ');
-  return `search "${searched}"; fields name, first_release_date, cover.image_id, platforms.name; limit ${IGDB_LIMIT};`;
+  return `search "${searched}"; fields name, first_release_date, cover.image_id, artworks.image_id, screenshots.image_id, platforms.name; limit ${IGDB_LIMIT};`;
 }
 
 /** Client credentials of a configured IGDB access */
@@ -167,4 +177,4 @@ class IgdbProvider implements GameMetadataProvider {
   }
 }
 
-export { IGDB_COVER_URL, IGDB_GAMES_URL, IgdbProvider, TOKEN_RENEWAL_MARGIN_MS, TWITCH_TOKEN_URL };
+export { IGDB_BANNER_URL, IGDB_COVER_URL, IGDB_GAMES_URL, IgdbProvider, TOKEN_RENEWAL_MARGIN_MS, TWITCH_TOKEN_URL };

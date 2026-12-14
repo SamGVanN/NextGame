@@ -1,6 +1,6 @@
 {
   "name": "nextgame",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Personal video game backlog manager - offline first desktop application",
   "type": "module",
   "scripts": {

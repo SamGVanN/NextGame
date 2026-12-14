@@ -46,8 +46,11 @@ function card(title: string): HTMLElement {
   return screen.getAllByRole('button', { name: EN.lists.open(title) })[0]!;
 }
 
+/** The values a drop-down list of the sheet offers, without its "None" entry */
 function optionLabels(sheet: HTMLElement, label: string): string[] {
-  return [...within(sheet).getByLabelText<HTMLSelectElement>(label).options].map((option) => option.text);
+  return [...within(sheet).getByLabelText<HTMLSelectElement>(label).options]
+    .filter((option) => option.value !== '')
+    .map((option) => option.text);
 }
 
 /** The values offered by a filter of the ranking */
@@ -119,7 +122,7 @@ describe('Values page: lists of values', () => {
     expect(screen.getByText(L.renamed('Windows'))).toBeTruthy();
     expect((await deps.platforms.findById(PLATFORM_PC))?.label).toBe('Windows');
     expect(card('Game 1').textContent).toContain('Windows');
-    expect(filterChoices(EN.fields.platform)).toEqual(['Windows', 'Switch']);
+    expect(filterChoices(EN.fields.platform)).toEqual([EN.ranking.filters.noPlatform, 'Windows', 'Switch']);
     const sheet = await openSheet('Game 1');
     expect(optionLabels(sheet, EN.fields.platform)).toEqual(['Windows', 'Switch']);
   });
@@ -151,7 +154,7 @@ describe('Values page: lists of values', () => {
     expect(values(L.archivedTitle(L.names.platforms, 2))).toEqual(['Switch', 'Dreamcast']);
     expect((await deps.platforms.findById(PLATFORM_SWITCH))?.archived).toBe(true);
     // Still used by "On Switch": the filter keeps it, marked archived
-    expect(filterChoices(EN.fields.platform)).toEqual(['PC', EN.common.archived('Switch')]);
+    expect(filterChoices(EN.fields.platform)).toEqual([EN.ranking.filters.noPlatform, 'PC', EN.common.archived('Switch')]);
     expect(optionLabels(await openSheet('Game 2'), EN.fields.platform)).toEqual(['PC']);
     await fireEvent.click(screen.getByRole('button', { name: EN.common.cancel }));
     expect(optionLabels(await openSheet('On Switch'), EN.fields.platform)).toEqual(['PC', EN.common.archived('Switch')]);

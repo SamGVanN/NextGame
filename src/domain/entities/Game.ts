@@ -24,7 +24,7 @@ interface Game {
   title: string;                       // Trimmed, non-empty
   owned: boolean;                      // true = owned, false = wish list
   manualRank: ManualRank | null;       // null if and only if the status is not rankable
-  platformId: string;                  // ReferenceItem of the platform list
+  platformId: string | null;           // ReferenceItem of the platform list, null until chosen
   sourceId: string | null;             // ReferenceItem of the source list, null when not owned
   genreIds: string[];                  // ReferenceItems of the genre list, no duplicate
   gameModes: GameMode[];               // No duplicate
@@ -37,7 +37,8 @@ interface Game {
   rating: PersonalRating | null;
   timePlayed: Minutes | null;
   notes: string;
-  coverUrl: string | null;
+  coverUrl: string | null;             // Portrait image
+  bannerUrl: string | null;            // Landscape image
   releaseDate: string | null;          // ISO YYYY-MM-DD
   rawgId: number | null;
   igdbId: number | null;
@@ -54,7 +55,7 @@ interface CreateGameParams {
   title: string;
   owned: boolean;
   manualRank: ManualRank | null;
-  platformId: string;
+  platformId?: string | null;
   sourceId?: string | null;
   genreIds?: readonly string[];
   gameModes?: readonly GameMode[];
@@ -68,6 +69,7 @@ interface CreateGameParams {
   timePlayed?: Minutes | null;
   notes?: string;
   coverUrl?: string | null;
+  bannerUrl?: string | null;
   releaseDate?: string | null;
   rawgId?: number | null;
   igdbId?: number | null;
@@ -121,7 +123,8 @@ function createGame(params: CreateGameParams): Game {
     throw new ValidationError(`A ${params.status} game is not ranked: its manual rank must be null`);
   }
 
-  if (!isUuidV4(params.platformId)) throw new ValidationError(`Invalid platform id: ${params.platformId}`);
+  const platformId = params.platformId ?? null;
+  if (platformId !== null && !isUuidV4(platformId)) throw new ValidationError(`Invalid platform id: ${platformId}`);
   const sourceId = params.sourceId ?? null;
   if (sourceId !== null) {
     if (!params.owned) throw new ValidationError('A game that is not owned has no source');
@@ -144,7 +147,7 @@ function createGame(params: CreateGameParams): Game {
     title,
     owned: params.owned,
     manualRank,
-    platformId: params.platformId,
+    platformId,
     sourceId,
     genreIds,
     gameModes,
@@ -158,6 +161,7 @@ function createGame(params: CreateGameParams): Game {
     timePlayed: createMinutes(params.timePlayed ?? null),
     notes: params.notes ?? '',
     coverUrl: params.coverUrl ?? null,
+    bannerUrl: params.bannerUrl ?? null,
     releaseDate,
     rawgId: validateExternalId('RAWG id', params.rawgId ?? null),
     igdbId: validateExternalId('IGDB id', params.igdbId ?? null),

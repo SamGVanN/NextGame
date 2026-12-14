@@ -17,7 +17,7 @@ const playStatusSchema = z.enum(PLAY_STATUSES);
  */
 const descriptiveFieldsSchema = z.strictObject({
   title: z.string(),
-  platformId: z.string(),
+  platformId: z.string().nullable(),
   sourceId: z.string().nullable(),
   genreIds: z.array(z.string()),
   gameModes: z.array(z.enum(GAME_MODES)),
@@ -30,6 +30,7 @@ const descriptiveFieldsSchema = z.strictObject({
   timePlayed: z.number().nullable(),
   notes: z.string(),
   coverUrl: z.string().nullable(),
+  bannerUrl: z.string().nullable(),
   releaseDate: z.string().nullable(),
   rawgId: z.number().nullable(),
   igdbId: z.number().nullable(),
@@ -38,11 +39,10 @@ const descriptiveFieldsSchema = z.strictObject({
 /** Changes of updateGame: any subset of the descriptive fields */
 const gameChangesSchema = descriptiveFieldsSchema.partial();
 
-/** addGame: title, possession, platform, status and release state are required */
+/** addGame: title, possession, status and release state are required; the platform may wait */
 const addGameSchema = gameChangesSchema.extend({
   title: z.string(),
   owned: z.boolean(),
-  platformId: z.string(),
   status: playStatusSchema,
   releaseState: z.enum(RELEASE_STATES),
 });
@@ -53,7 +53,12 @@ const gameIdSchema = z.strictObject({ gameId: z.string() });
 
 const moveGameSchema = z.strictObject({ gameId: z.string(), newRank: z.number() });
 
-const setOwnedSchema = z.strictObject({ gameId: z.string(), owned: z.boolean() });
+/** The source is only given to a game that becomes owned (« Got it ») */
+const setOwnedSchema = z.strictObject({
+  gameId: z.string(),
+  owned: z.boolean(),
+  sourceId: z.string().nullable().optional(),
+});
 
 const setStatusSchema = z.strictObject({ gameId: z.string(), status: playStatusSchema });
 

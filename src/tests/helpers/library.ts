@@ -27,7 +27,8 @@ function item(id: string, label: string, sortOrder: number, archived = false): R
 
 /**
  * A library with an archived entry in each list, still used by a game, and games of both lists:
- * one with every optional field filled, one finished, one on the wish list with zero values
+ * one with every optional field filled, one finished, one on the wish list with zero values and
+ * no platform yet
  */
 function fullLibrary(): DataSnapshot {
   const ids = LIBRARY_IDS;
@@ -53,7 +54,8 @@ function fullLibrary(): DataSnapshot {
         rating: createPersonalRating(9.5),
         timePlayed: createMinutes(4321),
         notes: "Notes avec 'apostrophes', \"guillemets\", accents é et\nretour à la ligne",
-        coverUrl: 'https://media.rawg.io/media/games/elden-ring.jpg',
+        coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/elden-ring.jpg',
+        bannerUrl: 'https://media.rawg.io/media/games/elden-ring.jpg',
         releaseDate: '2022-02-25',
         rawgId: 326243,
         igdbId: 119133,
@@ -74,7 +76,7 @@ function fullLibrary(): DataSnapshot {
         title: 'Doom',
         owned: false,
         manualRank: rank(1),
-        platformId: ids.pc,
+        platformId: null,
         genreIds: [ids.shooter],
         metascore: createMetascore(0),
         rating: createPersonalRating(0),

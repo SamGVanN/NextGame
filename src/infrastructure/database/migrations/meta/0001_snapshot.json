@@ -1,6 +1,6 @@
 {
-  "id": "77b03aff-e07c-4cd1-a62d-ba22f5d72b3c",
-  "prevId": "39e91271-3b5b-4a3b-addf-f9637d6c68b8",
+  "id": "129390a2-8561-43f8-a15c-e61e9aa787dc",
+  "prevId": "45c575d0-0aab-4893-b8f3-bc80ecd4652b",
   "version": "6",
   "dialect": "sqlite",
   "tables": {
@@ -105,7 +105,7 @@
           "name": "platform_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "source_id": {
@@ -187,6 +187,13 @@
         },
         "cover_url": {
           "name": "cover_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "banner_url": {
+          "name": "banner_url",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

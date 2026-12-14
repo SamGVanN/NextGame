@@ -7,7 +7,8 @@ import { makeSetOwned } from '../../../application/use-cases/setOwned.useCase';
 import { NotFoundError } from '../../../domain/errors/NotFoundError';
 import { ValidationError } from '../../../domain/errors/ValidationError';
 import { expectContiguous } from '../../helpers/expectContiguous';
-import { collection, createTestDependencies, rankedIds, testId } from '../testDependencies';
+import { SOURCE_STEAM } from '../../domain/gameFactory';
+import { SOURCE_ARCHIVED, collection, createTestDependencies, rankedIds, testId } from '../testDependencies';
 
 describe('setOwned', () => {
   it('moves an owned game to the end of the wish list and empties its source', async () => {
@@ -56,5 +57,27 @@ describe('setOwned', () => {
     deps.games.failNext('saveAll');
     await expect(makeSetOwned(deps)({ gameId: testId(1), owned: false })).rejects.toThrow('Simulated');
     expect(deps.games.all()).toEqual(collection());
+  });
+});
+
+describe('setOwned with a source (« Got it »)', () => {
+  it('gives a wish-list game its source as it becomes owned, in the same save', async () => {
+    const deps = createTestDependencies(collection());
+    const moved = await makeSetOwned(deps)({ gameId: testId(11), owned: true, sourceId: SOURCE_STEAM });
+    expect(moved).toMatchObject({ owned: true, manualRank: 1, sourceId: SOURCE_STEAM });
+    expect(deps.games.all().find((game) => game.id === testId(11))?.sourceId).toBe(SOURCE_STEAM);
+  });
+
+  it('refuses an archived source, or a source for a game that does not become owned, and saves nothing', async () => {
+    const deps = createTestDependencies(collection());
+    const setOwned = makeSetOwned(deps);
+    await expect(setOwned({ gameId: testId(11), owned: true, sourceId: SOURCE_ARCHIVED })).rejects.toThrow(ValidationError);
+    await expect(setOwned({ gameId: testId(1), owned: false, sourceId: SOURCE_STEAM })).rejects.toThrow(ValidationError);
+    expect(deps.games.all()).toEqual(collection());
+  });
+
+  it('refuses a source that does not exist', async () => {
+    const deps = createTestDependencies(collection());
+    await expect(makeSetOwned(deps)({ gameId: testId(11), owned: true, sourceId: testId(99) })).rejects.toThrow(NotFoundError);
   });
 });

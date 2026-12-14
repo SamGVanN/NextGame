@@ -17,13 +17,14 @@ const metadataCandidateSchema = z.strictObject({
   title: z.string(),
   metascore: z.number().nullable(),
   coverUrl: z.string().nullable(),
+  bannerUrl: z.string().nullable(),
   releaseDate: z.string().nullable(),
   releaseState: z.enum(RELEASE_STATES).nullable(),
   platformNames: z.array(z.string()),
 });
 
 /** Fields a metadata candidate can fill, that the user may tick to replace a filled value */
-const METADATA_FIELDS = ['metascore', 'coverUrl', 'releaseDate', 'releaseState', 'rawgId', 'igdbId'] as const;
+const METADATA_FIELDS = ['metascore', 'coverUrl', 'bannerUrl', 'releaseDate', 'releaseState', 'rawgId', 'igdbId'] as const;
 
 const applyMetadataSchema = z.strictObject({
   gameId: z.string(),

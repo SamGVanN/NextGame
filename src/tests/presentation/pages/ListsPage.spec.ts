@@ -8,7 +8,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, it, expect } from 'vitest';
 import { EN } from '../../../presentation/i18n/en';
 import ListsPage from '../../../presentation/pages/ListsPage.svelte';
-import { PLATFORM_PC } from '../../domain/gameFactory';
+import { PLATFORM_PC, SOURCE_STEAM } from '../../domain/gameFactory';
 import { PLATFORM_ARCHIVED, collection, rankedIds, storedGame, testId } from '../../application/testDependencies';
 import { candidate, cardTitles, dragInList, renderPages, restartOn } from './pageTest';
 
@@ -92,6 +92,13 @@ describe('Lists page', () => {
 describe('"Got it" on the wish list', () => {
   const gotIt = (title: string) => screen.getByRole('button', { name: EN.lists.gotItAction(title) });
 
+  /** Opens the menu of « Got it » on a card and picks an entry */
+  async function gotItWith(title: string, entry: string): Promise<void> {
+    await fireEvent.click(gotIt(title));
+    const menu = screen.getByRole('menu', { name: EN.lists.gotItMenu(title) });
+    await fireEvent.click(within(menu).getByRole('menuitem', { name: entry }));
+  }
+
   it('is offered on every wish-list card, and on no owned one', async () => {
     await renderPages([ListsPage], collection(), ready);
     const owned = screen.getByRole('list', { name: OWNED });
@@ -103,9 +110,44 @@ describe('"Got it" on the wish list', () => {
     ]);
   });
 
+  it('opens a menu of the active sources, then « No source yet », and moves nothing yet', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    await fireEvent.click(gotIt('Game 12'));
+    expect(gotIt('Game 12').getAttribute('aria-expanded')).toBe('true');
+    const menu = screen.getByRole('menu', { name: EN.lists.gotItMenu('Game 12') });
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent?.trim())).toEqual([
+      'Steam',
+      EN.lists.noSourceYet,
+    ]);
+    expect(document.activeElement).toBe(within(menu).getByRole('menuitem', { name: 'Steam' }));
+    expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12']);
+  });
+
+  it('closes the menu with Escape or a click elsewhere, and moves nothing', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const before = deps.games.all();
+    await fireEvent.click(gotIt('Game 12'));
+    await fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(gotIt('Game 12'));
+    await fireEvent.click(gotIt('Game 12'));
+    await fireEvent.click(document.body);
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(deps.games.all()).toEqual(before);
+  });
+
+  it('moves the game to the top of Owned with the source chosen in the menu', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    await gotItWith('Game 12', 'Steam');
+    await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 12', 'Game 1', 'Game 2', 'Game 3']));
+    expect(deps.games.all().find((game) => game.id === testId(12))).toMatchObject({ owned: true, sourceId: SOURCE_STEAM });
+    expect(screen.getByText(EN.lists.movedToOwnedFrom('Game 12', 'Steam'))).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('moves the game to the top of Owned at once, without opening its sheet, and says to set its source', async () => {
     const { deps } = await renderPages([ListsPage], collection(), ready);
-    await fireEvent.click(gotIt('Game 12'));
+    await gotItWith('Game 12', EN.lists.noSourceYet);
     await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 12', 'Game 1', 'Game 2', 'Game 3']));
     expect(cardTitles(WISHLIST)).toEqual(['Game 11']);
     expect(screen.getAllByTestId('rank').slice(0, 4).map((rank) => rank.textContent)).toEqual(['1', '2', '3', '4']);
@@ -117,17 +159,25 @@ describe('"Got it" on the wish list', () => {
   it('moves a finished wish-list game to Owned without a rank', async () => {
     const games = [...collection(), storedGame(21, { title: 'Done', owned: false, status: 'finished', manualRank: null })];
     const { deps } = await renderPages([ListsPage], games, ready);
-    await fireEvent.click(gotIt('Done'));
+    await gotItWith('Done', EN.lists.noSourceYet);
     await waitFor(() => expect(screen.getByText(EN.lists.movedToOwnedUnranked('Done'))).toBeTruthy());
     expect(deps.games.all().find((game) => game.id === testId(21))).toMatchObject({ owned: true, manualRank: null });
     expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']);
     expect(screen.getByText(EN.lists.finished(2))).toBeTruthy();
   });
 
+  it('names the source chosen for a finished game, which gets no rank', async () => {
+    const games = [...collection(), storedGame(21, { title: 'Done', owned: false, status: 'finished', manualRank: null })];
+    const { deps } = await renderPages([ListsPage], games, ready);
+    await gotItWith('Done', 'Steam');
+    await waitFor(() => expect(screen.getByText(EN.lists.movedToOwnedUnrankedFrom('Done', 'Steam'))).toBeTruthy());
+    expect(deps.games.all().find((game) => game.id === testId(21))).toMatchObject({ manualRank: null, sourceId: SOURCE_STEAM });
+  });
+
   it('shows a failure, says nothing moved, and keeps both lists', async () => {
     const { deps } = await renderPages([ListsPage], collection(), ready);
     deps.games.failNext('saveAll');
-    await fireEvent.click(gotIt('Game 11'));
+    await gotItWith('Game 11', EN.lists.noSourceYet);
     expect((await screen.findByRole('alert')).textContent).toContain('Simulated saveAll failure');
     expect(screen.queryByText(EN.lists.movedToOwned('Game 11'))).toBeNull();
     expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']);
@@ -161,7 +211,7 @@ describe('Adding a game', () => {
     expect(deps.games.all().find((game) => game.title === 'Hollow Knight')).toMatchObject({
       rawgId: 9767,
       metascore: 87,
-      coverUrl: 'https://media.rawg.io/9767.jpg',
+      bannerUrl: 'https://media.rawg.io/9767.jpg',
       releaseDate: '2017-02-24',
     });
     expect(screen.getByText(EN.gameSheet.added('Hollow Knight'))).toBeTruthy();
@@ -174,6 +224,9 @@ describe('Adding a game', () => {
     await fireEvent.click(screen.getByRole('button', { name: EN.addGame.search }));
     const picker = await screen.findByRole('dialog', { name: EN.metadata.pickerTitle('RAWG') });
     expect(within(picker).getByText(/1993-12-10/)).toBeTruthy();
+    // RAWG gives a banner only: the choice shows it in place of the cover
+    const images = within(picker).getAllByRole('img', { name: EN.lists.coverAlt('DOOM') });
+    expect(images.map((image) => image.getAttribute('src'))).toEqual(['https://media.rawg.io/1.jpg', 'https://media.rawg.io/2.jpg']);
     // Nothing used yet: the first step is still there, no sheet
     expect(screen.queryByRole('dialog', { name: EN.lists.addGame })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: EN.gameSheet.addTitle })).toBeNull();
@@ -217,12 +270,44 @@ describe('Adding a game', () => {
     await startAdding('Outer Wilds');
     await fireEvent.click(screen.getByRole('button', { name: EN.addGame.byHand }));
     const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
-    expect(within(sheet).getByRole<HTMLButtonElement>('button', { name: EN.common.save }).disabled).toBe(true);
-    expect(within(sheet).getByText(EN.gameSheet.required)).toBeTruthy();
     await fireEvent.change(within(sheet).getByLabelText(EN.fields.list), { target: { value: 'wishlist' } });
     await pickPlatformAndSave();
     await waitFor(() => expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12', 'Outer Wilds']));
     expect(deps.rawg.searches).toEqual([]);
+  });
+
+  it('adds a game without platform, and its card says so', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    await startAdding('Outer Wilds');
+    await fireEvent.click(screen.getByRole('button', { name: EN.addGame.byHand }));
+    const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
+    // Owned at first: both the platform and the source are still to fill in
+    expect(within(sheet).getAllByText(EN.common.notSetYet)).toHaveLength(2);
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.list), { target: { value: 'wishlist' } });
+    expect(within(sheet).getAllByText(EN.common.notSetYet)).toHaveLength(1);
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12', 'Outer Wilds']));
+    expect(deps.games.all().find((game) => game.title === 'Outer Wilds')).toMatchObject({ platformId: null });
+    const card = screen.getByRole('button', { name: EN.lists.open('Outer Wilds') });
+    expect(card.textContent).toContain(EN.lists.missing.platform);
+    expect(card.textContent).not.toContain(EN.lists.missing.source);
+  });
+
+  it('needs a title to save', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    await startAdding('Outer Wilds');
+    await fireEvent.click(screen.getByRole('button', { name: EN.addGame.byHand }));
+    const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
+    await fireEvent.input(within(sheet).getByRole('textbox', { name: /Title/ }), { target: { value: '  ' } });
+    expect(within(sheet).getByRole<HTMLButtonElement>('button', { name: EN.common.save }).disabled).toBe(true);
+    expect(within(sheet).getByText(EN.gameSheet.required)).toBeTruthy();
+  });
+
+  it('marks an owned game without source, and nothing on a complete card', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    expect(screen.getByRole('button', { name: EN.lists.open('Game 1') }).textContent).not.toContain(EN.lists.missing.source);
+    expect(screen.getByRole('button', { name: EN.lists.open('Game 2') }).textContent).toContain(EN.lists.missing.source);
+    expect(screen.getByRole('button', { name: EN.lists.open('Game 11') }).textContent).not.toContain(EN.lists.missing.source);
   });
 
   it('needs a title before searching or going on', async () => {

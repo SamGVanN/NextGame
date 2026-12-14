@@ -43,7 +43,9 @@ function toCandidate(game: RawgGame): MetadataCandidate {
     externalId: game.id,
     title: game.name,
     metascore: createMetascore(game.metacritic ?? null),
-    coverUrl: game.background_image ?? null,
+    // RAWG has a landscape image only: it is the banner, never the cover
+    coverUrl: null,
+    bannerUrl: game.background_image ?? null,
     releaseDate: game.released ?? null,
     releaseState: game.tba === true ? 'tba' : null,
     platformNames: (game.platforms ?? []).map(({ platform }) => platform.name),

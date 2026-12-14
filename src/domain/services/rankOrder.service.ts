@@ -14,6 +14,7 @@ import { createManualRank, type ManualRank } from '../value-objects/ManualRank';
 import { isRankableStatus, type PlayStatus } from '../value-objects/PlayStatus';
 import { NotFoundError } from '../errors/NotFoundError';
 import { ValidationError } from '../errors/ValidationError';
+import { isUuidV4 } from '../validation/formats';
 
 /**
  * Finds a game by id
@@ -140,15 +141,28 @@ function changeStatus(games: readonly Game[], gameId: string, status: PlayStatus
 /**
  * Moves a game to the other list. A ranked game goes to the top of the owned games (a game just
  * bought is one to play soon) or to the end of the wish list. A game that is no longer owned
- * loses its source.
+ * loses its source; a game that becomes owned may get one at the same time (« Got it »).
  * @param games All games
  * @param gameId The game to change
  * @param owned true to move it to the owned games, false to the wish list
  * @param now Modification date
+ * @param sourceId The source of a game that becomes owned; null keeps the game without source
  * @throws {NotFoundError} If the game does not exist
+ * @throws {ValidationError} If a source is given for a game that does not become owned, or is
+ *   not a UUID v4
  */
-function changeOwned(games: readonly Game[], gameId: string, owned: boolean, now: Date): Game[] {
+function changeOwned(
+  games: readonly Game[],
+  gameId: string,
+  owned: boolean,
+  now: Date,
+  sourceId: string | null = null
+): Game[] {
   const target = findGame(games, gameId);
+  if (sourceId !== null) {
+    if (!owned || target.owned) throw new ValidationError('A source is only given to a game that becomes owned');
+    if (!isUuidV4(sourceId)) throw new ValidationError(`Invalid source id: ${sourceId}`);
+  }
   if (target.owned === owned) return [...games];
   const leftIds = orderedIds(games, target.owned).filter((id) => id !== gameId);
   const joinedIds = orderedIds(games, owned);
@@ -156,7 +170,7 @@ function changeOwned(games: readonly Game[], gameId: string, owned: boolean, now
     if (owned) joinedIds.unshift(gameId);
     else joinedIds.push(gameId);
   }
-  const updated: Game = { ...target, owned, sourceId: owned ? target.sourceId : null, updatedAt: now };
+  const updated: Game = { ...target, owned, sourceId: owned ? sourceId : null, updatedAt: now };
   return withRanks(withRanks(replaceGame(games, updated), leftIds, now), joinedIds, now);
 }
 

@@ -8,11 +8,13 @@
 <script lang="ts">
   import type { FilteredRankedGame } from '../../application/services/filterGames.service';
   import type { Game } from '../../domain/entities/Game';
+  import { thumbnailUrl } from '$presentation/format/images';
   import { metascoreTone } from '$presentation/format/metascore';
   import { t } from '$presentation/i18n/locale';
   import { getAppState } from '$presentation/stores/appState.svelte';
   import Badge from './Badge.svelte';
   import GameCover from './GameCover.svelte';
+  import MissingMarks from './MissingMarks.svelte';
 
   interface Props {
     /** The ranked games of the view, in ranking order: the first three are shown */
@@ -45,7 +47,7 @@
       <li class={['flex w-56 min-w-0 flex-col', step.order]}>
         {#if row === null}
           <div
-            class="flex h-44 flex-col items-center justify-center gap-1.5 rounded-t-card border border-b-0 border-dashed border-line p-3 text-sm text-ink-muted"
+            class="flex h-52 flex-col items-center justify-center gap-1.5 rounded-t-card border border-b-0 border-dashed border-line p-3 text-sm text-ink-muted"
           >
             {t.ranking.podium.vacant}
           </div>
@@ -56,10 +58,13 @@
             onclick={() => onopen(row.game)}
             class="flex cursor-pointer flex-col items-center gap-1.5 rounded-t-card border border-b-0 border-line bg-panel p-3 text-center shadow-panel hover:border-accent"
           >
-            <GameCover url={row.game.coverUrl} title={row.game.title} class="h-24 w-40" />
+            <GameCover url={thumbnailUrl(row.game)} title={row.game.title} class="h-32 w-24" />
             <span class="w-full truncate font-semibold">{row.game.title}</span>
             <span class="flex flex-wrap items-center justify-center gap-1.5 text-xs text-ink-muted">
-              <span>{referenceLists.label('platforms', row.game.platformId) ?? t.common.notSet}</span>
+              {#if row.game.platformId !== null}
+                <span>{referenceLists.label('platforms', row.game.platformId) ?? t.common.notSet}</span>
+              {/if}
+              <MissingMarks game={row.game} />
               {#if row.game.metascore !== null}
                 <Badge tone={metascoreTone(row.game.metascore)}>{row.game.metascore}</Badge>
               {/if}
