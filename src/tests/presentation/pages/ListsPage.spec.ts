@@ -224,6 +224,9 @@ describe('Adding a game', () => {
     await fireEvent.click(screen.getByRole('button', { name: EN.addGame.search }));
     const picker = await screen.findByRole('dialog', { name: EN.metadata.pickerTitle('RAWG') });
     expect(within(picker).getByText(/1993-12-10/)).toBeTruthy();
+    // RAWG gives a banner only: the choice shows it in place of the cover
+    const images = within(picker).getAllByRole('img', { name: EN.lists.coverAlt('DOOM') });
+    expect(images.map((image) => image.getAttribute('src'))).toEqual(['https://media.rawg.io/1.jpg', 'https://media.rawg.io/2.jpg']);
     // Nothing used yet: the first step is still there, no sheet
     expect(screen.queryByRole('dialog', { name: EN.lists.addGame })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: EN.gameSheet.addTitle })).toBeNull();

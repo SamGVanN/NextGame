@@ -167,3 +167,14 @@ describe('filterGames input', () => {
     expect(() => filterGames(ranking(), { metascoreMin: '70' } as unknown as GameFilter)).toThrow(ValidationError);
   });
 });
+
+describe('filterGames, games without platform', () => {
+  it('finds them with null, alone or beside a platform', () => {
+    const all = [...games(), storedGame(6, { title: 'Outer Wilds', manualRank: rank(4), platformId: null })];
+    const view: Ranking = { ranked: rankGames(all), finished: all.filter((game) => game.status === 'finished') };
+    const titles = (filter: GameFilter) => new Set(filterGames(view, filter).ranked.map((entry) => entry.game.title));
+    expect(titles({ platformIds: [null] })).toEqual(new Set(['Outer Wilds']));
+    expect(titles({ platformIds: [null, PLATFORM_SWITCH] })).toEqual(new Set(['Hades', 'Outer Wilds']));
+    expect(titles({ platformIds: [PLATFORM_PC] }).has('Outer Wilds')).toBe(false);
+  });
+});
