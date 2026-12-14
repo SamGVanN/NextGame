@@ -100,29 +100,29 @@ directement le modèle final, pour un historique de migrations propre.
 
 ## Critères d'acceptation
 
-- [ ] `domain-model.md` décrit `bannerUrl`, `coverUrl` (jaquette seule) et `platformId`
+- [x] `domain-model.md` décrit `bannerUrl`, `coverUrl` (jaquette seule) et `platformId`
   facultatif ; `data-safety.md` décrit la version 2 du format et la conversion de la version 1 ;
   `api-providers.md` dit quelle image vient de quelle API.
-- [ ] Développement : la migration 3, appliquée à une base de la migration 2 qui contient des
+- [x] Développement : la migration 3, appliquée à une base de la migration 2 qui contient des
   jeux avec genres, range les images selon l'hôte, rend `platform_id` facultatif et **ne perd
   aucune ligne** de `games` ni de `game_genres` (test automatique, clés étrangères actives, dans
   une transaction comme le plugin SQL).
 - [ ] Livraison : la migration 3 est fusionnée dans la migration 1 ; le schéma créé est
   identique à celui des anciennes migrations 1, 2 et 3 (test automatique) ; il ne reste que deux
   migrations, et `cargo test` passe.
-- [ ] Un export de version 1 (dont `recette-20-jeux.json`) s'importe : images rangées selon
+- [x] Un export de version 1 (dont `recette-20-jeux.json`) s'importe : images rangées selon
   l'hôte. Un export de version 2 fait l'aller-retour sans perte, plateforme vide comprise.
-- [ ] Une recherche RAWG propose une bannière ; une recherche IGDB une jaquette et une bannière
+- [x] Une recherche RAWG propose une bannière ; une recherche IGDB une jaquette et une bannière
   quand IGDB en a une ; chaque image se remplit si elle est vide et ne se remplace que cochée
   (tests des fournisseurs et de `pickEnrichment`).
-- [ ] La fiche montre la bannière et la jaquette ; les cartes, le podium et le choix d'un
+- [x] La fiche montre la bannière et la jaquette ; les cartes, le podium et le choix d'un
   candidat montrent la jaquette, ou la bannière à défaut, ou l'initiale (tests des composants).
-- [ ] « Got it » ouvre le menu des sources actives ; un choix place le jeu en tête des possédés
+- [x] « Got it » ouvre le menu des sources actives ; un choix place le jeu en tête des possédés
   avec cette source, en un enregistrement ; fermer le menu ne change rien ; un échec s'affiche
   sans message de succès (tests du use case, du store et de la page Lists).
-- [ ] Un jeu s'ajoute et s'enregistre sans plateforme ; le filtre « No platform » le trouve
+- [x] Un jeu s'ajoute et s'enregistre sans plateforme ; le filtre « No platform » le trouve
   (tests du domaine, du use case, du filtre et de la page Ranking).
-- [ ] Plateforme manquante et source manquante (jeu possédé) sont signalées dans la fiche et sur
+- [x] Plateforme manquante et source manquante (jeu possédé) sont signalées dans la fiche et sur
   les cartes, et nulle part ailleurs (une source vide n'est pas signalée sur un jeu de la liste
   de souhaits).
 - [ ] Les scénarios de la phase 10 sont écrits dans le [guide de recette](../phase-09-recette/GUIDE.md)

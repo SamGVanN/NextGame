@@ -2,7 +2,11 @@
 
 ## Résumé
 
-En cours depuis le 2026-12-14. PRD écrit et plan validé par le propriétaire.
+En cours depuis le 2026-12-14. Le code de la phase est écrit et testé : bannière et jaquette
+(domaine, migration 3, format d'export 2, API, interface), plateforme facultative, champs
+manquants signalés, « Got it » avec son menu des sources. Les scénarios R10 sont dans le guide
+de recette. Restent : la fusion de la migration 3 dans la migration 1, puis la recette sur
+l'application installée.
 
 ## Décisions du plan (validées par le propriétaire, 2026-12-14)
 
@@ -30,11 +34,63 @@ En cours depuis le 2026-12-14. PRD écrit et plan validé par le propriétaire.
 
 ## Critères d'acceptation
 
-Aucun vérifié pour l'instant.
+- [x] Documentation — `domain-model.md` (champs `bannerUrl`, `coverUrl` et `platformId`,
+  signalement), `data-safety.md` (tableau des versions du format, conversion 1 → 2),
+  `api-providers.md` (images de RAWG et d'IGDB) : commit f255a6e.
+- [x] Développement de la migration 3 — `migration-phase10.spec.ts` : base de la migration 2
+  avec 4 jeux et 3 lignes de genres, clés étrangères actives, migration dans `BEGIN`/`COMMIT` ;
+  jeux et genres identiques, autres champs inchangés, images rangées selon l'hôte (une URL qui
+  contient `media.rawg.io` sans commencer par `https://media.rawg.io/` reste la jaquette),
+  plateforme vide acceptée, plateforme inconnue refusée, suppression en cascade toujours
+  active, aucune table de travail restante. Le premier test établit le fait de départ : dans
+  une transaction, `PRAGMA foreign_keys=OFF` laisse les clés étrangères à 1.
+  **Contre-épreuve** : sans la mise de côté de `game_genres`, 2 tests échouent (« keeps every
+  game and every genre », « still removes the genres ») ; migration remise ensuite.
+- [x] Format d'export — `backup-schema.spec.ts` : un fichier de version 1 est converti (image
+  RAWG → bannière ; IGDB, autre URL ou vide → jaquette ; autres champs identiques ;
+  plateforme toujours exigée en version 1), version 3 refusée avec « reads up to 2 ». Aller-
+  retour en version 2 sans perte avec `fullLibrary` (deux images, un jeu sans plateforme).
+  `recette-data.spec.ts` lit toujours `recette-20-jeux.json` (version 1).
+- [x] Images des API — `rawg-provider.spec.ts` (`background_image` → bannière, jaquette vide),
+  `igdb-provider.spec.ts` (jaquette ; bannière du 1ᵉʳ artwork, sinon de la 1ʳᵉ capture, sinon
+  vide ; requête avec `artworks.image_id` et `screenshots.image_id`), `enrichment.spec.ts` et
+  `metadata.spec.ts` (chaque image remplie si vide, remplacée seulement si cochée).
+  Limite : les réponses IGDB enregistrées (`fixtures/igdb`) datent d'avant ces champs ; la
+  bannière d'IGDB est testée sur une réponse écrite à la main, et sera vue en vrai en R10-2.
+- [x] Affichage des images — `GameSheet.spec.ts` (bannière et jaquette dans la fiche ; bandeau
+  uni sans bannière ; carte : jaquette, sinon bannière), `ListsPage.spec.ts` (choix d'un
+  candidat RAWG : sa bannière), `RankingPage.spec.ts` (podium : jaquette, sinon bannière,
+  sinon l'initiale).
+- [x] « Got it » — `rank-order.spec.ts`, `setOwned.spec.ts` (source donnée en un
+  enregistrement ; source archivée, inconnue, ou pour un jeu qui ne devient pas possédé :
+  refus, rien d'enregistré), `ListsPage.spec.ts` (menu des seules sources actives puis « No
+  source yet », focus sur la 1ʳᵉ entrée ; Échap et clic à côté ne changent rien, le focus
+  revient au bouton ; source choisie et message qui la nomme, jeu classé ou terminé ; sans
+  source ; échec affiché sans message de succès).
+- [x] Plateforme facultative — `game.spec.ts`, `snapshot.spec.ts`, `addGame.spec.ts`,
+  `gameForm.spec.ts` (seul le titre est exigé ; vider la plateforme est un changement),
+  `filterGames.spec.ts` (`null` trouve les jeux sans plateforme, seul ou avec une autre),
+  `ListsPage.spec.ts` (ajout sans plateforme), `GameSheet.spec.ts` (enregistrement sans
+  plateforme), `RankingPage.spec.ts` (filtre « No platform »).
+- [x] Champs manquants signalés — `GameSheet.spec.ts` (« Not set yet » sous « Platform », lié par
+  `aria-describedby` ; sous « Source » pour un jeu possédé seulement, et plus dès qu'une source
+  est choisie), `ListsPage.spec.ts` (marques « No platform » et « No source » ; aucune sur une
+  carte complète ni sur la liste de souhaits), `RankingPage.spec.ts` (marques sur le podium,
+  aucune dans le tableau).
+- [ ] Livraison : fusion de la migration 3 dans la migration 1 — à faire.
+- [ ] Recette des scénarios R10 sur l'application installée — à faire, après la fusion.
+- [ ] `npm run check`, `npm run test:coverage` et `cargo test` à la clôture — passent à ce stade
+  (voir Vérifications), à refaire après la fusion.
 
 ## Écarts avec le PRD
 
-Aucun pour l'instant.
+- La migration générée par drizzle-kit était fausse sur deux points, en plus du risque prévu :
+  son `INSERT … SELECT` lisait `banner_url` dans l'ancienne table, où la colonne n'existe pas
+  encore ; et elle comptait sur `PRAGMA foreign_keys=OFF`. Réécrite à la main ; les `PRAGMA`
+  sont retirés, puisqu'ils ne font rien sous sqlx et cacheraient le problème dans les tests
+  (better-sqlite3 applique les migrations hors transaction).
+- Les scénarios R05-1, R05-3, R05-4, R07-1, R07-5 et R07-9 du guide décrivaient l'ancien
+  comportement ; ils sont révisés (mention « révisé en phase 10 »).
 
 ## Vérifications
 
@@ -42,6 +98,14 @@ Aucun pour l'instant.
 
 - `npm run check` (PowerShell) : typecheck sans erreur ni avertissement (1503 fichiers) ;
   74 fichiers de test, 949 tests passés.
+
+### Code de la phase, 2026-12-14 (commit 1374120 et tests suivants)
+
+- `npm run check` (PowerShell) : typecheck sans erreur ni avertissement (1509 fichiers) ;
+  75 fichiers de test, 985 tests passés.
+- `npm run test:coverage` : 100 % (1245 instructions, 651 branches, 490 fonctions,
+  1063 lignes).
+- `cargo test` : 5 passés (la migration 3 est embarquée dans `migrations.rs`).
 
 ## Suites
 

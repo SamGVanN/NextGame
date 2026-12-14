@@ -4,6 +4,9 @@ Joué par le propriétaire du projet en phase 09, sur l'application installée s
 contraire. Pour chaque scénario, noter dans le `LOG.md` de la phase 09 : conforme, ou
 l'anomalie constatée (ce qui a été fait, ce qui était attendu, ce qui s'est passé).
 
+La phase 10 ajoute sa section à la fin, jouée en phase 10 (résultats dans son `LOG.md`), et
+révise les scénarios des phases 05 et 07 qu'elle change (mention « révisé en phase 10 »).
+
 ## Avant de commencer
 
 - **Mettre les données réelles à l'abri** : fermer NextGame et copier le dossier
@@ -126,12 +129,13 @@ version de débogage (voir « Avant de commencer ») ; de même pour R05-2.
 Attendu : sous le bouton, « RAWG accepted the keys. » ; la recherche aboutit en quelques secondes,
 sans erreur CORS ni « url not allowed » dans la console (F12). « Hollow Knight » est le seul
 résultat de ce titre : il est retenu sans fenêtre de choix, et la fiche « New game » s'ouvre
-remplie (titre, Metascore, URL de la jaquette, date, RAWG id). La jaquette s'affiche en grand
-(environ 256 × 160 px), entière, sans recadrage (ajout de la phase 09). Fermer par « Cancel ».
+remplie (titre, Metascore, URL de la bannière, date, RAWG id). La bannière s'affiche en haut de
+la fiche, sur toute sa largeur ; la jaquette posée dessus montre l'initiale, car RAWG n'a pas
+d'image en portrait (révisé en phase 10). Fermer par « Cancel ».
 
 3. Rechercher de même « Doom », puis « witcher 3 ».
 
-Attendu : une fenêtre « Choose the game on RAWG » liste les candidats (titre, date, jaquette,
+Attendu : une fenêtre « Choose the game on RAWG » liste les candidats (titre, date, image,
 plateformes) ; rien n'est appliqué avant qu'on en choisisse un. « Doom » a plusieurs jeux de ce titre, « witcher 3 »
 aucun jeu de ce titre exact.
 
@@ -151,14 +155,14 @@ jamais la clé.
 ### R05-3 Application d'un candidat : seuls les champs vides
 
 1. « Add a game », « Hollow Knight », « Enter by hand » ; choisir une plateforme, un Metascore
-   de 50, pas de jaquette ; « Save ».
+   de 50, pas d'image ; « Save ».
 2. Ouvrir sa fiche, « Search RAWG » (« Hollow Knight » est retenu sans fenêtre de choix). La
    fenêtre de revue montre, champ par champ, la valeur actuelle et la valeur proposée.
    « Apply » sans rien cocher.
 3. Recommencer en cochant « Replace » sur la ligne « Metascore ».
 
 Attendu : 2. la ligne Metascore propose « Replace », les champs vides disent « Filled » ;
-après « Apply », la jaquette, la date et le RAWG id sont remplis, le Metascore reste 50 ;
+après « Apply », la bannière, la date et le RAWG id sont remplis, le Metascore reste 50 ;
 3. le Metascore prend la valeur de RAWG. Le titre n'est jamais modifié.
 
 ### R05-4 Complément IGDB et renouvellement du jeton
@@ -169,8 +173,9 @@ après « Apply », la jaquette, la date et le RAWG id sont remplis, le Metascor
 3. Fermer NextGame, ouvrir `%APPDATA%\com.nextgame.app\settings.json`, changer la date
    `expiresAt` du jeton en une date passée, enregistrer, relancer et refaire l'étape 2.
 
-Attendu : 1. « IGDB accepted the keys. » ; 2. l'identifiant IGDB est rempli, rien de ce que RAWG a rempli ne
-change ; 3. la recherche marche, et `expiresAt` porte une nouvelle date (environ 60 jours plus
+Attendu : 1. « IGDB accepted the keys. » ; 2. l'identifiant IGDB et la jaquette sont remplis
+(révisé en phase 10 : la jaquette vient d'IGDB), rien de ce que RAWG a rempli ne change, la
+bannière comprise ; 3. la recherche marche, et `expiresAt` porte une nouvelle date (environ 60 jours plus
 tard). `settings.json` contient les clés en clair, comme l'annonce la page Settings.
 
 ## Phase 06 — Fondations UI
@@ -240,7 +245,8 @@ Attendu sur « Lists » :
 - chaque carte montre le rang, une jaquette (ici l'initiale du titre : les jeux de test n'en
   ont pas), le titre, la plateforme, le statut, le Metascore coloré et la durée Main + Extra
   (« Hades » : `40 h`) ;
-- « Halo Infinite » affiche la plateforme « Xbox », bien qu'archivée ;
+- « Halo Infinite » affiche la plateforme « Xbox », bien qu'archivée, et la marque « No source »
+  (possédé, sans source) ; aucune autre carte n'a de marque (révisé en phase 10) ;
 - un clic sur une carte ouvre sa fiche ; un clic sur « Finished and abandoned (3) » déplie
   Portal 2, The Witcher 3 et Anthem, sans rang ;
 - « Data from RAWG », en bas de page, ouvre https://rawg.io/ dans le navigateur.
@@ -295,8 +301,8 @@ un filtre actif ; on note « position globale / position dans la vue ».
 | Source Steam + « Show finished » | les trois jeux classés ci-dessus, et Portal 2 dans la section des terminés |
 
 Attendu aussi : le filtre Source propose « No source » et les dix sources du fichier (aucune
-n'est archivée) ; le filtre Platform propose « Xbox (archived) », encore utilisée par Halo
-Infinite ; une combinaison sans résultat affiche « No game matches these filters ».
+n'est archivée) ; le filtre Platform propose « No platform » (révisé en phase 10), puis
+« Xbox (archived) », encore utilisée par Halo Infinite ; une combinaison sans résultat affiche « No game matches these filters ».
 
 ### R07-5 Ajout d'un jeu
 
@@ -306,7 +312,8 @@ Infinite ; une combinaison sans résultat affiche « No game matches these filte
 4. « Add a game », « Jeu de test », « Enter by hand » ; « List » : « Wish list ».
 
 Attendu : 1. la fenêtre de choix liste plusieurs DOOM ; la fiche s'ouvre remplie avec celui
-choisi (date 2016) ; 2. « Save » est grisé, « Fill in the title and the platform to save. » ;
+choisi (date 2016) ; 2. « Save » reste actif : la plateforme est facultative ; « Platform »
+est encadré, avec « Not set yet » (révisé en phase 10, voir R10-3) ;
 3. DOOM apparaît à la fin de **Owned**, un message confirme l'ajout ; 4. le champ « Source »
 est grisé (« Only an owned game has a source. »).
 
@@ -343,9 +350,11 @@ Attendu : 1. le jeu est toujours là, la fiche reste ouverte ; 2. la fiche se fe
 Ajouté en phase 09 (changement de périmètre). Données de R07-0, réimportées au besoin.
 
 1. Sur « Lists », vérifier les cartes de **Owned**, puis cliquer « Got it » sur « Outer Wilds »
-   (3ᵉ de **Wish list**).
+   (3ᵉ de **Wish list**), puis « No source yet » dans le menu (révisé en phase 10 : le menu des
+   sources est vérifié par R10-5).
 2. Ouvrir « Outer Wilds ».
-3. Déplier « Finished and abandoned (1) » sous **Wish list**, « Got it » sur « Cyberpunk 2077 ».
+3. Déplier « Finished and abandoned (1) » sous **Wish list**, « Got it » sur « Cyberpunk 2077 »,
+   puis « No source yet ».
 4. Ouvrir « Baldur's Gate 3 », « List » : « Owned », « Save ».
 5. Fermer NextGame, le relancer.
 
@@ -500,3 +509,106 @@ Attendu : la section « About » affiche « Version 0.1.0 » (la version de `tau
 « Data from RAWG » ouvre https://rawg.io/ dans le navigateur.
 
 Ensuite : remettre les données réelles (voir « Avant de commencer »).
+
+## Phase 10 — Bannière, jaquette et champs à compléter
+
+Joués en phase 10, sur l'application installée **après la fusion des migrations** (voir le
+[PRD de la phase 10](../phase-10-banner-and-fields/PRD.md#migrations--développement-puis-livraison)).
+La nouvelle version ne peut pas ouvrir la base actuelle : R10-0 se fait **avant** de
+l'installer, et R10-7 remet les vraies données à la fin. Les autres scénarios partent de
+`recette-20-jeux.json`, un fichier de version 1 : son import vérifie aussi la conversion.
+
+### R10-0 Préparation, avant d'installer la nouvelle version
+
+1. Dans la version installée (0.1.0), page « Settings », « Export… » : enregistrer
+   `nextgame-avant-phase-10.json` hors du dossier de l'application. Noter le nombre de jeux de
+   chaque liste (« Lists ») et quelques genres d'un jeu.
+2. Fermer NextGame. Copier `%APPDATA%\com.nextgame.app` en entier à l'abri (ses empreintes
+   sont notées dans le `LOG.md`).
+3. Déplacer `nextgame.db`, `nextgame.db-shm` et `nextgame.db-wal` hors de
+   `%APPDATA%\com.nextgame.app` (sans les supprimer).
+4. Installer la nouvelle version (`-setup.exe`), la lancer.
+5. Importer `recette-20-jeux.json` (page « Settings », « Import… »).
+
+Attendu : 4. NextGame s'ouvre sur des listes vides (bibliothèque neuve) ; 5. les données de
+R07-0. Si l'étape 3 est oubliée, NextGame ne s'ouvre pas (« NextGame could not open its
+library. ») : fermer, faire l'étape 3, relancer.
+
+### R10-1 Bannière de RAWG
+
+1. « Add a game », « Hollow Knight », « Search RAWG ».
+2. Choisir « PC », « Save ». Regarder sa carte dans **Owned**, puis le podium (« Ranking »).
+
+Attendu : 1. la fiche montre la bannière de RAWG en haut, sur toute la largeur ; la jaquette
+posée dessus, en bas à gauche, montre l'initiale « H » ; « Banner URL (landscape) » est rempli,
+« Cover URL (portrait) » vide ; 2. la carte montre la bannière, recadrée ; sur le podium,
+« Hollow Knight » n'y figure que s'il est dans les trois premiers (sinon, rien à vérifier ici).
+
+### R10-2 Jaquette et bannière d'IGDB
+
+1. Ouvrir « Hollow Knight », « Complete from IGDB », choisir le bon résultat.
+2. « Apply » sans rien cocher.
+3. Recommencer, en cochant « Replace » sur « Banner URL (landscape) ».
+4. Page « Ranking » : glisser « Hollow Knight » en tête du classement s'il n'y est pas.
+
+Attendu : 1. la revue montre « Cover URL (portrait) » à remplir (« Filled ») et « Banner URL
+(landscape) » avec « Replace », non coché ; 2. la jaquette d'IGDB, en portrait, apparaît posée
+sur la bannière, qui ne change pas ; la carte montre maintenant la jaquette ; 3. la bannière
+devient une image d'IGDB (un artwork, ou à défaut une capture d'écran) ; 4. le podium montre la
+jaquette, dans un cadre en portrait.
+
+### R10-3 Plateforme facultative
+
+1. « Add a game », « Jeu sans plateforme », « Enter by hand », « List » : « Wish list ».
+   « Save » sans choisir de plateforme.
+2. Page « Ranking », filtre « Platform » : « No platform ».
+3. Ouvrir « Jeu sans plateforme », choisir « PC », « Save ».
+
+Attendu : 1. « Platform » est encadré, avec « Not set yet » ; « Save » est actif ; le jeu
+arrive en fin de **Wish list**, sa carte porte la marque « No platform » ; 2. seul « Jeu sans
+plateforme » reste ; 3. « Not set yet » disparaît dès le choix ; la marque disparaît de la
+carte.
+
+### R10-4 Source manquante
+
+1. Ouvrir « Halo Infinite » (possédé, sans source), puis « Outer Wilds » (wish list).
+2. Dans « Halo Infinite », choisir la source « GOG », « Save ».
+
+Attendu : 1. « Halo Infinite » : « Source » est encadré, avec « Not set yet » ; « Outer
+Wilds » : « Source » est grisé, sans « Not set yet » ; 2. la marque « No source » disparaît de
+la carte de « Halo Infinite ».
+
+### R10-5 « Got it » demande la source
+
+1. « Got it » sur « Outer Wilds » ; appuyer sur Échap.
+2. « Got it » sur « Outer Wilds » ; cliquer à côté du menu.
+3. « Got it » sur « Outer Wilds », puis « Steam ».
+4. « Got it » sur « Factorio », puis « No source yet ».
+
+Attendu : 1. un menu s'ouvre sous le bouton : les sources actives (« Amazon Games » à
+« Uplay »), puis « No source yet » ; les flèches haut et bas passent d'une entrée à l'autre ;
+Échap ferme le menu, rien ne bouge ; 2. le menu se ferme, rien ne bouge ; 3. « Outer Wilds »
+passe en tête de **Owned**, le message « Outer Wilds moved to the top of Owned, from Steam. »,
+aucune marque sur sa carte, sa fiche a « Steam » ; 4. « Factorio » passe en tête de **Owned**
+avec « Factorio moved to the top of Owned. Open it to set its source. » et la marque « No
+source ».
+
+### R10-6 Export et import en version 2
+
+1. « Settings », « Export… » : `recette-phase-10.json`.
+2. Importer ce fichier.
+3. Fermer NextGame, le relancer.
+
+Attendu : 1. le fichier commence par `"version": 2` ; « Hollow Knight » y a `coverUrl` et
+`bannerUrl`, « Jeu sans plateforme » (s'il n'a pas reçu de plateforme) `"platformId": null` ;
+2. et 3. les listes, les images et les marques sont les mêmes qu'avant.
+
+### R10-7 Remise en place des vraies données
+
+1. Importer `nextgame-avant-phase-10.json` (R10-0).
+2. Comparer avec les notes de R10-0 ; ouvrir quelques jeux qui avaient une image.
+
+Attendu : 1. l'import est accepté (fichier de version 1, converti) ; 2. même nombre de jeux
+dans chaque liste, même ordre, mêmes genres ; une image de RAWG est devenue la bannière, une
+image d'IGDB est restée la jaquette. Les sauvegardes automatiques créées pendant la recette
+restent dans `backups\` ; elles peuvent être supprimées à la main.
