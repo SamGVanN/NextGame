@@ -15,8 +15,11 @@ métadonnées : l'appliquer n'appelle pas le réseau.
 
 | Fournisseur | Rôle | Obligatoire | Fournit |
 |---|---|---|---|
-| RAWG | Recherche, découverte et ajout d'un jeu (`searchMetadata`) | Non, mais recommandé | Metascore, jaquette, date de sortie, état TBA, `rawgId` |
-| IGDB | Complément d'un jeu existant, par une action manuelle (`searchIgdbMetadata`) | Non | Jaquette et date de sortie quand RAWG ne les a pas, `igdbId` |
+| RAWG | Recherche, découverte et ajout d'un jeu (`searchMetadata`) | Non, mais recommandé | Metascore, bannière, date de sortie, état TBA, `rawgId` |
+| IGDB | Complément d'un jeu existant, par une action manuelle (`searchIgdbMetadata`) | Non | Jaquette, bannière et date de sortie quand RAWG ne les a pas, `igdbId` |
+
+Images (phase 10) : la **bannière** est en paysage (`bannerUrl`), la **jaquette** en portrait
+(`coverUrl`). RAWG n'a pas d'image en portrait : sa seule image va dans la bannière.
 
 Sans clé ni connexion, l'application reste entièrement utilisable : tout se saisit à la main.
 Les durées (Main, Main + Extra, Completionist) se saisissent toujours à la main : voir
@@ -43,7 +46,8 @@ Les durées (Main, Main + Extra, Completionist) se saisissent toujours à la mai
 - La clé passe **dans l'URL**, pas dans un en-tête. RAWG la répète dans le champ `next` de ses
   réponses : le script d'enregistrement des fixtures la remplace.
 - Champs utilisés : `id`, `name`, `released`, `tba` (propose l'état de sortie `tba`),
-  `background_image`, `metacritic`, et `platforms[].platform.name` pour l'affichage seulement.
+  `background_image` (la bannière), `metacritic`, et `platforms[].platform.name` pour
+  l'affichage seulement.
 - Une réponse 401 ou 403 est une clé refusée (constaté : 401 « The API key is not found »).
 - La recherche est approximative : une phrase sans rapport renvoie quand même des jeux (essai
   du 2026-12-12 : 46 806 résultats). `search_exact=true` peut répondre vide, mais classe moins
@@ -67,10 +71,14 @@ Les durées (Main, Main + Extra, Completionist) se saisissent toujours à la mai
   Changer le Client ID ou le Client Secret dans les paramètres efface le jeton.
 - Requêtes : `POST https://api.igdb.com/v4/games` avec les en-têtes `Client-ID` et
   `Authorization: Bearer <jeton>`, corps en syntaxe Apicalypse
-  (`search "<titre>"; fields name, first_release_date, cover.image_id, platforms.name; limit 10;`).
+  (`search "<titre>"; fields name, first_release_date, cover.image_id, artworks.image_id,
+  screenshots.image_id, platforms.name; limit 10;`).
   Les guillemets et barres obliques inverses du titre deviennent des espaces.
 - `first_release_date` est un timestamp Unix en secondes. Jaquette :
-  `https://images.igdb.com/igdb/image/upload/t_cover_big/<image_id>.jpg`.
+  `https://images.igdb.com/igdb/image/upload/t_cover_big/<image_id>.jpg`. Bannière : le premier
+  `artworks`, à défaut la première `screenshots`, en
+  `https://images.igdb.com/igdb/image/upload/t_screenshot_big/<image_id>.jpg` ; sans l'un ni
+  l'autre, pas de bannière.
 - IGDB n'a pas de Metascore. Limite : 4 requêtes par seconde ; une recherche n'en fait qu'une,
   plus le jeton s'il faut le renouveler.
 

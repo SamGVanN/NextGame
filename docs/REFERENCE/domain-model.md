@@ -19,7 +19,7 @@ ni de bibliothèque externe (Zod compris). Voir [architecture.md](./architecture
 | `title` | `string` | oui | Espaces de début et de fin retirés, non vide |
 | `owned` | `boolean` | oui | `true` = possédé, `false` = liste de souhaits |
 | `manualRank` | `ManualRank \| null` | oui | Entier ≥ 1. **`null` si et seulement si le jeu n'est pas classable** (voir [Statut et classement](#statut-et-classement)) |
-| `platformId` | `string` | oui | UUID v4 d'une entrée de la liste **Plateformes** |
+| `platformId` | `string \| null` | non | UUID v4 d'une entrée de la liste **Plateformes**. `null` : plateforme pas encore choisie (facultative depuis la phase 10) |
 | `sourceId` | `string \| null` | non | UUID v4 d'une entrée de la liste **Sources**. Doit être `null` si `owned = false` |
 | `genreIds` | `string[]` | oui | UUID v4 d'entrées de la liste **Genres**. Un doublon est refusé. Peut être vide |
 | `gameModes` | `GameMode[]` | oui | Un doublon est refusé. Peut être vide |
@@ -32,12 +32,22 @@ ni de bibliothèque externe (Zod compris). Voir [architecture.md](./architecture
 | `rating` | `PersonalRating \| null` | non | Note personnelle 0–10, par pas de 0,5 |
 | `timePlayed` | `Minutes \| null` | non | Temps réellement passé sur le jeu |
 | `notes` | `string` | oui | Texte libre, `''` par défaut |
-| `coverUrl` | `string \| null` | non | URL de la jaquette (RAWG ou IGDB). Format non vérifié |
+| `coverUrl` | `string \| null` | non | URL de la **jaquette**, image en portrait (IGDB). Format non vérifié |
+| `bannerUrl` | `string \| null` | non | URL de la **bannière**, image en paysage (RAWG ou IGDB). Format non vérifié (ajouté en phase 10) |
 | `releaseDate` | `string \| null` | non | Date ISO `YYYY-MM-DD` qui existe au calendrier (`2025-02-30` refusé) |
 | `rawgId` | `number \| null` | non | Identifiant RAWG, pour réinterroger l'API. Entier ≥ 1 |
 | `igdbId` | `number \| null` | non | Identifiant IGDB. Entier ≥ 1 |
 | `createdAt` | `Date` | oui | |
 | `updatedAt` | `Date` | oui | |
+
+Les deux images ont chacune leur rôle (phase 10) : la fiche montre la bannière en haut et la
+jaquette posée dessus ; les cartes et le podium montrent la jaquette, ou la bannière à défaut.
+Avant la phase 10, un seul champ `coverUrl` recevait l'une ou l'autre : la migration de la base
+et la conversion des exports de version 1 rangent une URL de `https://media.rawg.io/` dans
+`bannerUrl` et laissent les autres dans `coverUrl`.
+
+Un champ à compléter est signalé dans la fiche et sur les cartes : la plateforme quand elle est
+`null`, la source quand le jeu est possédé et que `sourceId` est `null`.
 
 Un doublon dans `genreIds` ou `gameModes` est une erreur : `createGame()` le refuse au lieu de
 le retirer sans rien dire. L'existence des entrées référencées n'est pas vérifiée par le
@@ -161,7 +171,9 @@ Insérées à la création de la base (phase 02). Ce sont les listes du classeur
   qui passe dans les possédés arrive **en tête** (un jeu qu'on vient d'acheter est un jeu à
   jouer bientôt) ; un jeu classable qui passe dans la liste de souhaits arrive **à la fin**. La
   règle est la même depuis la fiche et depuis le bouton « Got it » des cartes de la liste de
-  souhaits (révision du 2026-12-13, phase 09).
+  souhaits (révision du 2026-12-13, phase 09). « Got it » donne en même temps la source choisie
+  dans son menu, ou aucune (phase 10) ; un jeu qui passe dans la liste de souhaits perd sa
+  source.
 
 L'algorithme de classement est décrit dans [ranking-rules.md](./ranking-rules.md).
 

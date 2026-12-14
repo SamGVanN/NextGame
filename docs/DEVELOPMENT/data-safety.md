@@ -29,7 +29,7 @@ Les sauvegardes contiennent des données personnelles : elles ne sont jamais com
 ```json
 {
   "format": "nextgame-backup",
-  "version": 1,
+  "version": 2,
   "exportedAt": "2026-12-12T10:00:00.000Z",
   "appVersion": "0.1.0",
   "data": {
@@ -55,6 +55,11 @@ Les sauvegardes contiennent des données personnelles : elles ne sont jamais com
 - À l'import : version supérieure à celle que l'app connaît → refus avec un message
   (« Ce fichier vient d'une version plus récente de NextGame ») ; version inférieure → conversion
   par une fonction de migration testée.
+
+| Version | Depuis | Changement | Conversion depuis la version précédente |
+|---|---|---|---|
+| 1 | phase 04 | Format d'origine | — |
+| 2 | phase 10 | Champ `bannerUrl` ; `platformId` peut être `null` | Un `coverUrl` qui commence par `https://media.rawg.io/` passe dans `bannerUrl` (le `coverUrl` devient `null`) ; sinon `bannerUrl` vaut `null`. Même règle que la migration de la base |
 
 ## Import et restauration
 
