@@ -1,10 +1,9 @@
-# PRD — Phase 12 : Synchronisation entre machines (brouillon)
+# PRD — Phase 12 : Synchronisation entre machines
 
-> **Brouillon, non validé.** La synchronisation est hors v1
-> ([project.md](../../REFERENCE/project.md#fonctionnalités-v1)) : cette phase est un changement
-> de périmètre du projet. Ses questions ont toutes été tranchées par le propriétaire le
-> 2026-12-22 ; elle ne démarre qu'une fois ce PRD relu et validé dans son ensemble. Le PRD est
-> figé à ce moment-là.
+> PRD validé par le propriétaire le 2026-12-22. La synchronisation, hors v1 jusque-là
+> ([project.md](../../REFERENCE/project.md#fonctionnalités-v1)), entre dans le périmètre du
+> projet avec cette phase ; `project.md` est mis à jour pendant la phase (voir « Critères
+> d'acceptation »).
 
 ## Objectif
 
