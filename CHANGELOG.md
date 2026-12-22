@@ -14,7 +14,9 @@ Règles (détail dans le skill [update-changelog](.claude/skills/update-changelo
 
 ## Non publié
 
-Première version publiée de NextGame (les versions 0.1.0 et 0.2.0 n'ont jamais quitté le
+## v0.3.0 — 2026-12-23
+
+Première version publiée de NextGame (les versions précédentes n'ont jamais quitté le
 brouillon). NextGame remplace un classeur Excel de backlog de jeux vidéo et répond à une
 question : **à quoi jouer ensuite ?** Tout reste sur votre ordinateur, sans compte ni cloud.
 
@@ -32,8 +34,12 @@ question : **à quoi jouer ensuite ?** Tout reste sur votre ordinateur, sans com
 
 ### La fiche d'un jeu
 
+- Un jeu s'ajoute à partir de son titre, cherché sur RAWG pour remplir ses informations ou
+  gardé tel quel. Seul le titre est obligatoire : le reste se complète plus tard, et la fiche
+  signale une plateforme manquante, ou la source manquante d'un jeu possédé.
 - Tous les champs d'un jeu : liste, plateforme, source, genres, modes de jeu, statut, Metascore,
   durées HowLongToBeat, note personnelle, temps passé, notes, jaquette, bannière, date de sortie.
+- Un jeu se supprime depuis sa fiche, après confirmation.
 - Un lien ouvre la recherche du titre sur HowLongToBeat, pour y relever les durées.
 - **Un jeu n'est suivi qu'une fois** : un doublon (même titre, ou même identifiant RAWG ou
   IGDB) est signalé dès la saisie et ne peut pas être enregistré.
@@ -44,7 +50,7 @@ question : **à quoi jouer ensuite ?** Tout reste sur votre ordinateur, sans com
   des trois premiers.
 - Filtres par source, statut, état de sortie, plateforme, Metascore, mode de jeu, genre et
   titre. Le podium dit quand il ne porte que sur les jeux filtrés.
-- **Nouveau** : le tableau se trie par colonne (titre, possession, Metascore, durées) sans
+- Le tableau se trie par colonne (titre, possession, Metascore, durées) sans
   changer le classement ; un bandeau le signale et ramène à l'ordre du classement. Chaque ligne
   montre sa place dans la vue et sa position dans le classement entier.
 
@@ -52,21 +58,32 @@ question : **à quoi jouer ensuite ?** Tout reste sur votre ordinateur, sans com
 
 - Recherche des métadonnées d'un jeu sur RAWG et IGDB. Avant d'appliquer, vous voyez chaque
   champ, sa valeur actuelle et la valeur proposée ; rien n'est remplacé sans votre accord.
-- **Nouveau** : les champs vides de toute la bibliothèque se complètent d'un coup depuis RAWG
+- Les champs vides de toute la bibliothèque se complètent d'un coup depuis RAWG
   ou IGDB (menu *Manage*), après une sauvegarde automatique. Les jeux ambigus vous sont
-  présentés un par un, et un bilan liste ceux qui restent à compléter à la main.
-- Les clés d'API se saisissent et se testent dans *Settings*.
+  présentés un par un, et un bilan liste ceux qui restent à compléter à la main. Un résultat
+  qui est déjà un autre jeu de la bibliothèque n'est jamais proposé : le jeu reste à compléter
+  à la main, et le bilan nomme le jeu qui a ce résultat.
+- Les clés d'API se saisissent et se testent dans *Settings*. Sans elles, ou sans Internet,
+  tout le reste de l'application fonctionne : les informations se saisissent à la main.
+
+### Plateformes, sources et genres
+
+- Trois listes de valeurs à vous, livrées avec celles du classeur Excel : une valeur s'ajoute,
+  se renomme (pour tous les jeux qui l'utilisent) et se range par glisser-déposer.
+- Une valeur ne se supprime jamais : elle s'archive, n'est plus proposée pour un nouveau choix
+  et reste sur les jeux qui l'utilisent.
 
 ### Données et sauvegardes
 
-- Export et import de toute la bibliothèque.
+- Export et import de toute la bibliothèque. Un export d'une version plus ancienne de NextGame
+  reste importable.
 - Sauvegarde automatique avant chaque import, restauration ou remplissage en masse ; les 30
   plus récentes se restaurent depuis *Settings*.
 - La base est copiée avant chaque mise à jour de sa structure par une nouvelle version.
 
 ### Mises à jour
 
-- **Nouveau** : *Settings > About > Check for updates* cherche une version plus récente parmi
+- *Settings > About > Check for updates* cherche une version plus récente parmi
   les releases GitHub de NextGame, et l'installe sur demande : sauvegarde automatique de la
   bibliothèque, téléchargement, installation, redémarrage.
 - Une case, décochée par défaut, fait cette recherche à chaque démarrage, sans le ralentir.
