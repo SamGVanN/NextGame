@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  appendGame,
+  insertGame,
   changeOwned,
   changeStatus,
   moveGame,
@@ -63,38 +63,48 @@ function byId(games: readonly Game[], n: number): Game {
   return found;
 }
 
-describe('appendGame', () => {
-  it('puts a new rankable game at the end of its list, whatever rank it was created with', () => {
-    const result = appendGame(collection(), game(4, { manualRank: rank(1) }), NOW);
+describe('insertGame', () => {
+  it('puts a new rankable owned game at the end of the owned games, whatever rank it was created with', () => {
+    const result = insertGame(collection(), game(4, { manualRank: rank(1) }), NOW);
     expect(listOf(result, true)).toEqual([id(1), id(2), id(3), id(4)]);
     expect(listOf(result, false)).toEqual([id(11), id(12)]);
     expectContiguous(result);
   });
 
-  it('puts a new wish-list game at the end of the wish list', () => {
-    const result = appendGame(collection(), game(13, { owned: false }), NOW);
-    expect(listOf(result, false)).toEqual([id(11), id(12), id(13)]);
+  it('puts a new wish-list game at the top of the wish list, whatever rank it was created with', () => {
+    const result = insertGame(collection(), game(13, { owned: false, manualRank: rank(5) }), NOW);
+    expect(listOf(result, false)).toEqual([id(13), id(11), id(12)]);
+    expect(listOf(result, true)).toEqual([id(1), id(2), id(3)]);
     expectContiguous(result);
   });
 
-  it('adds a finished game without rank', () => {
-    const result = appendGame(collection(), game(21, { status: 'abandoned', manualRank: null }), NOW);
+  it('adds a finished game without rank, to the wish list as to the owned games', () => {
+    const wished = insertGame(collection(), game(22, { owned: false, status: 'finished', manualRank: null }), NOW);
+    expect(byId(wished, 22).manualRank).toBeNull();
+    expect(listOf(wished, false)).toEqual([id(11), id(12)]);
+    const result = insertGame(collection(), game(21, { status: 'abandoned', manualRank: null }), NOW);
     expect(byId(result, 21).manualRank).toBeNull();
     expect(listOf(result, true)).toEqual([id(1), id(2), id(3)]);
     expectContiguous(result);
   });
 
-  it('only dates the games whose rank changed', () => {
+  it('only dates the games whose rank changed: none before the end, every one below the top', () => {
     const games = collection();
-    const result = appendGame(games, game(4, { manualRank: rank(1) }), NOW);
+    const result = insertGame(games, game(4, { manualRank: rank(1) }), NOW);
     expect(byId(result, 4).updatedAt).toBe(NOW);
     // Unchanged games are returned as is, so a use case can save only what changed
     expect(byId(result, 1)).toBe(byId(games, 1));
     expect(byId(result, 1).updatedAt).toBe(BEFORE);
+    const wished = insertGame(games, game(13, { owned: false }), NOW);
+    expect([byId(wished, 11), byId(wished, 12)].map((moved) => [moved.manualRank, moved.updatedAt])).toEqual([
+      [2, NOW],
+      [3, NOW],
+    ]);
+    expect(byId(wished, 1)).toBe(byId(games, 1));
   });
 
   it('refuses a second game with the same id', () => {
-    expect(() => appendGame(collection(), game(2), NOW)).toThrow(ValidationError);
+    expect(() => insertGame(collection(), game(2), NOW)).toThrow(ValidationError);
   });
 });
 
@@ -273,7 +283,7 @@ describe('inconsistent ranks read from storage', () => {
       game(2, { manualRank: rank(9) }),
       game(3, { manualRank: rank(7) }),
     ];
-    const result = appendGame(games, game(4), NOW);
+    const result = insertGame(games, game(4), NOW);
     expect(listOf(result, true)).toEqual([id(1), id(3), id(2), id(4)]);
     expectContiguous(result);
   });
@@ -295,7 +305,7 @@ describe('purity', () => {
   it('never modifies the input array or its games', () => {
     const games = collection();
     const snapshot = structuredClone(games);
-    appendGame(games, game(4), NOW);
+    insertGame(games, game(4), NOW);
     removeGame(games, id(1), NOW);
     moveGame(games, id(1), rank(3), NOW);
     changeStatus(games, id(1), 'finished', NOW);

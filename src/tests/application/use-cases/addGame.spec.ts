@@ -37,11 +37,12 @@ describe('addGame', () => {
     expectContiguous(stored);
   });
 
-  it('puts a new wish-list game at the end of the wish list', async () => {
+  it('puts a new wish-list game at the top of the wish list, the others one rank lower', async () => {
     const deps = createTestDependencies(collection());
     const added = await makeAddGame(deps)(input({ owned: false }));
-    expect(added.manualRank).toBe(3);
-    expect(rankedIds(deps.games.all(), false)).toEqual([testId(11), testId(12), generatedId(1)]);
+    expect(added.manualRank).toBe(1);
+    expect(rankedIds(deps.games.all(), false)).toEqual([generatedId(1), testId(11), testId(12)]);
+    expect(rankedIds(deps.games.all(), true)).toEqual([testId(1), testId(2), testId(3)]);
     expectContiguous(deps.games.all());
   });
 

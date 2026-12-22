@@ -63,18 +63,22 @@ function replaceGame(games: readonly Game[], updated: Game): Game[] {
 }
 
 /**
- * Adds a new game. A rankable game goes to the end of its list, whatever rank it was created with.
+ * Adds a new game, whatever rank it was created with. A rankable game goes to the top of the wish
+ * list (a game just noticed is a game one wants), or to the end of the owned games.
  * @param games All existing games
  * @param game The new game
  * @param now Modification date
  * @throws {ValidationError} If a game with the same id already exists
  */
-function appendGame(games: readonly Game[], game: Game, now: Date): Game[] {
+function insertGame(games: readonly Game[], game: Game, now: Date): Game[] {
   if (games.some((existing) => existing.id === game.id)) {
     throw new ValidationError(`A game with id ${game.id} already exists`);
   }
   const ids = orderedIds(games, game.owned);
-  if (isRankableGame(game)) ids.push(game.id);
+  if (isRankableGame(game)) {
+    if (game.owned) ids.push(game.id);
+    else ids.unshift(game.id);
+  }
   return withRanks([...games, game], ids, now);
 }
 
@@ -174,4 +178,4 @@ function changeOwned(
   return withRanks(withRanks(replaceGame(games, updated), leftIds, now), joinedIds, now);
 }
 
-export { appendGame, changeOwned, changeStatus, moveGame, removeGame };
+export { changeOwned, changeStatus, insertGame, moveGame, removeGame };

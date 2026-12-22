@@ -208,7 +208,9 @@ describe('Adding a game', () => {
     expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.metascore).value).toBe('87');
     expect(within(sheet).getByLabelText<HTMLInputElement>(EN.fields.rawgId).value).toBe('9767');
     await pickPlatformAndSave();
-    await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Hollow Knight']));
+    // The wish list by default, at its top
+    await waitFor(() => expect(cardTitles(WISHLIST)).toEqual(['Hollow Knight', 'Game 11', 'Game 12']));
+    expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']);
     expect(deps.games.all().find((game) => game.title === 'Hollow Knight')).toMatchObject({
       rawgId: 9767,
       metascore: 87,
@@ -266,15 +268,26 @@ describe('Adding a game', () => {
     expect(alert.textContent).toContain(EN.errors.provider.not_configured('RAWG').action);
   });
 
-  it('adds a game entered by hand, to the end of its list', async () => {
+  it('adds a game entered by hand to the wish list by default, at its top', async () => {
     const { deps } = await renderPages([ListsPage], collection(), ready);
     await startAdding('Outer Wilds');
     await fireEvent.click(screen.getByRole('button', { name: EN.addGame.byHand }));
     const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
-    await fireEvent.change(within(sheet).getByLabelText(EN.fields.list), { target: { value: 'wishlist' } });
+    expect(within(sheet).getByLabelText<HTMLSelectElement>(EN.fields.list).value).toBe('wishlist');
     await pickPlatformAndSave();
-    await waitFor(() => expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12', 'Outer Wilds']));
+    await waitFor(() => expect(cardTitles(WISHLIST)).toEqual(['Outer Wilds', 'Game 11', 'Game 12']));
     expect(deps.rawg.searches).toEqual([]);
+  });
+
+  it('adds a game to the end of Owned when that list is chosen in the sheet', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    await startAdding('Outer Wilds');
+    await fireEvent.click(screen.getByRole('button', { name: EN.addGame.byHand }));
+    const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.list), { target: { value: 'owned' } });
+    await pickPlatformAndSave();
+    await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Outer Wilds']));
+    expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12']);
   });
 
   it('adds a game without platform, and its card says so', async () => {
@@ -282,12 +295,13 @@ describe('Adding a game', () => {
     await startAdding('Outer Wilds');
     await fireEvent.click(screen.getByRole('button', { name: EN.addGame.byHand }));
     const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
-    // Owned at first: both the platform and the source are still to fill in
+    // Wish list at first: only the platform is still to fill in; an owned game also needs its source
+    expect(within(sheet).getAllByText(EN.common.notSetYet)).toHaveLength(1);
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.list), { target: { value: 'owned' } });
     expect(within(sheet).getAllByText(EN.common.notSetYet)).toHaveLength(2);
     await fireEvent.change(within(sheet).getByLabelText(EN.fields.list), { target: { value: 'wishlist' } });
-    expect(within(sheet).getAllByText(EN.common.notSetYet)).toHaveLength(1);
     await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
-    await waitFor(() => expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12', 'Outer Wilds']));
+    await waitFor(() => expect(cardTitles(WISHLIST)).toEqual(['Outer Wilds', 'Game 11', 'Game 12']));
     expect(deps.games.all().find((game) => game.title === 'Outer Wilds')).toMatchObject({ platformId: null });
     const card = screen.getByRole('button', { name: EN.lists.open('Outer Wilds') });
     expect(card.textContent).toContain(EN.lists.missing.platform);
