@@ -15,7 +15,7 @@ describe('Toast', () => {
   it('shows an error as an alert, with what to do and the details', () => {
     render(Toast, {
       props: {
-        toast: { id: 1, tone: 'error', message: 'It failed.', action: 'Try again.', detail: 'Simulated failure' },
+        toast: { id: 1, tone: 'error', message: 'It failed.', action: 'Try again.', detail: 'Simulated failure', link: null },
         ondismiss: () => {},
       },
     });
@@ -29,7 +29,7 @@ describe('Toast', () => {
 
   it('shows a success as a status, without empty parts', () => {
     render(Toast, {
-      props: { toast: { id: 2, tone: 'success', message: 'Saved', action: '', detail: '' }, ondismiss: () => {} },
+      props: { toast: { id: 2, tone: 'success', message: 'Saved', action: '', detail: '', link: null }, ondismiss: () => {} },
     });
     expect(screen.getByRole('status').textContent).toContain('Saved');
     expect(screen.queryByText(EN.common.details)).toBeNull();
@@ -38,10 +38,23 @@ describe('Toast', () => {
   it('asks to be dismissed with its id', async () => {
     const ondismiss = vi.fn();
     render(Toast, {
-      props: { toast: { id: 7, tone: 'info', message: 'Note', action: '', detail: '' }, ondismiss },
+      props: { toast: { id: 7, tone: 'info', message: 'Note', action: '', detail: '', link: null }, ondismiss },
     });
     await fireEvent.click(screen.getByRole('button', { name: EN.common.dismiss }));
     expect(ondismiss).toHaveBeenCalledWith(7);
+  });
+
+  it('leads to a page of the application, and goes away once the link is followed', async () => {
+    const ondismiss = vi.fn();
+    const link = { label: 'See it in Settings', href: '/settings' };
+    render(Toast, {
+      props: { toast: { id: 8, tone: 'info', message: 'NextGame 0.4.0 is available.', action: '', detail: '', link }, ondismiss },
+    });
+    const anchor = screen.getByRole<HTMLAnchorElement>('link', { name: link.label });
+    expect(anchor.getAttribute('href')).toBe('/settings');
+    anchor.addEventListener('click', (event) => event.preventDefault());
+    await fireEvent.click(anchor);
+    expect(ondismiss).toHaveBeenCalledWith(8);
   });
 });
 

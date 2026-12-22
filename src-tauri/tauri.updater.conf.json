@@ -1,0 +1,4 @@
+{
+  "$schema": "https://json.schemastore.org/tauri2.json",
+  "bundle": { "createUpdaterArtifacts": true }
+}

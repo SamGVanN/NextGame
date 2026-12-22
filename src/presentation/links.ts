@@ -13,14 +13,31 @@ const RAWG_API_KEY_PAGE = 'https://rawg.io/apidocs';
 /** Where the Twitch application that gives the IGDB Client ID and Client Secret is created */
 const TWITCH_CONSOLE = 'https://dev.twitch.tv/console';
 
+/** The releases of NextGame: where a version is downloaded by hand, and what the updater reads */
+const RELEASES_PAGE = 'https://github.com/SamGVanN/NextGame/releases';
+
 /** Every fixed page the interface opens */
-const EXTERNAL_LINKS = [RAWG_HOME, RAWG_API_KEY_PAGE, TWITCH_CONSOLE] as const;
+const EXTERNAL_LINKS = [RAWG_HOME, RAWG_API_KEY_PAGE, TWITCH_CONSOLE, RELEASES_PAGE] as const;
 
 /** The search page of HowLongToBeat, followed by the searched title */
 const HLTB_SEARCH = 'https://howlongtobeat.com/?q=';
 
 /** The opener pattern (a glob, where ? is any one character) that allows the HowLongToBeat searches */
 const HLTB_SEARCH_SCOPE = `${HLTB_SEARCH}*`;
+
+/** The release page of a version, whose tag is v followed by the version (release.yml) */
+const RELEASE_NOTES = `${RELEASES_PAGE}/tag/v`;
+
+/** The opener pattern that allows the release page of any version */
+const RELEASE_NOTES_SCOPE = `${RELEASE_NOTES}*`;
+
+/**
+ * The release page of a version: what is new in it
+ * @param version The version, such as 0.4.0
+ */
+function releaseNotesUrl(version: string): string {
+  return RELEASE_NOTES + encodeURIComponent(version);
+}
 
 /**
  * The HowLongToBeat search for a title: the site has no API, the user copies the durations
@@ -31,4 +48,14 @@ function hltbSearchUrl(title: string): string {
   return HLTB_SEARCH + encodeURIComponent(title.trim());
 }
 
-export { EXTERNAL_LINKS, HLTB_SEARCH_SCOPE, RAWG_API_KEY_PAGE, RAWG_HOME, TWITCH_CONSOLE, hltbSearchUrl };
+export {
+  EXTERNAL_LINKS,
+  HLTB_SEARCH_SCOPE,
+  RAWG_API_KEY_PAGE,
+  RAWG_HOME,
+  RELEASES_PAGE,
+  RELEASE_NOTES_SCOPE,
+  TWITCH_CONSOLE,
+  hltbSearchUrl,
+  releaseNotesUrl,
+};

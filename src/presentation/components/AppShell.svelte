@@ -1,7 +1,8 @@
 <!--
   AppShell
   The frame of the started application: builds the stores, gives them to the pages through the
-  context, loads the library, and hosts the navigation and the toasts.
+  context, loads the library, looks for a newer version if the user asked for it, and hosts the
+  navigation and the toasts.
 -->
 <script lang="ts">
   import { onMount, untrack, type Snippet } from 'svelte';
@@ -26,6 +27,8 @@
     // Failures are shown as toasts by the stores
     void state.referenceLists.refresh();
     void state.games.refresh();
+    // In the background: the library does not wait for it
+    void state.updates.checkOnStart();
   });
 </script>
 

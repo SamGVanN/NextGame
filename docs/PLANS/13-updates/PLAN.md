@@ -1,6 +1,6 @@
 # Plan 13 : Mises à jour depuis GitHub
 
-> Plan proposé le 2026-12-22, **à valider par le propriétaire avant de coder**. Il livre les
+> Plan validé par le propriétaire le 2026-12-22. Il livre les
 > exigences **APP-08 à APP-10** de [PRODUCT.md](../../PRODUCT.md#app--lapplication), en ⏳
 > jusqu'à la fin du plan.
 >
@@ -191,3 +191,6 @@ Warning ou Error.
 
 | Date | Changement | Raison |
 |---|---|---|
+| 2026-12-22 | `requireSignedVersion: true` dans la configuration du plugin : une signature doit nommer la version annoncée par `latest.json`. | Empêche de forcer une ancienne version signée (retour en arrière). Possible dès la première version publiée : la CLI 2.13.0 du projet enregistre la version dans la signature (depuis la 2.12.0). Précise APP-10, sans changer l'exigence. |
+| 2026-12-22 | `createUpdaterArtifacts` passe dans `src-tauri/tauri.updater.conf.json`, ajouté par le workflow seul, au lieu de `tauri.conf.json`. | Un build local n'a pas besoin de la clé privée. |
+| 2026-12-22 | Le `CHANGELOG.md` entre dans le projet avec ce plan, avec une règle d'`AGENTS.md` et un skill pour le tenir à jour à chaque changement visible ; un skill prépare une version (version, `CHANGELOG.md`). | Demandé par le propriétaire le 2026-12-22 : le workflow lit les notes de version dans `CHANGELOG.md`, qui doit donc être tenu à jour. |

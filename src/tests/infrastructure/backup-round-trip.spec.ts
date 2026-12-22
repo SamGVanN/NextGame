@@ -23,6 +23,8 @@ import { disk } from '../helpers/memoryDisk';
 import { fullLibrary } from '../helpers/library';
 import { FakeMetadataProvider } from '../fakes/FakeMetadataProvider';
 import { InMemorySettingsRepository } from '../fakes/InMemorySettingsRepository';
+import { FakeUpdateChecker } from '../fakes/FakeUpdateChecker';
+import { InMemoryUpdatePreferences } from '../fakes/InMemoryUpdatePreferences';
 import { createTestDriver } from './betterSqliteDriver';
 
 const NOW = new Date('2026-12-12T12:00:00.000Z');
@@ -48,6 +50,8 @@ function application(clock = { now: NOW }) {
     settings: new InMemorySettingsRepository(),
     rawg: new FakeMetadataProvider('rawg'),
     igdb: new FakeMetadataProvider('igdb'),
+    updater: new FakeUpdateChecker(),
+    updatePreferences: new InMemoryUpdatePreferences(),
     now,
     newId: () => crypto.randomUUID(),
   };

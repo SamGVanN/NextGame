@@ -100,6 +100,26 @@ describe('notifications store', () => {
     expect(notifications.toasts[0]?.message).toBe('RAWG could not be reached.');
   });
 
+  it('keeps a notice with a link until the user closes it or follows it', () => {
+    const { notifications } = setup();
+    notifications.notice('NextGame 0.4.0 is available.', { label: 'See it in Settings', href: '/settings' });
+    vi.advanceTimersByTime(AUTO_DISMISS_MS * 10);
+    expect(notifications.toasts).toMatchObject([
+      { tone: 'info', message: 'NextGame 0.4.0 is available.', link: { label: 'See it in Settings', href: '/settings' } },
+    ]);
+  });
+
+  it('report describes and logs an error without a toast; show then shows it without logging it again', () => {
+    const { logger, notifications } = setup();
+    const described = notifications.report(new Error('Simulated failure'));
+    expect(described).toMatchObject({ ...EN.errors.unexpected, detail: 'Simulated failure' });
+    expect(notifications.toasts).toEqual([]);
+    expect(logger.entries).toHaveLength(1);
+    notifications.show(described);
+    expect(notifications.toasts).toMatchObject([{ tone: 'error', message: EN.errors.unexpected.message, link: null }]);
+    expect(logger.entries).toHaveLength(1);
+  });
+
   it('attempt gives the value of an action that succeeds, without any toast', async () => {
     const { notifications } = setup();
     await expect(notifications.attempt(async () => 42)).resolves.toEqual({ ok: true, value: 42 });

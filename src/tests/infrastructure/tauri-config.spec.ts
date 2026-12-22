@@ -8,13 +8,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { DB_URL } from '../../infrastructure/database/connection';
-import { EXTERNAL_LINKS, HLTB_SEARCH_SCOPE } from '../../presentation/links';
+import { EXTERNAL_LINKS, HLTB_SEARCH_SCOPE, RELEASES_PAGE, RELEASE_NOTES_SCOPE, releaseNotesUrl } from '../../presentation/links';
 
 function read(path: string): string {
   return readFileSync(new URL(`../../../src-tauri/${path}`, import.meta.url), 'utf8');
 }
 
 const CONFIG = JSON.parse(read('tauri.conf.json'));
+const UPDATER_BUILD_CONFIG = JSON.parse(read('tauri.updater.conf.json'));
 const CAPABILITIES = JSON.parse(read('capabilities/default.json'));
 const MAIN_RS = read('src/main.rs');
 const BACKUP_RS = read('src/pre_migration_backup.rs');
@@ -120,11 +121,19 @@ describe('capabilities', () => {
     expect(scoped('opener:')).toEqual([
       {
         identifier: 'opener:allow-open-url',
-        allow: [...EXTERNAL_LINKS, HLTB_SEARCH_SCOPE].map((url) => ({ url })),
+        allow: [...EXTERNAL_LINKS.slice(0, 3), HLTB_SEARCH_SCOPE, RELEASES_PAGE, RELEASE_NOTES_SCOPE].map((url) => ({ url })),
       },
     ]);
-    expect(EXTERNAL_LINKS).toEqual(['https://rawg.io/', 'https://rawg.io/apidocs', 'https://dev.twitch.tv/console']);
+    expect(EXTERNAL_LINKS).toEqual([
+      'https://rawg.io/',
+      'https://rawg.io/apidocs',
+      'https://dev.twitch.tv/console',
+      'https://github.com/SamGVanN/NextGame/releases',
+    ]);
     expect(HLTB_SEARCH_SCOPE).toBe('https://howlongtobeat.com/?q=*');
+    // The release page of a version, which the "What's new" link opens
+    expect(RELEASE_NOTES_SCOPE).toBe('https://github.com/SamGVanN/NextGame/releases/tag/v*');
+    expect(releaseNotesUrl('0.4.0')).toBe('https://github.com/SamGVanN/NextGame/releases/tag/v0.4.0');
     expect(named('opener:')).toEqual([]);
   });
 
@@ -134,7 +143,41 @@ describe('capabilities', () => {
     expect(MAIN_RS).toContain('tauri_plugin_opener::Builder::new()');
   });
 
+  it('let the interface look for an update, install it and restart, nothing more', () => {
+    expect(named('updater:')).toEqual(['updater:allow-check', 'updater:allow-download-and-install']);
+    expect(named('process:')).toEqual(['process:allow-restart']);
+  });
+
+  it('register the updater and process plugins', () => {
+    expect(MAIN_RS).toContain('.plugin(tauri_plugin_updater::Builder::new().build())');
+    expect(MAIN_RS).toContain('.plugin(tauri_plugin_process::init())');
+  });
+
   it('do not let the opener open links on its own: a failure would not be shown', () => {
     expect(MAIN_RS).toMatch(/tauri_plugin_opener::Builder::new\(\)\s*\.open_js_links_on_click\(false\)/);
+  });
+});
+
+describe('updates from the GitHub releases (plan 13)', () => {
+  const updater = CONFIG.plugins.updater;
+
+  it('reads latest.json from the latest published release only', () => {
+    // GitHub serves releases/latest from the latest release that is neither a draft nor a prerelease
+    expect(updater.endpoints).toEqual([`${RELEASES_PAGE}/latest/download/latest.json`]);
+  });
+
+  it('refuses an installer whose signature does not name the version announced, and never goes back', () => {
+    expect(updater.requireSignedVersion).toBe(true);
+    expect(updater.allowDowngrades).toBeUndefined();
+    expect(Object.keys(updater).filter((key) => key.startsWith('dangerous'))).toEqual([]);
+  });
+
+  it('installs on Windows without asking anything more than the confirmation of NextGame', () => {
+    expect(updater.windows).toEqual({ installMode: 'passive' });
+  });
+
+  it('signs the installers in the release workflow only: a local build needs no private key', () => {
+    expect(CONFIG.bundle.createUpdaterArtifacts).toBeUndefined();
+    expect(UPDATER_BUILD_CONFIG).toMatchObject({ bundle: { createUpdaterArtifacts: true } });
   });
 });

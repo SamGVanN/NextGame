@@ -338,6 +338,31 @@ const EN: Dictionary = {
       intro: 'NextGame keeps and ranks your backlog of video games.',
       version: (version) => `Version ${version}`,
     },
+    updates: {
+      checkAtStartup: 'Check for updates when NextGame starts',
+      check: 'Check for updates',
+      checking: 'Checking…',
+      upToDate: (version) => `NextGame ${version} is up to date.`,
+      available: (version) => `NextGame ${version} is available.`,
+      whatsNew: "What's new",
+      install: 'Install and restart',
+      installConfirm: {
+        title: (version) => `Install NextGame ${version}?`,
+        message: (version) =>
+          `NextGame will make an automatic backup of your library, download version ${version}, then restart.`,
+        confirm: 'Install and restart',
+      },
+      downloading: (version, percent) =>
+        percent === null ? `Downloading NextGame ${version}…` : `Downloading NextGame ${version}… ${percent}%`,
+      installing: (version) => `Installing NextGame ${version}…`,
+      releasesPage: 'Open the releases page',
+      damaged: {
+        message: 'Your settings file is damaged: NextGame could not read whether to check for updates when it starts.',
+        action: 'Tick or untick "Check for updates when NextGame starts" in Settings: this replaces the damaged setting.',
+      },
+      foundAtStartup: (version) => `NextGame ${version} is available.`,
+      openSettings: 'See it in Settings',
+    },
   },
   errors: {
     provider: {
@@ -379,6 +404,21 @@ const EN: Dictionary = {
     unexpected: {
       message: 'Something went wrong.',
       action: 'Try again. If it happens again, restart NextGame.',
+    },
+    update: {
+      check: {
+        message: 'NextGame could not look for a newer version.',
+        action:
+          'Check your internet connection, then click "Check for updates" in Settings. You can also download the latest version from the releases page.',
+      },
+      install: {
+        message: 'The newer version could not be installed. NextGame was not changed.',
+        action: 'Try again later, or download the version from the releases page and install it over this one.',
+      },
+      refused: {
+        message: 'The downloaded installer was refused: it is not signed for NextGame. Nothing was installed.',
+        action: 'Try again later. If it happens again, do not install this version: report the problem on the GitHub page of NextGame.',
+      },
     },
   },
   providers: { rawg: 'RAWG', igdb: 'IGDB' },

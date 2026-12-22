@@ -52,6 +52,24 @@ describe('AppRoot', () => {
     expect(screen.getByRole('link', { name: EN.nav.ranking }).getAttribute('aria-current')).toBe('page');
   });
 
+  it('looks for a newer version at the start when the user asked for it, and leads to Settings', async () => {
+    const started = startTestApplication(collection());
+    await started.deps.updatePreferences.save({ checkAtStartup: true });
+    started.deps.updater.offer('0.4.0');
+    render(AppRootHarness, { props: { start: async () => started.app, isDesktop: true, gameId: GAME_3 } });
+    const notice = await screen.findByText(EN.settings.updates.foundAtStartup('0.4.0'));
+    expect(notice.closest('[role="status"]')).not.toBeNull();
+    expect(screen.getByRole('link', { name: EN.settings.updates.openSettings }).getAttribute('href')).toBe('/settings');
+    await waitFor(() => expect(screen.getByTestId('owned').textContent).toBe('Game 1,Game 2,Game 3'));
+  });
+
+  it('does not look for a newer version at the start by default', async () => {
+    const started = startTestApplication(collection());
+    render(AppRootHarness, { props: { start: async () => started.app, isDesktop: true, gameId: GAME_3 } });
+    await waitFor(() => expect(screen.getByTestId('owned').textContent).toBe('Game 1,Game 2,Game 3'));
+    expect(started.deps.updater.events).toEqual([]);
+  });
+
   it('runs a use case from a page and shows the new state', async () => {
     const { app } = startTestApplication(collection());
     render(AppRootHarness, { props: { start: async () => app, isDesktop: true, gameId: GAME_3 } });

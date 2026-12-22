@@ -5,7 +5,7 @@
  */
 
 import type { Logger } from '../../application/ports/Logger';
-import { describeError } from '../errors/describeError';
+import { describeError, type DescribedError } from '../errors/describeError';
 import type { Dictionary, ErrorText } from '../i18n/Dictionary';
 
 /** Kind of a toast: an error stays until the user closes it, the others go away by themselves */
@@ -23,6 +23,17 @@ interface Toast {
   action: string;
   /** Original message of the error, shown on demand */
   detail: string;
+  /** A page of the application the message leads to; the toast then stays until closed */
+  link: ToastLink | null;
+}
+
+/**
+ * A link in a toast, to a page of the application
+ * @interface
+ */
+interface ToastLink {
+  label: string;
+  href: string;
 }
 
 /** Outcome of an action run through `attempt` */
@@ -55,11 +66,27 @@ function createNotifications(deps: NotificationsDeps) {
     toasts = toasts.filter((toast) => toast.id !== id);
   }
 
-  function push(tone: ToastTone, message: string, action = '', detail = ''): number {
+  function push(tone: ToastTone, message: string, action = '', detail = '', link: ToastLink | null = null): number {
     const id = nextId++;
-    toasts = [...toasts, { id, tone, message, action, detail }];
-    if (tone !== 'error') setTimeout(() => dismiss(id), delay);
+    toasts = [...toasts, { id, tone, message, action, detail, link }];
+    if (tone !== 'error' && link === null) setTimeout(() => dismiss(id), delay);
     return id;
+  }
+
+  /**
+   * Describes an error for the user, and logs it unless its source already did. For an error a
+   * page shows itself; error() shows it in a toast.
+   * @param caught What a use case threw
+   * @param refusal What to say if the action refused a file the user chose (see describeError)
+   */
+  function report(caught: unknown, refusal?: ErrorText): DescribedError {
+    const described = describeError(caught, deps.t, refusal);
+    // The log takes the original message, never the dictionary: logs stay in English
+    if (described.log !== null) {
+      const name = caught instanceof Error ? caught.name : 'Error';
+      deps.logger[described.log](`${name} shown to the user: ${described.detail || '(no message)'}`);
+    }
+    return described;
   }
 
   /**
@@ -68,12 +95,14 @@ function createNotifications(deps: NotificationsDeps) {
    * @param refusal What to say if the action refused a file the user chose (see describeError)
    */
   function error(caught: unknown, refusal?: ErrorText): void {
-    const described = describeError(caught, deps.t, refusal);
-    // The log takes the original message, never the dictionary: logs stay in English
-    if (described.log !== null) {
-      const name = caught instanceof Error ? caught.name : 'Error';
-      deps.logger[described.log](`${name} shown to the user: ${described.detail || '(no message)'}`);
-    }
+    show(report(caught, refusal));
+  }
+
+  /**
+   * Shows in a toast an error already described and logged by report()
+   * @param described What report() returned
+   */
+  function show(described: DescribedError): void {
     push('error', described.message, described.action, described.detail);
   }
 
@@ -97,7 +126,11 @@ function createNotifications(deps: NotificationsDeps) {
     },
     success: (message: string) => push('success', message),
     info: (message: string) => push('info', message),
+    /** Information that leads to a page of the application; it stays until closed */
+    notice: (message: string, link: ToastLink) => push('info', message, '', '', link),
     error,
+    report,
+    show,
     dismiss,
     attempt,
   };
@@ -106,4 +139,4 @@ function createNotifications(deps: NotificationsDeps) {
 type Notifications = ReturnType<typeof createNotifications>;
 
 export { AUTO_DISMISS_MS, createNotifications };
-export type { Attempt, Notifications, Toast, ToastTone };
+export type { Attempt, Notifications, Toast, ToastLink, ToastTone };

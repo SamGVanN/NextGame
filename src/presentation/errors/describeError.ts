@@ -6,6 +6,7 @@
  */
 
 import { ProviderError } from '../../application/errors/ProviderError';
+import { UpdateError } from '../../application/errors/UpdateError';
 import { DuplicateGameError } from '../../domain/errors/DuplicateGameError';
 import { NotFoundError } from '../../domain/errors/NotFoundError';
 import { ValidationError } from '../../domain/errors/ValidationError';
@@ -65,6 +66,11 @@ function describeError(error: unknown, t: Dictionary, refusal?: ErrorText): Desc
       : { ...refusal, detail, log: 'info' };
   }
   if (error instanceof NotFoundError) return { ...t.errors.notFound, detail, log: 'error' };
+  // Expected (no network...), with what to do; a refused signature is not: it is logged as error
+  if (error instanceof UpdateError) {
+    if (error.refused) return { ...t.errors.update.refused, detail, log: 'error' };
+    return { ...t.errors.update[error.stage], detail, log: 'info' };
+  }
   return { ...t.errors.unexpected, detail, log: 'error' };
 }
 
