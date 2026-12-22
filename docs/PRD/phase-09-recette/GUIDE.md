@@ -613,3 +613,35 @@ Attendu : 1. l'import est accepté (fichier de version 1, converti) ; 2. même n
 dans chaque liste, même ordre, mêmes genres ; une image de RAWG est devenue la bannière, une
 image d'IGDB est restée la jaquette. Les sauvegardes automatiques créées pendant la recette
 restent dans `backups\` ; elles peuvent être supprimées à la main.
+
+## Correctif — issue #6 : jeux en double et recherche dans les listes
+
+Hors phase, branche `fix/duplicate-titles`. Règle : [Unicité du titre](../../REFERENCE/domain-model.md#unicité-du-titre).
+
+### RI6-1 Ajout d'un jeu déjà présent
+
+1. « Lists », « Add a game », taper le titre d'un jeu de la liste de souhaits, écrit en
+   minuscules et sans ses accents.
+2. Changer le titre pour un jeu absent, « Search RAWG », choisir un résultat dont le titre est
+   celui d'un jeu déjà présent (s'il y en a un).
+3. Ouvrir un jeu, lui donner le titre d'un autre jeu.
+4. Lui redonner son propre titre, écrit en majuscules, et enregistrer.
+
+Attendu : 1. le message « … is already in your lists. Search it on the Lists page to open
+it. » nomme le jeu tel qu'il est enregistré ; « Enter by hand » et « Search RAWG » sont
+grisés ; 2. la fiche du nouveau jeu dit « … is already in your lists: give this game another
+title to save it. » et « Save » est grisé ; 3. même message dans la fiche, « Save » grisé ;
+4. enregistré, sans message.
+
+### RI6-2 Recherche dans les listes
+
+1. « Lists », taper une partie d'un titre dans « Search a title », sans accents.
+2. Essayer de déplacer une carte.
+3. Taper un titre qui n'existe pas.
+4. Vider la recherche, déplacer une carte.
+
+Attendu : 1. les deux listes ne gardent que les jeux dont le titre contient la recherche, avec
+leur rang habituel ; la partie « Finished and abandoned » s'ouvre si elle a un jeu trouvé ;
+2. la carte ne bouge pas, l'aide dit « Clear the search to change the ranks by drag and
+drop. » ; 3. « No game of this list matches the search. » dans chaque liste ; 4. toutes les
+cartes reviennent, le déplacement fonctionne.

@@ -100,6 +100,8 @@ interface Dictionary {
     durationsHint: string;
     sourceNeedsOwned: string;
     required: string;
+    /** The title is the one of another game of the library, given as stored */
+    titleTaken: (title: string) => string;
     added: (title: string) => string;
     saved: string;
     delete: string;
@@ -110,6 +112,8 @@ interface Dictionary {
     intro: string;
     search: string;
     byHand: string;
+    /** The typed title is the one of a game already in the library, given as stored */
+    alreadyThere: (title: string) => string;
   };
   metadata: {
     searchRawg: string;
@@ -136,6 +140,12 @@ interface Dictionary {
     addGame: string;
     empty: string;
     dragHint: string;
+    /** The search in the titles of both lists */
+    search: string;
+    searchPlaceholder: string;
+    /** Why the drag and drop stops while a search is typed */
+    searchDragHint: string;
+    noMatch: string;
     finished: (count: number) => string;
     coverAlt: (title: string) => string;
     bannerAlt: (title: string) => string;
@@ -261,6 +271,8 @@ interface Dictionary {
   errors: {
     provider: Record<'not_configured' | 'invalid_credentials' | 'network_error' | 'unexpected_response', (provider: string) => ErrorText>;
     validation: ErrorText;
+    /** A game would get the title of a game already in the library, given as stored */
+    duplicateGame: (title: string) => ErrorText;
     notFound: ErrorText;
     unexpected: ErrorText;
   };

@@ -1,7 +1,8 @@
 <!--
   AddGameDialog
   First step of the addition of a game: its title, searched on RAWG or kept as typed. The sheet of
-  the new game then opens, filled with the result the search or the user picked.
+  the new game then opens, filled with the result the search or the user picked. A title already
+  in the library is pointed out at once and cannot go further: a game is kept once.
 -->
 <script lang="ts">
   import type { MetadataCandidate } from '../../domain/types/MetadataCandidate';
@@ -25,7 +26,7 @@
 
   let { owned, oncontinue, oncancel }: Props = $props();
 
-  const { useCases, notifications } = getAppState();
+  const { useCases, notifications, games } = getAppState();
   const search = createMetadataSearch({ useCases, notifications, t });
 
   let open = $state(true);
@@ -33,6 +34,9 @@
   let next: GameFormValues | null = null;
 
   const empty = $derived(title.trim() === '');
+  /** The game of the library with the typed title; addGame would refuse a second one */
+  const existing = $derived(useCases.findSameTitle(games.all, title));
+  const blocked = $derived(empty || existing !== null);
 
   function continueWith(values: GameFormValues): void {
     next = values;
@@ -56,17 +60,22 @@
     class="flex flex-col gap-3"
     onsubmit={(event) => {
       event.preventDefault();
-      if (!empty) searchRawg();
+      if (!blocked) searchRawg();
     }}
   >
     <p class="text-sm text-ink-muted">{t.addGame.intro}</p>
     <TextField label={t.fields.title} bind:value={title} required />
+    {#if existing !== null}
+      <p role="status" class="rounded-card border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger">
+        {t.addGame.alreadyThere(existing.title)}
+      </p>
+    {/if}
     <RawgCredit />
   </form>
   {#snippet footer()}
     <Button onclick={() => (open = false)}>{t.common.cancel}</Button>
-    <Button disabled={empty} onclick={() => continueWith(newGameForm(owned, title.trim()))}>{t.addGame.byHand}</Button>
-    <Button variant="primary" disabled={empty || search.searching !== null} onclick={searchRawg}>
+    <Button disabled={blocked} onclick={() => continueWith(newGameForm(owned, title.trim()))}>{t.addGame.byHand}</Button>
+    <Button variant="primary" disabled={blocked || search.searching !== null} onclick={searchRawg}>
       {search.searching === null ? t.addGame.search : t.metadata.searching}
     </Button>
   {/snippet}

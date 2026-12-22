@@ -3,10 +3,11 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { filterGames } from '../../../application/services/filterGames.service';
+import { filterGames, searchGameLists } from '../../../application/services/filterGames.service';
+import type { GameLists } from '../../../application/use-cases/listGames.useCase';
 import type { GameFilter } from '../../../application/dto/gameFilter.dto';
 import type { Ranking } from '../../../application/use-cases/getRanking.useCase';
-import type { Game } from '../../../domain/entities/Game';
+import type { Game, RankableGame } from '../../../domain/entities/Game';
 import { ValidationError } from '../../../domain/errors/ValidationError';
 import { rankGames } from '../../../domain/services/ranking.service';
 import { createMetascore } from '../../../domain/value-objects/Metascore';
@@ -176,5 +177,57 @@ describe('filterGames, games without platform', () => {
     expect(titles({ platformIds: [null] })).toEqual(new Set(['Outer Wilds']));
     expect(titles({ platformIds: [null, PLATFORM_SWITCH] })).toEqual(new Set(['Hades', 'Outer Wilds']));
     expect(titles({ platformIds: [PLATFORM_PC] }).has('Outer Wilds')).toBe(false);
+  });
+});
+
+describe('searchGameLists', () => {
+  /** Owned: Hades (1), Hollow Knight (2), Celeste finished; wish list: Hadès II (1), Ōkami finished */
+  function lists(): GameLists {
+    return {
+      owned: {
+        ranked: [
+          storedGame(1, { title: 'Hades', manualRank: rank(1) }) as RankableGame,
+          storedGame(2, { title: 'Hollow Knight', manualRank: rank(2) }) as RankableGame,
+        ],
+        unranked: [storedGame(3, { title: 'Celeste', status: 'finished', manualRank: null })],
+      },
+      wishlist: {
+        ranked: [storedGame(11, { title: 'Hadès II', owned: false, sourceId: null, manualRank: rank(1) }) as RankableGame],
+        unranked: [storedGame(12, { title: 'Ōkami', owned: false, sourceId: null, status: 'finished', manualRank: null })],
+      },
+    };
+  }
+
+  const titles = (found: GameLists) => ({
+    owned: [...found.owned.ranked, ...found.owned.unranked].map((game) => game.title),
+    wishlist: [...found.wishlist.ranked, ...found.wishlist.unranked].map((game) => game.title),
+  });
+
+  it('keeps every game for an empty search', () => {
+    expect(searchGameLists(lists(), '')).toEqual(lists());
+    expect(searchGameLists(lists(), '   ')).toEqual(lists());
+  });
+
+  it('keeps the games of both lists whose title contains the search, case and accents ignored', () => {
+    expect(titles(searchGameLists(lists(), ' HADES '))).toEqual({ owned: ['Hades'], wishlist: ['Hadès II'] });
+  });
+
+  it('searches the finished and abandoned games too', () => {
+    expect(titles(searchGameLists(lists(), 'okam'))).toEqual({ owned: [], wishlist: ['Ōkami'] });
+    expect(titles(searchGameLists(lists(), 'cel'))).toEqual({ owned: ['Celeste'], wishlist: [] });
+  });
+
+  it('keeps the order and the ranks of the games kept', () => {
+    const found = searchGameLists(lists(), 'h');
+    expect(found.owned.ranked.map((game) => [game.title, game.manualRank])).toEqual([
+      ['Hades', 1],
+      ['Hollow Knight', 2],
+    ]);
+  });
+
+  it('keeps nothing when no title matches, and leaves the lists given untouched', () => {
+    const given = lists();
+    expect(titles(searchGameLists(given, 'zelda'))).toEqual({ owned: [], wishlist: [] });
+    expect(given).toEqual(lists());
   });
 });

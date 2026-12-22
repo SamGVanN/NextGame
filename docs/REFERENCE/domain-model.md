@@ -16,7 +16,7 @@ ni de bibliothèque externe (Zod compris). Voir [architecture.md](./architecture
 | Champ | Type | Obligatoire | Règles |
 |---|---|---|---|
 | `id` | `string` | oui | UUID v4 (format vérifié) |
-| `title` | `string` | oui | Espaces de début et de fin retirés, non vide |
+| `title` | `string` | oui | Espaces de début et de fin retirés, non vide, **unique dans la bibliothèque** (voir [Unicité du titre](#unicité-du-titre)) |
 | `owned` | `boolean` | oui | `true` = possédé, `false` = liste de souhaits |
 | `manualRank` | `ManualRank \| null` | oui | Entier ≥ 1. **`null` si et seulement si le jeu n'est pas classable** (voir [Statut et classement](#statut-et-classement)) |
 | `platformId` | `string \| null` | non | UUID v4 d'une entrée de la liste **Plateformes**. `null` : plateforme pas encore choisie (facultative depuis la phase 10) |
@@ -57,6 +57,23 @@ domaine : ce sont les clés étrangères de la base qui la garantissent (phase 0
 Les durées et le temps de jeu sont stockés **en minutes entières**. Les trois durées reprennent
 les catégories de HowLongToBeat, mais se saisissent à la main : le site n'a pas d'API
 utilisable (décision du 2026-12-12, phase 05). Une durée inconnue est `null`.
+
+### Unicité du titre
+
+Un jeu n'est suivi qu'une fois dans la bibliothèque (issue #6) : deux jeux sont le même quand
+leurs titres sont égaux sans tenir compte des majuscules, des accents et de la ponctuation
+(`comparableTitle`, la comparaison de `findExactMatch`), quelle que soit leur liste. « Okami »
+et « Ōkami » sont le même jeu ; « Hades » et « Hades II » sont deux jeux.
+
+- `addGame` refuse un jeu dont le titre est déjà pris, et `updateGame` un titre pris par un
+  autre jeu : `DuplicateGameError` (une `ValidationError`), qui nomme le jeu déjà là
+  (`src/domain/services/duplicateGame.service.ts`). L'interface le signale dès la saisie du
+  titre, et le message d'erreur dit quoi faire.
+- Un jeu peut garder son propre titre, écrit autrement (« GAME 1 » pour « Game 1 »).
+- La règle ne répare rien : deux jeux enregistrés avec le même titre avant elle restent
+  modifiables tant que leur titre ne change pas, et l'import d'une sauvegarde ne la vérifie
+  pas (une sauvegarde ancienne doit toujours pouvoir être restaurée). Le doublon se retire à
+  la main, en supprimant l'un des deux jeux.
 
 ---
 

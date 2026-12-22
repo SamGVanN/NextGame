@@ -4,10 +4,11 @@
 
 import { describe, it, expect } from 'vitest';
 import { makeUpdateGame, type UpdateGameInput } from '../../../application/use-cases/updateGame.useCase';
+import { DuplicateGameError } from '../../../domain/errors/DuplicateGameError';
 import { NotFoundError } from '../../../domain/errors/NotFoundError';
 import { ValidationError } from '../../../domain/errors/ValidationError';
 import { createMetascore } from '../../../domain/value-objects/Metascore';
-import { GENRE_ACTION, GENRE_RPG, PLATFORM_PC, SOURCE_STEAM } from '../../domain/gameFactory';
+import { GENRE_ACTION, GENRE_RPG, PLATFORM_PC, SOURCE_STEAM, rank } from '../../domain/gameFactory';
 import {
   BEFORE,
   GENRE_ARCHIVED,
@@ -77,6 +78,29 @@ describe('updateGame', () => {
     const updating = makeUpdateGame(deps)({ gameId, changes } as UpdateGameInput);
     await expect(updating).rejects.toThrow(ValidationError);
     expect(deps.games.all()).toEqual(collection());
+  });
+
+  it('refuses the title of another game of the library, in either list, and saves nothing', async () => {
+    const deps = createTestDependencies(collection());
+    const update = makeUpdateGame(deps);
+    await expect(update({ gameId: testId(1), changes: { title: 'game 2' } })).rejects.toThrow(DuplicateGameError);
+    await expect(update({ gameId: testId(1), changes: { title: 'GAME 11' } })).rejects.toMatchObject({
+      existingTitle: 'Game 11',
+    });
+    expect(deps.games.all()).toEqual(collection());
+  });
+
+  it('lets a game keep its own title, written another way', async () => {
+    const deps = createTestDependencies(collection());
+    const updated = await makeUpdateGame(deps)({ gameId: testId(1), changes: { title: 'GAME 1' } });
+    expect(updated.title).toBe('GAME 1');
+  });
+
+  it('still updates two games stored with the same title before the rule, as long as the title stays', async () => {
+    const twins = [storedGame(1, { title: 'Hades' }), storedGame(2, { title: 'hades', manualRank: rank(2) })];
+    const deps = createTestDependencies(twins);
+    const updated = await makeUpdateGame(deps)({ gameId: testId(2), changes: { metascore: 93 } });
+    expect(updated).toMatchObject({ title: 'hades', metascore: 93 });
   });
 
   it('refuses an unknown game or genre', async () => {
