@@ -132,9 +132,7 @@ const EN: Dictionary = {
     nothingNew: 'This result brings nothing new for this game.',
   },
   fill: {
-    button: 'Fill missing metadata',
-    menu: 'Fill missing metadata from',
-    fromProvider: (provider) => `From ${provider}`,
+    fromProvider: (provider) => `Fill missing metadata from ${provider}`,
     progress: (provider, done, total) => `Filling from ${provider}… ${done} / ${total}`,
     starting: (provider) => `Filling from ${provider}…`,
     stop: 'Stop',
@@ -173,6 +171,7 @@ const EN: Dictionary = {
     openGame: (title) => `Open the sheet of ${title}`,
   },
   lists: {
+    more: 'More actions',
     addGame: 'Add a game',
     empty: 'No game in this list yet.',
     dragHint: 'Drag a game to change its rank.',

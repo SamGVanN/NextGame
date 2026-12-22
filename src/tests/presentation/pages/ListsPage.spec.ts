@@ -22,6 +22,12 @@ const WISHLIST = EN.gameLists.wishlist;
 /** The lists are shown once the library is read */
 const ready = () => screen.getByRole('list', { name: OWNED });
 
+/** Opens the "⋯" menu of the page */
+async function openMore(): Promise<HTMLElement> {
+  await fireEvent.click(screen.getByRole('button', { name: EN.lists.more }));
+  return screen.getByRole('menu', { name: EN.lists.more });
+}
+
 describe('Lists page', () => {
   it('shows both lists in their order, with the rank, platform and status of each game', async () => {
     await renderPages([ListsPage], collection(), ready);
@@ -87,9 +93,15 @@ describe('Lists page', () => {
     expect(screen.getByRole('dialog', { name: 'Game 2' })).toBeTruthy();
   });
 
-  it('links to the page of the platforms, sources and genres', async () => {
+  it('links to the page of the platforms, sources and genres from the "⋯" menu', async () => {
     await renderPages([ListsPage], collection(), ready);
-    expect(screen.getByRole('link', { name: EN.lists.manageValues }).getAttribute('href')).toBe('/lists/values');
+    expect(screen.queryByRole('link', { name: EN.lists.manageValues })).toBeNull();
+    const menu = await openMore();
+    const link = within(menu).getByRole('menuitem', { name: EN.lists.manageValues });
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('/lists/values');
+    await fireEvent.click(link);
+    expect(screen.queryByRole('menu', { name: EN.lists.more })).toBeNull();
   });
 });
 
@@ -337,12 +349,9 @@ describe('Adding a game', () => {
 });
 
 describe('Fill missing metadata', () => {
-  const fillButton = () => screen.getByRole('button', { name: EN.fill.button });
-
-  /** Opens the menu of the filling and picks an API */
+  /** Opens the "⋯" menu and picks an API */
   async function fillFrom(provider: 'RAWG' | 'IGDB'): Promise<void> {
-    await fireEvent.click(fillButton());
-    const menu = screen.getByRole('menu', { name: EN.fill.menu });
+    const menu = await openMore();
     await fireEvent.click(within(menu).getByRole('menuitem', { name: EN.fill.fromProvider(provider) }));
   }
 
@@ -354,11 +363,11 @@ describe('Fill missing metadata', () => {
 
   it('offers RAWG and IGDB, and searches only the API chosen', async () => {
     const { deps } = await renderPages([ListsPage], [storedGame(1, { title: 'Hollow Knight' })], ready);
-    await fireEvent.click(fillButton());
-    const menu = screen.getByRole('menu', { name: EN.fill.menu });
+    const menu = await openMore();
     expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent?.trim())).toEqual([
       EN.fill.fromProvider('RAWG'),
       EN.fill.fromProvider('IGDB'),
+      EN.lists.manageValues,
     ]);
     await fireEvent.click(within(menu).getByRole('menuitem', { name: EN.fill.fromProvider('IGDB') }));
     await screen.findByRole('dialog', { name: EN.fill.reportTitle('IGDB') });
@@ -366,7 +375,7 @@ describe('Fill missing metadata', () => {
     expect(deps.rawg.searches).toEqual([]);
   });
 
-  it('shows the progress and Stop while it searches, then the button again', async () => {
+  it('shows the progress and Stop in a banner while it searches, the fill greyed out in the menu', async () => {
     const { deps } = await renderPages([ListsPage], [storedGame(1, { title: 'Hollow Knight' })], ready);
     let release: () => void = () => {};
     const search = deps.rawg.search.bind(deps.rawg);
@@ -375,12 +384,22 @@ describe('Fill missing metadata', () => {
       return search(title);
     };
     await fillFrom('RAWG');
-    await waitFor(() => expect(screen.getByRole('status').textContent?.trim()).toBe(EN.fill.progress('RAWG', 0, 1)));
-    await fireEvent.click(screen.getByRole('button', { name: EN.fill.stop }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain(EN.fill.progress('RAWG', 0, 1)));
+    const menu = await openMore();
+    const items = within(menu).getAllByRole('menuitem');
+    expect(items.map((item) => item.hasAttribute('disabled'))).toEqual([true, true, false]);
+    // The arrow keys and the first focus skip the greyed-out choices
+    expect(document.activeElement).toBe(items[2]);
+    await fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(items[2]);
+    await fireEvent.keyDown(menu, { key: 'Escape' });
+    await fireEvent.click(within(screen.getByRole('status')).getByRole('button', { name: EN.fill.stop }));
     expect(screen.getByRole('button', { name: EN.fill.stopping })).toHaveProperty('disabled', true);
     release();
     await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
-    expect(fillButton()).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
+    const after = await openMore();
+    expect(within(after).getAllByRole('menuitem').map((item) => item.hasAttribute('disabled'))).toEqual([false, false, false]);
   });
 
   it('asks for each game with several results, by click or by key, then reports what is left', async () => {
