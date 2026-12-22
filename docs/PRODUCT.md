@@ -174,9 +174,9 @@ Plan : [12 — Synchronisation](./PLANS/12-sync/PLAN.md).
 | APP-05 | Settings donne la version de l'application. | ✅ |
 | APP-06 | L'interface est en anglais. | ✅ |
 | APP-07 | L'interface existe aussi en français. Prévu après la V1 ([domain-model.md](./REFERENCE/domain-model.md#énumérations-fixes)). | ⏳ |
-| APP-08 | Settings cherche, sur demande, une version plus récente parmi les releases GitHub publiées du projet, sans passer par un autre site. Le résultat dit que l'application est à jour, ou donne la version disponible avec un lien vers ses nouveautés ; un échec dit pourquoi et comment mettre à jour à la main. Plan : [13 — Mises à jour](./PLANS/13-updates/PLAN.md). | ⏳ |
-| APP-09 | Une option de Settings, **désactivée par défaut**, fait cette recherche à chaque démarrage, sans le retarder. Une version disponible, comme un échec, est signalée sans bloquer l'application. | ⏳ |
-| APP-10 | Une version disponible s'installe depuis l'application, après confirmation et une sauvegarde automatique de la bibliothèque, puis l'application redémarre. Seul un installateur signé pour NextGame est accepté. | ⏳ |
+| APP-08 | Settings cherche, sur demande, une version plus récente parmi les releases GitHub publiées du projet, sans passer par un autre site. Le résultat dit que l'application est à jour, ou donne la version disponible avec un lien vers ses nouveautés ; un échec dit pourquoi et comment mettre à jour à la main. Plan : [13 — Mises à jour](./PLANS/13-updates/PLAN.md). | ✅ |
+| APP-09 | Une option de Settings, **désactivée par défaut**, fait cette recherche à chaque démarrage, sans le retarder. Une version disponible, comme un échec, est signalée sans bloquer l'application. | ✅ |
+| APP-10 | Une version disponible s'installe depuis l'application, après confirmation et une sauvegarde automatique de la bibliothèque, puis l'application redémarre. Seul un installateur signé pour NextGame est accepté. | ✅ |
 
 ---
 

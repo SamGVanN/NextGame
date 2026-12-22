@@ -1,8 +1,8 @@
 # Plan 13 : Mises à jour depuis GitHub
 
 > Plan validé par le propriétaire le 2026-12-22. Il livre les
-> exigences **APP-08 à APP-10** de [PRODUCT.md](../../PRODUCT.md#app--lapplication), en ⏳
-> jusqu'à la fin du plan.
+> exigences **APP-08 à APP-10** de [PRODUCT.md](../../PRODUCT.md#app--lapplication), à ✅
+> depuis la fin du plan, le 2026-12-23.
 >
 > Numéroté 13 mais mené **avant le plan 12** (synchronisation), sur décision du propriétaire du
 > 2026-12-22 : la v0.3.0, première version publiée, attend ce plan, pour que ses utilisateurs
@@ -172,7 +172,7 @@ Warning ou Error.
       LOG.
 - [x] Un installateur dont la signature ne correspond pas est refusé avec un message ; essai du
       propriétaire, noté dans le LOG.
-- [ ] Documentation listée plus haut à jour ; APP-08 à APP-10 à ✅ dans PRODUCT.md.
+- [x] Documentation listée plus haut à jour ; APP-08 à APP-10 à ✅ dans PRODUCT.md.
 - [x] `npm run check`, `npm run test:coverage`, `npm run build` et `cargo test` passent.
 
 ## Risques

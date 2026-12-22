@@ -1,7 +1,6 @@
 # Plan 13 — Journal
 
-> Plan en cours (🚧). Ce journal est complété à chaque session ; il ne dit que ce qui a été
-> vérifié.
+> Plan terminé (✅) le 2026-12-23. Ce journal ne dit que ce qui a été vérifié.
 
 ## Résumé
 
@@ -10,7 +9,9 @@ préférence au démarrage, section About de Settings), le workflow signe les in
 joint `latest.json`, et les notes de release viennent de `CHANGELOG.md`, tenu à jour par une
 règle d'`AGENTS.md` et deux skills (`update-changelog`, `prepare-release`). La clé de signature
 est créée et dans les secrets GitHub ; la mise à jour de bout en bout et le refus d'une
-mauvaise signature sont vérifiés en local sous Windows. Il reste les essais sur GitHub.
+mauvaise signature sont vérifiés en local sous Windows, et le workflow a produit une release
+brouillon signée (v0.2.1, installée par le propriétaire depuis GitHub). Seule la première mise
+à jour téléchargée depuis GitHub reste à voir : elle se fera avec la v0.3.0 (voir « Suites »).
 
 ## Critères d'acceptation
 
@@ -69,12 +70,14 @@ mauvaise signature sont vérifiés en local sous Windows. Il reste les essais su
       NextGame. Nothing was installed. » ; pas de redémarrage, toujours 0.2.1. NextGame n'a pas
       de fichier de journal (console de la webview) : la journalisation en erreur est vérifiée
       par `describeError.spec.ts`, pas par cet essai.
-- [ ] Documentation et PRODUCT.md — documentation à jour (PRODUCT.md, architecture.md,
-      data-safety.md, development.md, git.md, AGENTS.md, plans) ; APP-08 à APP-10 restent ⏳
-      jusqu'aux essais réels.
-- [x] Vérifications — `npm run check` (svelte-check 0 erreur, 85 fichiers, 1217 tests),
-      `npm run test:coverage` (100 %), `npm run build`, `cargo test` (5 tests) passent le
-      2026-12-22. À relancer avant la fusion.
+- [x] Documentation et PRODUCT.md — documentation à jour (PRODUCT.md, architecture.md,
+      data-safety.md, development.md avec la procédure d'essai telle qu'elle a été jouée,
+      git.md, AGENTS.md, plans) ; APP-08 à APP-10 à ✅ le 2026-12-23, sur décision du
+      propriétaire (voir « Écarts avec le plan »).
+- [x] Vérifications — relancées le 2026-12-23 sur la branche, documents de clôture compris :
+      `npm run check` (svelte-check 0 erreur, 85 fichiers de tests, 1219 tests), couverture
+      100 % (1680 instructions, 885 branches, 640 fonctions, 1443 lignes), `npm run build`,
+      `cargo test` (5 tests) passent.
 
 ## Écarts avec le plan
 
@@ -85,6 +88,11 @@ mauvaise signature sont vérifiés en local sous Windows. Il reste les essais su
 - Clé de signature créée par le propriétaire le 2026-12-22 (`npx tauri signer generate`) ; sa
   clé publique, d'identifiant minisign `5A49D22FB21460AF`, est dans `tauri.conf.json`, et son
   format est vérifié par `tauri-config.spec.ts`.
+- APP-08 à APP-10 passent à ✅ avant la première mise à jour téléchargée depuis GitHub, sur
+  décision du propriétaire du 2026-12-23 : toute la chaîne est vérifiée (essai local avec la
+  vraie clé, release brouillon produite et signée par le workflow) sauf le téléchargement
+  depuis l'URL de l'API GitHub écrite dans `latest.json` (voir « Suites »). Un défaut à cet
+  endroit se corrigerait dans le `latest.json` de la release, sans changer l'application.
 - Les notifications ont deux nouveautés pour l'interface des mises à jour : un message qui mène
   à une page de l'application (il reste jusqu'à ce qu'on le ferme ou le suive), et
   `report`/`show` pour afficher dans la page une erreur décrite et journalisée une seule fois.
@@ -106,15 +114,17 @@ mauvaise signature sont vérifiés en local sous Windows. Il reste les essais su
   (attendu : la version n'est pas encore préparée).
 - Skill `update-developer-docs` : `check-docs-drift.mjs` → « No drift detected ».
 
-## Reste à faire
+## Après la fusion
 
-1. ~~Secrets GitHub~~ : `TAURI_SIGNING_PRIVATE_KEY` et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
-   ajoutés par le propriétaire le 2026-12-22 (`gh secret list`).
-2. ~~Essais sur GitHub~~ : faits le 2026-12-22 (voir les critères).
-3. APP-08 à APP-10 à ✅, LOG complet, tableau d'avancement à ✅, fusion avec l'accord du
-   propriétaire.
-4. Puis la v0.3.0 avec le skill `prepare-release` ; la branche `chore/release-0.3.0` est
-   remplacée par ce travail et peut être supprimée.
+- Secrets GitHub `TAURI_SIGNING_PRIVATE_KEY` et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` ajoutés
+  par le propriétaire le 2026-12-22 (`gh secret list`).
+- La v0.3.0 se prépare avec le skill `prepare-release`. La branche `chore/release-0.3.0`
+  (version montée avant ce plan) est remplacée par ce travail et peut être supprimée ; la
+  branche d'essai `chore/release-0.2.1`, poussée sur GitHub, ne se fusionne pas.
+- La release `v0.2.1` reste en brouillon : le propriétaire l'a installée le 2026-12-23 depuis
+  GitHub. Tant qu'aucune version n'est publiée, *Check for updates* y affiche « Could not
+  fetch a valid release JSON from the remote » : attendu, GitHub n'a pas encore de
+  `releases/latest`.
 
 ## Suites
 
@@ -123,7 +133,11 @@ mauvaise signature sont vérifiés en local sous Windows. Il reste les essais su
   `releases/download/…` : c'est ce qu'écrit tauri-action. Le plugin les télécharge avec
   `Accept: application/octet-stream` (source de `tauri-plugin-updater` 2.14.1), ce que l'API
   demande pour renvoyer le fichier. Non encore vu en vrai : la première mise à jour depuis
-  GitHub (0.2.1 installée depuis le brouillon → 0.3.0 publiée) le vérifiera.
+  GitHub (0.2.1 installée depuis le brouillon → 0.3.0 publiée) le vérifiera : le noter ici.
+- Tant qu'aucune release n'est publiée, l'échec de la recherche conseille de vérifier la
+  connexion internet, ce qui ne s'applique pas à ce cas ; il disparaît avec la v0.3.0.
+- Linux et macOS : les artefacts signés sont produits et listés dans `latest.json`, mais la
+  mise à jour n'y est pas essayée (seul Windows est vérifié, APP-01).
 - Une installation faite avec le `.msi` puis mise à jour par l'installateur NSIS pourrait
   laisser deux entrées dans la liste des programmes de Windows (risque du plan). Non vérifié :
   l'essai de bout en bout partait d'une installation NSIS (une seule entrée après la mise à
