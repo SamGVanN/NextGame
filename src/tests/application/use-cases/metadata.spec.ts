@@ -12,6 +12,7 @@ import type { MetadataCandidate } from '../../../domain/types/MetadataCandidate'
 import { createMetascore } from '../../../domain/value-objects/Metascore';
 import { createMinutes } from '../../../domain/value-objects/Minutes';
 import { FakeMetadataProvider } from '../../fakes/FakeMetadataProvider';
+import { rank } from '../../domain/gameFactory';
 import { BEFORE, NOW, createTestDependencies, storedGame, testId } from '../testDependencies';
 
 const RAWG_CANDIDATE: MetadataCandidate = {
@@ -190,6 +191,26 @@ describe('applyMetadata', () => {
 
     expect(result).toEqual(before);
     expect(result.updatedAt).toEqual(BEFORE);
+  });
+
+  it.each([
+    { by: 'rawgId', candidate: RAWG_CANDIDATE, other: { rawgId: 9767 } },
+    { by: 'igdbId', candidate: IGDB_CANDIDATE, other: { igdbId: 14593 } },
+  ])('refuses a candidate whose $by is the one of another game, without changing the game', async ({ by, candidate, other }) => {
+    const deps = createTestDependencies([storedGame(1), storedGame(2, { title: 'Hollow Knight', manualRank: rank(2), ...other })]);
+    const before = deps.games.all();
+    await expect(createUseCases(deps).applyMetadata({ gameId: GAME_ID, candidate, replace: [] })).rejects.toMatchObject({
+      name: 'DuplicateGameError',
+      by,
+      existingTitle: 'Hollow Knight',
+    });
+    expect(deps.games.all()).toEqual(before);
+  });
+
+  it('applies again a candidate whose id the game already has', async () => {
+    const deps = createTestDependencies([storedGame(1, { rawgId: 9767 })]);
+    const updated = await createUseCases(deps).applyMetadata({ gameId: GAME_ID, candidate: RAWG_CANDIDATE, replace: [] });
+    expect(updated).toMatchObject({ rawgId: 9767, metascore: 87 });
   });
 
   it('refuses an unknown game', async () => {

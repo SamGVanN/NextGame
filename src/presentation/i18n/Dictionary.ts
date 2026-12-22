@@ -7,6 +7,7 @@
 
 import type { ReferenceListName } from '../../application/dependencies';
 import type { ConnectionTestResult } from '../../application/use-cases/testProviderConnection.useCase';
+import type { SameGameField } from '../../domain/errors/DuplicateGameError';
 import type { MetadataProviderId } from '../../domain/types/GameMetadata';
 import type { GameMode } from '../../domain/value-objects/GameMode';
 import type { PlayStatus } from '../../domain/value-objects/PlayStatus';
@@ -100,8 +101,8 @@ interface Dictionary {
     durationsHint: string;
     sourceNeedsOwned: string;
     required: string;
-    /** The title is the one of another game of the library, given as stored */
-    titleTaken: (title: string) => string;
+    /** The title, RAWG id or IGDB id is the one of another game of the library, given as stored */
+    sameGame: (title: string, by: SameGameField) => string;
     added: (title: string) => string;
     saved: string;
     delete: string;
@@ -271,8 +272,8 @@ interface Dictionary {
   errors: {
     provider: Record<'not_configured' | 'invalid_credentials' | 'network_error' | 'unexpected_response', (provider: string) => ErrorText>;
     validation: ErrorText;
-    /** A game would get the title of a game already in the library, given as stored */
-    duplicateGame: (title: string) => ErrorText;
+    /** A game would get the title, RAWG id or IGDB id of a game already in the library, given as stored */
+    duplicateGame: (title: string, by: SameGameField) => ErrorText;
     notFound: ErrorText;
     unexpected: ErrorText;
   };

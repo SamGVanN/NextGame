@@ -48,14 +48,27 @@ describe('describeError', () => {
   });
 
   it('names the game already in the library, says what to do, and logs it as an expected refusal', () => {
-    const described = describeError(new DuplicateGameError('Ōkami'), EN);
+    const described = describeError(new DuplicateGameError('Ōkami', 'title'), EN);
     expect(described).toEqual({
-      ...EN.errors.duplicateGame('Ōkami'),
+      ...EN.errors.duplicateGame('Ōkami', 'title'),
       detail: 'A game with this title is already in the library: Ōkami',
       log: 'info',
     });
     expect(described.message).toContain('Ōkami');
     expect(described.action).not.toBe('');
+  });
+
+  it.each([
+    ['rawgId', 'RAWG'],
+    ['igdbId', 'IGDB'],
+  ] as const)('says when the game already there has the same %s', (by, provider) => {
+    const described = describeError(new DuplicateGameError('Ōkami', by), EN);
+    expect(described).toEqual({
+      ...EN.errors.duplicateGame('Ōkami', by),
+      detail: `A game with this ${provider} id is already in the library: Ōkami`,
+      log: 'info',
+    });
+    expect(described.message).toBe(`Ōkami is already in your lists, with the same ${provider} id.`);
   });
 
   it('describes a missing item', () => {

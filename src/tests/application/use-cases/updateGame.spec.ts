@@ -103,6 +103,29 @@ describe('updateGame', () => {
     expect(updated).toMatchObject({ title: 'hades', metascore: 93 });
   });
 
+  it.each([
+    { by: 'rawgId', changes: { rawgId: 3328 } },
+    { by: 'igdbId', changes: { igdbId: 1942 } },
+  ])('refuses the $by of another game, and saves nothing', async ({ by, changes }) => {
+    const games = [storedGame(1, { rawgId: 3328, igdbId: 1942 }), storedGame(2, { manualRank: rank(2) })];
+    const deps = createTestDependencies(games);
+    await expect(makeUpdateGame(deps)({ gameId: testId(2), changes })).rejects.toMatchObject({ by, existingTitle: 'Game 1' });
+    expect(deps.games.all()).toEqual(games);
+  });
+
+  it('lets a game keep its own ids, and clear them', async () => {
+    const deps = createTestDependencies([storedGame(1, { rawgId: 3328, igdbId: 1942 })]);
+    const update = makeUpdateGame(deps);
+    expect(await update({ gameId: testId(1), changes: { rawgId: 3328, notes: 'Same' } })).toMatchObject({ rawgId: 3328 });
+    expect(await update({ gameId: testId(1), changes: { rawgId: null, igdbId: null } })).toMatchObject({ rawgId: null, igdbId: null });
+  });
+
+  it('still updates two games stored with the same RAWG id before the rule, as long as the id stays', async () => {
+    const twins = [storedGame(1, { rawgId: 3328 }), storedGame(2, { manualRank: rank(2), rawgId: 3328 })];
+    const deps = createTestDependencies(twins);
+    expect(await makeUpdateGame(deps)({ gameId: testId(2), changes: { title: 'Witcher 3' } })).toMatchObject({ title: 'Witcher 3' });
+  });
+
   it('refuses an unknown game or genre', async () => {
     const deps = createTestDependencies(collection());
     const update = makeUpdateGame(deps);

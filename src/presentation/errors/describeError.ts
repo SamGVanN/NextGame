@@ -57,7 +57,7 @@ function describeError(error: unknown, t: Dictionary, refusal?: ErrorText): Desc
   }
   // Expected: the message names the game already there and what to do
   if (error instanceof DuplicateGameError) {
-    return { ...t.errors.duplicateGame(error.existingTitle), detail, log: 'info' };
+    return { ...t.errors.duplicateGame(error.existingTitle, error.by), detail, log: 'info' };
   }
   if (error instanceof ValidationError) {
     return refusal === undefined

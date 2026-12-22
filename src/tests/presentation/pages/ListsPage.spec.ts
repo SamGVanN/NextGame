@@ -418,7 +418,7 @@ describe('Adding a game already in the library', () => {
     const picker = await screen.findByRole('dialog', { name: EN.metadata.pickerTitle('RAWG') });
     await fireEvent.click(within(picker).getByRole('button', { name: `${EN.metadata.choose} Game 12` }));
     const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
-    expect(within(sheet).getByText(EN.gameSheet.titleTaken('Game 12'))).toBeTruthy();
+    expect(within(sheet).getByText(EN.gameSheet.sameGame('Game 12', 'title'))).toBeTruthy();
     expect(within(sheet).getByRole<HTMLButtonElement>('button', { name: EN.common.save }).disabled).toBe(true);
   });
 
@@ -433,11 +433,27 @@ describe('Adding a game already in the library', () => {
     // Enter in a field saves even while the button is off: the use case refuses
     await fireEvent.submit(within(sheet).getByRole('textbox', { name: /Title/ }).closest('form') as HTMLFormElement);
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain(EN.errors.duplicateGame('Game 12').message);
-    expect(alert.textContent).toContain(EN.errors.duplicateGame('Game 12').action);
+    expect(alert.textContent).toContain(EN.errors.duplicateGame('Game 12', 'title').message);
+    expect(alert.textContent).toContain(EN.errors.duplicateGame('Game 12', 'title').action);
     expect(screen.getByRole('dialog', { name: EN.gameSheet.addTitle })).toBeTruthy();
     expect(deps.games.all()).toHaveLength(6);
     expect(logger.entries).toContainEqual({ level: 'info', message: expect.stringContaining('DuplicateGameError') });
     expect(logger.entries.filter((entry) => entry.level === 'error')).toEqual([]);
+  });
+});
+
+describe('Adding a game whose RAWG id is already in the library', () => {
+  it('points out the game already there, under its own title, and cannot save', async () => {
+    const games = [...collection().slice(0, 5), storedGame(21, { title: 'Witcher 3', manualRank: rank(4), rawgId: 3328 })];
+    const { deps } = await renderPages([ListsPage], games, ready);
+    deps.rawg.willAnswer([candidate(3328, 'The Witcher 3: Wild Hunt')]);
+    await fireEvent.click(screen.getByRole('button', { name: EN.lists.addGame }));
+    await fireEvent.input(screen.getByRole('textbox', { name: /Title/ }), { target: { value: 'The Witcher 3: Wild Hunt' } });
+    // The typed title is a new one: the dialog lets the search go
+    expect(screen.queryByRole('status')).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: EN.addGame.search }));
+    const sheet = await screen.findByRole('dialog', { name: EN.gameSheet.addTitle });
+    expect(within(sheet).getByText(EN.gameSheet.sameGame('Witcher 3', 'rawgId'))).toBeTruthy();
+    expect(within(sheet).getByRole<HTMLButtonElement>('button', { name: EN.common.save }).disabled).toBe(true);
   });
 });
