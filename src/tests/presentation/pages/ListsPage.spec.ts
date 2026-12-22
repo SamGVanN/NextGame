@@ -39,11 +39,14 @@ describe('Lists page', () => {
     expect(card.textContent).toContain(EN.playStatus.todo);
   });
 
-  it('keeps the finished and abandoned games apart, without rank', async () => {
+  it('keeps the finished and abandoned games apart, without rank nor grip', async () => {
     await renderPages([ListsPage], collection(), ready);
     const finished = screen.getByText(EN.lists.finished(1));
-    const card = within(finished.closest('details') as HTMLElement).getByRole('button', { name: EN.lists.open('Game 20') });
+    const details = finished.closest('details') as HTMLElement;
+    const card = within(details).getByRole('button', { name: EN.lists.open('Game 20') });
     expect(within(card).queryByTestId('rank')).toBeNull();
+    expect(within(details).queryByTestId('grip')).toBeNull();
+    expect(within(screen.getByRole('list', { name: OWNED })).getAllByTestId('grip')).toHaveLength(3);
     expect(cardTitles(OWNED)).not.toContain('Game 20');
   });
 
@@ -606,11 +609,13 @@ describe('Search in the lists', () => {
     expect(screen.getByText(EN.pages.lists.intro)).toBeTruthy();
     await typeSearch('game');
     expect(banner()?.textContent).toContain(EN.lists.searchDragOff);
+    expect(screen.queryAllByTestId('grip')).toEqual([]);
     expect(Sortable.get(screen.getByRole('list', { name: OWNED }))).toBeFalsy();
     expect(Sortable.get(screen.getByRole('list', { name: WISHLIST }))).toBeFalsy();
     await typeSearch('');
     expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Hadès']);
     expect(banner()).toBeNull();
+    expect(within(screen.getByRole('list', { name: OWNED })).getAllByTestId('grip')).toHaveLength(4);
     dragInList(OWNED, 2, 0);
     await waitFor(() => expect(rankedIds(deps.games.all(), true)).toEqual([testId(3), testId(1), testId(2), testId(4)]));
   });

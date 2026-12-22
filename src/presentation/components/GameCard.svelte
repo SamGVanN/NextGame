@@ -3,6 +3,7 @@
   A game in a list: cover (or banner), title, platform, status, Metascore and Main + Extra
   duration, and a mark for a platform or a source still to fill in. A click opens its sheet. A
   wish-list card can also have "Got it", which moves the game to the owned games with its source.
+  A card that can be dragged to another rank shows a grip on its left.
 -->
 <script lang="ts">
   import type { Game } from '../../domain/entities/Game';
@@ -26,9 +27,11 @@
      * chosen in its menu, or none
      */
     onowned?: ((game: Game, sourceId: string | null) => void) | undefined;
+    /** The card can be dragged to another rank: it shows a grip */
+    movable?: boolean;
   }
 
-  let { game, onopen, onowned }: Props = $props();
+  let { game, onopen, onowned, movable = false }: Props = $props();
 
   const { referenceLists } = getAppState();
 
@@ -49,7 +52,25 @@
   const sourceOptions = $derived(onowned === undefined ? [] : referenceOptions(referenceLists.choices('sources'), t));
 </script>
 
-<div class="flex w-full items-center gap-2 rounded-card border border-line bg-panel pr-2 shadow-panel hover:border-accent">
+<div
+  class={[
+    'group flex w-full items-center gap-2 rounded-card border border-line bg-panel pr-2 shadow-panel hover:border-accent',
+    movable && 'pl-1',
+  ]}
+>
+  {#if movable}
+    <span
+      data-testid="grip"
+      aria-hidden="true"
+      class="flex cursor-grab items-center self-stretch px-1 text-ink-muted opacity-40 group-hover:opacity-100 active:cursor-grabbing"
+    >
+      <svg viewBox="0 0 8 14" class="h-3.5 w-2" fill="currentColor">
+        <circle cx="2" cy="2" r="1.2" /><circle cx="6" cy="2" r="1.2" />
+        <circle cx="2" cy="7" r="1.2" /><circle cx="6" cy="7" r="1.2" />
+        <circle cx="2" cy="12" r="1.2" /><circle cx="6" cy="12" r="1.2" />
+      </svg>
+    </span>
+  {/if}
   <button
     type="button"
     aria-label={t.lists.open(game.title)}
