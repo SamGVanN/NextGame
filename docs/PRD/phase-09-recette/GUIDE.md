@@ -645,3 +645,18 @@ leur rang habituel ; la partie « Finished and abandoned » s'ouvre si elle a un
 2. la carte ne bouge pas, l'aide dit « Clear the search to change the ranks by drag and
 drop. » ; 3. « No game of this list matches the search. » dans chaque liste ; 4. toutes les
 cartes reviennent, le déplacement fonctionne.
+
+## Changement — « Add a game » vers la liste de souhaits
+
+Hors phase, branche `feature/add-game-to-wishlist-top`. Règle : [Statut et
+classement](../../REFERENCE/domain-model.md#statut-et-classement).
+
+### RA-1 Nouveau jeu en tête de la liste de souhaits
+
+1. « Lists », « Add a game », un titre absent, « Enter by hand ».
+2. Regarder le champ « List », puis « Save ».
+3. Recommencer avec un autre titre, choisir « Owned » dans « List », puis « Save ».
+
+Attendu : 2. « List » vaut « Wish list » ; le jeu apparaît en **première** position de la liste
+de souhaits, les autres descendent d'un rang ; 3. le jeu apparaît en **dernière** position des
+possédés ; la liste de souhaits ne bouge pas.

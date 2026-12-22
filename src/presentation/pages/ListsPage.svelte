@@ -99,7 +99,7 @@
 
 {#if adding}
   <AddGameDialog
-    owned={true}
+    owned={false}
     oncancel={() => (adding = false)}
     oncontinue={(values) => {
       adding = false;

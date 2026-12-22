@@ -1,6 +1,7 @@
 /*
  * addGame
- * Creates a game at the end of its list: rank N+1 if its status is rankable, no rank otherwise.
+ * Creates a game: at the top of the wish list, or at the end of the owned games, if its status is
+ * rankable; without rank otherwise.
  * A game already in the library, under the same title, is refused.
  */
 
@@ -8,7 +9,7 @@ import type { z } from 'zod';
 import { createGame, type Game } from '../../domain/entities/Game';
 import { MIN_MANUAL_RANK } from '../../domain/constants';
 import { assertTitleIsFree } from '../../domain/services/duplicateGame.service';
-import { appendGame } from '../../domain/services/rankOrder.service';
+import { insertGame } from '../../domain/services/rankOrder.service';
 import { createManualRank } from '../../domain/value-objects/ManualRank';
 import { isRankableStatus } from '../../domain/value-objects/PlayStatus';
 import type { UseCaseDependencies } from '../dependencies';
@@ -47,12 +48,12 @@ function makeAddGame(deps: UseCaseDependencies) {
       platformId,
       status,
       releaseState,
-      // A placeholder: appendGame() gives the real rank, at the end of the list
+      // A placeholder: insertGame() gives the real rank, by the list the game joins
       manualRank: isRankableStatus(status) ? createManualRank(MIN_MANUAL_RANK) : null,
       createdAt: now,
       updatedAt: now,
     });
-    const result = appendGame(games, game, now);
+    const result = insertGame(games, game, now);
     await deps.games.saveAll(changedGames(games, result));
     return gameIn(result, game.id);
   };

@@ -183,6 +183,10 @@ Insérées à la création de la base (phase 02). Ce sont les listes du classeur
   (`src/domain/services/rankOrder.service.ts`, couverte à 100 % comme le classement) ; les use
   cases l'appellent puis enregistrent le résultat. Elle part de l'ordre des rangs existants
   (puis du titre) : des rangs incohérents lus en base reviennent ainsi à 1..N.
+- Un nouveau jeu classable (`addGame`, fonction `insertGame`) arrive **en tête** de la liste de
+  souhaits (un jeu qu'on vient de repérer est un jeu qu'on veut), ou **à la fin** des possédés.
+  « Add a game » propose la liste de souhaits par défaut (décision du propriétaire, 2026-12-22,
+  branche `feature/add-game-to-wishlist-top`).
 - Passer un jeu à `finished` ou `abandoned` lui retire son rang et renumérote sa liste.
   Le repasser dans un statut classable le place **à la fin** de sa liste.
 - Changer `owned` déplace le jeu dans l'autre liste et renumérote les deux : un jeu classable
