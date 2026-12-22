@@ -89,6 +89,44 @@ Après la fusion avec `main` (même jour, même branche) : `npm run check` donne
 `Tests 1091 passed (1091)` ; couverture 100 % (Statements 1464/1464, Branches 775/775,
 Functions 557/557, Lines 1252/1252) ; `npm run build` : « Wrote site to "build" ».
 
+### Intégration de l'issue #6 (jeux en double)
+
+Demandée par le propriétaire le 2026-12-22 : `main` a reçu en local, sans validation,
+`fix/duplicate-titles` (b616bc4, fusion b18241f) et `fix/duplicate-external-ids` (8bf5a68,
+fusion 56c9a5e), gardés. Vérifié sur la pointe de `phase/11-fill-missing-metadata` :
+
+1. Remplissage en masse :
+   - a. Deux jeux d'un même remplissage qui reçoivent le même résultat (deux titres enregistrés
+     avant la règle d'unicité) : le second est en échec `DuplicateGameError` (`by: 'rawgId'`),
+     non enregistré. `fill()` relit `findAll` avant chaque enregistrement. Test ajouté : « fails
+     the second of two games of the same filling that get the same result, without saving
+     it ».
+   - b. Le bilan montre, pour cet échec, `t.errors.duplicateGame(existingTitle, by)` : le jeu
+     déjà présent, le champ commun et quoi faire. L'utilisateur le voit, le journal est en
+     `info`, comme dans le reste de l'application (test du store « lists a game whose result is
+     another game of the library »).
+   - c. File de choix : un choix refusé pour doublon (`applyMetadata`) s'affiche avec
+     `t.errors.duplicateGame`, est journalisé en `info`, et le jeu reste « à faire »
+     (`choice_failed`), non compté comme complété. Test ajouté : « shows a choice refused
+     because it is another game of the library ».
+2. `ListsPage.svelte` résolu : champ « Search a title » présent, `complete={!searching}` sur les
+   deux colonnes, `shown` dérivé de `games.lists`, que le remplissage relit. Test ajouté : « works
+   while a search is typed, and the filtered lists show what was filled » (tous les jeux sont
+   remplis, la recherche reste, la carte filtrée montre la bannière). Les blocs « Search in the
+   lists », « Adding a game already in the library » et « Adding a game whose RAWG id is already
+   in the library » existent et passent.
+3. `addGame` : `assertNotInLibrary` reste avant `insertGame` ; les tests de doublons
+   d'`addGame.spec.ts` passent.
+4. Les scénarios RI6-1 à RI6-3 ont disparu avec le guide de recette. Où les reprendre est à
+   décider par le propriétaire (voir Suites).
+5. `npm run check` : `COMPLETED 1520 FILES 0 ERRORS 0 WARNINGS`, `Tests 1094 passed (1094)`.
+   `npm run test:coverage` : 1094 tests, seuils passés (100 % imposé sur `ranking.service.ts` et
+   `rankOrder.service.ts`), résumé 100 % (Statements 1464/1464, Branches 775/775, Functions
+   557/557, Lines 1252/1252). `npm run build` : « Wrote site to "build" ».
+
+Écart trouvé : un seul, le remplissage qui contournait l'unicité des identifiants, corrigé par
+17ac7d5 (voir « Écarts »). Aucun autre bug d'intégration.
+
 Recette jouée par le propriétaire le 2026-12-22, avec `npm run tauri dev` et sa clé RAWG (dossier
 de données de l'application installée) :
 
@@ -108,3 +146,7 @@ cas restent couverts par les tests automatiques de la page Lists.
 - Les pauses de 250 ms entre deux recherches valent pour RAWG aussi, qui n'a pas de limite par
   seconde documentée. Elles pourraient passer dans l'adaptateur IGDB, seul concerné.
 - [Issue #4](https://github.com/SamGVanN/NextGame/issues/4) : simplifier la configuration d'IGDB.
+- Scénarios manuels de l'issue #6 (RI6-1 doublon de titre, RI6-2 recherche dans les listes,
+  RI6-3 doublon d'identifiant RAWG ou IGDB), retirés avec le guide : à rejouer et noter dans un
+  LOG, ou abandonner, au choix du propriétaire. Le comportement reste couvert par les tests
+  automatiques.

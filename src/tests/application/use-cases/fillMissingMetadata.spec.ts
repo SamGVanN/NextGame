@@ -265,6 +265,21 @@ describe('fillMissingMetadata', () => {
     expect(report.filled.map((game) => game.title)).toEqual(['Hades']);
   });
 
+  it('fails the second of two games of the same filling that get the same result, without saving it', async () => {
+    // Stored twice before the rule of unique titles: both have exactly the title of the result
+    const { deps, fill } = setUp(storedGame(1, { title: 'Prey' }), storedGame(2, { title: 'PREY' }));
+    deps.rawg.willAnswer([result(480, 'Prey')]);
+
+    const report = await fill({ provider: 'rawg' });
+
+    expect(report.filled.map((game) => game.gameId)).toHaveLength(1);
+    const [failed] = report.failed;
+    expect(report.failed).toHaveLength(1);
+    expect(failed?.error).toMatchObject({ name: 'DuplicateGameError', by: 'rawgId' });
+    expect((await deps.games.findAll()).filter((game) => game.rawgId === 480)).toHaveLength(1);
+    expect((await deps.games.findById(failed?.gameId ?? ''))?.updatedAt).toEqual(BEFORE);
+  });
+
   it('keeps a thrown value that is not an Error as an error', async () => {
     const { deps, fill } = setUp(storedGame(1, { title: 'A game' }));
     deps.rawg.search = () => Promise.reject('offline');

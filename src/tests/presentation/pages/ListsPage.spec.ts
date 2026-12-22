@@ -475,6 +475,30 @@ describe('Fill missing metadata', () => {
     expect(EN.fill.unchanged(1)).toBe('1 game found with nothing new to add.');
   });
 
+  it('works while a search is typed, and the filtered lists show what was filled', async () => {
+    const { deps } = await renderPages(
+      [ListsPage],
+      [storedGame(1, { title: 'Hollow Knight', manualRank: rank(1) }), storedGame(2, { title: 'Hades', manualRank: rank(2) })],
+      ready
+    );
+    deps.rawg.willAnswerFor('Hollow Knight', [candidate(9767, 'Hollow Knight')]);
+    deps.rawg.willAnswerFor('Hades', [candidate(3498, 'Hades')]);
+    await fireEvent.input(screen.getByRole('searchbox', { name: EN.lists.search }), { target: { value: 'hollow' } });
+    expect(cardTitles(OWNED)).toEqual(['Hollow Knight']);
+    const cover = () => within(screen.getByRole('button', { name: EN.lists.open('Hollow Knight') })).getByRole('img');
+    expect(cover().getAttribute('src')).toBeNull();
+
+    await fillFrom('RAWG');
+    const report = await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
+    // Every game is filled, not only the ones the search shows
+    expect(report.textContent).toContain(EN.fill.completed(2));
+    await fireEvent.click(within(report).getAllByRole('button', { name: EN.common.close }).at(-1)!);
+
+    expect(screen.getByRole<HTMLInputElement>('searchbox', { name: EN.lists.search }).value).toBe('hollow');
+    expect(cardTitles(OWNED)).toEqual(['Hollow Knight']);
+    await waitFor(() => expect(cover().getAttribute('src')).toBe('https://media.rawg.io/9767.jpg'));
+  });
+
   it('says so when every game already has what the API can fill', async () => {
     await renderPages([ListsPage], [], ready);
     await fillFrom('IGDB');

@@ -222,6 +222,24 @@ describe('metadata fill', () => {
     ]);
   });
 
+  it('shows a choice refused because it is another game of the library, and does not count it completed', async () => {
+    const { fill, deps, notifications, logger } = setup(
+      storedGame(1, { title: 'Witcher 3', rawgId: 3328, bannerUrl: 'b.jpg', releaseDate: '2015-05-19', metascore: createMetascore(93) }),
+      storedGame(2, { title: 'Witcher' })
+    );
+    deps.rawg.willAnswer([candidate(3328, 'The Witcher 3: Wild Hunt'), candidate(20, 'The Witcher')]);
+    await fill.start('rawg');
+    expect(fill.queue?.current.title).toBe('Witcher');
+
+    await fill.choose(fill.queue!.current.candidates[0]!);
+
+    const refusal = EN.errors.duplicateGame('Witcher 3', 'rawgId');
+    expect(notifications.toasts).toEqual([expect.objectContaining({ tone: 'error', ...refusal })]);
+    expect(logger.entries).toEqual([{ level: 'info', message: expect.stringContaining('DuplicateGameError') }]);
+    expect(fill.summary).toMatchObject({ completed: [], toDo: [{ gameId: testId(2), reason: 'choice_failed' }] });
+    expect((await deps.games.findById(testId(2)))?.rawgId).toBeNull();
+  });
+
   it('stops after the current game when asked, and says so in the report', async () => {
     const { fill, deps } = setup(storedGame(1, { title: 'A game' }), storedGame(2, { title: 'B game' }));
     deps.rawg.willAnswer([]);
