@@ -1,0 +1,251 @@
+# PRD — Phase 12 : Synchronisation entre machines (brouillon)
+
+> **Brouillon, non validé.** La synchronisation est hors v1
+> ([project.md](../../REFERENCE/project.md#fonctionnalités-v1)) : cette phase est un changement
+> de périmètre du projet. Elle ne démarre qu'une fois ce PRD relu et validé par le propriétaire,
+> et les questions ouvertes tranchées. Le PRD est figé à ce moment-là.
+
+## Objectif
+
+Utiliser NextGame sur deux machines, en alternance, avec la même bibliothèque, à travers un
+dossier synchronisé par un outil externe (Nextcloud, OneDrive, Dropbox, Syncthing, clé USB…),
+**sans jamais perdre de donnée**, y compris quand une machine est restée hors ligne et revient
+avec des changements que l'autre n'a pas.
+
+NextGame reste local et hors ligne d'abord : il n'appelle aucun service de synchronisation, il
+écrit et lit des fichiers dans un dossier choisi par l'utilisateur. Le transport est l'affaire
+de l'outil de synchronisation de l'utilisateur.
+
+Origine : discussion du 2026-12-22 avec le propriétaire. Ses choix :
+
+1. usage en alternance, mais une machine peut avoir été hors ligne : fusion « à trois », jamais
+   de décision par date ;
+2. fusion jeu par jeu et champ par champ, seuls les vrais conflits sont demandés ;
+3. classement : un seul côté a réordonné une liste → son ordre ; les deux → l'utilisateur
+   choisit ; un ajout sans voisin va en fin de liste ;
+4. un fichier par machine, que seule cette machine écrit ;
+5. les clés d'API ne voyagent jamais : seule la bibliothèque est synchronisée ;
+6. synchronisation automatique, bandeau non bloquant en cas de problème ou de conflit ;
+7. première activation sur une machine qui a déjà des jeux : « Remplacer » ou « Fusionner » ;
+8. versions différentes : l'ancienne affiche « mets à jour » ; la nouvelle ne compare que les
+   champs connus des deux formats.
+
+## Dépendances
+
+Phase 11.
+
+## Périmètre
+
+### Modes
+
+- **Local uniquement** : le mode **par défaut**, à l'installation comme après une mise à jour.
+  Aucun code de synchronisation ne s'exécute : pas de fichier écrit hors de `<appDataDir>`, pas
+  de lecture du dossier, pas de bandeau. Le comportement est exactement celui d'aujourd'hui.
+- **Synchronisé** : activé dans Settings, en choisissant un dossier et un nom de machine. Il
+  marche aussi avec **une seule machine** : la machine publie son fichier, ne trouve pas d'autre
+  fichier, et n'a rien à fusionner. Le dossier sert alors de copie toujours à jour de la
+  bibliothèque.
+- **Désactivation** : la synchronisation s'arrête, la bibliothèque locale reste telle quelle, les
+  fichiers du dossier ne sont **pas** supprimés, la base de fusion locale est effacée. Une
+  réactivation repasse par la première activation (voir plus bas).
+
+### Fichiers
+
+| Fichier | Lieu | Contenu |
+|---|---|---|
+| `nextgame-<nom>.json` | dossier de synchronisation | La bibliothèque de cette machine. Seule cette machine l'écrit. |
+| Base de fusion (`sync-base.json`) | `<appDataDir>/sync/` | L'état de la dernière synchronisation réussie, au même format. |
+| Configuration (dossier, nom et UUID de la machine) | `settings.json` | Propre à chaque machine, jamais synchronisée. |
+
+- **Format** : celui des sauvegardes (`nextgame-backup`, même `data`, même gestion des
+  versions, voir [data-safety.md](../../DEVELOPMENT/data-safety.md#format-de-sauvegarde-unique)),
+  avec en plus l'identité de la machine qui l'a écrit : `machine: { id, name }`. L'UUID est la
+  vraie identité ; le nom, saisi à l'activation et pré-rempli avec le nom de l'ordinateur, ne
+  sert qu'à l'affichage et au nom du fichier.
+- **Écriture sûre** : un fichier temporaire, puis un renommage. L'autre machine ou l'outil de
+  synchronisation ne lit jamais un fichier à moitié écrit.
+- **Jamais dans la synchronisation** : clés d'API, jeton IGDB, configuration de la
+  synchronisation, base de fusion, sauvegardes automatiques.
+
+### Quand
+
+- **Écriture** du fichier de la machine après chaque modification de la bibliothèque, en
+  regroupant les modifications rapprochées de quelques secondes. Pas d'écriture tant que des
+  conflits attendent une décision.
+- **Lecture et fusion** au démarrage et sur le bouton « Sync now » de Settings.
+- L'application reste utilisable pendant et après une synchronisation, réussie ou non.
+
+### Fusion à trois
+
+Trois états : la **base** (dernière synchronisation réussie), l'état **local** et le fichier
+de l'**autre** machine.
+
+| Local par rapport à la base | Autre par rapport à la base | Action |
+|---|---|---|
+| inchangé | inchangé | rien |
+| inchangé | changé | l'état de l'autre remplace l'état local |
+| changé | inchangé | le fichier de la machine est publié |
+| changé | changé | fusion, règles ci-dessous |
+
+Règles de fusion, pour les jeux et pour les plateformes, sources et genres :
+
+- **Ajouté d'un seul côté** : gardé.
+- **Modifié d'un seul côté** : la version modifiée.
+- **Modifié des deux côtés** : fusion champ par champ. Le même champ changé des deux côtés avec
+  deux valeurs différentes est un **conflit**. `updatedAt` ne compte pas : il prend la plus
+  récente des deux.
+- **Supprimé d'un côté, inchangé de l'autre** : supprimé. Une plateforme, une source ou un genre
+  n'est jamais supprimé (règle des listes paramétrables) : seul l'archivage se fusionne.
+- **Supprimé d'un côté, modifié de l'autre** : **conflit**, « garder » proposé par défaut.
+- **Doublon** : deux jeux d'UUID différents que la règle d'unicité tient pour le même jeu
+  (`findSameGame` : titre normalisé, `rawgId`, `igdbId`) sont un **conflit** : l'utilisateur
+  choisit celui qu'il garde. Pour les listes paramétrables, le même nom normalisé.
+- **Ordre des listes** (possédés, liste de souhaits), fusionné comme un ordre et jamais comme
+  des nombres ; les rangs sont ensuite renumérotés 1..N par `rankOrder.service.ts` :
+  - un seul côté a réordonné la liste : son ordre, et les jeux ajoutés par l'autre côté sont
+    insérés après le même voisin qu'ils avaient ;
+  - les deux côtés l'ont réordonnée : **conflit**, l'utilisateur choisit l'un des deux ordres,
+    puis les ajouts de l'autre côté sont insérés de la même façon ;
+  - un jeu ajouté dont le voisin n'existe plus va en fin de liste.
+- **Contrôle final** : le résultat passe par `assertConsistentSnapshot` et la règle d'unicité
+  avant d'être appliqué, puis remplace la bibliothèque par `replaceLibrary`, qui fait une
+  sauvegarde automatique avant. Le fichier de la machine n'est réécrit qu'après ce
+  remplacement réussi ; la base devient alors le résultat.
+
+### Conflits
+
+- Un bandeau signale « N conflicts to resolve » et ouvre une fenêtre qui les présente un par un :
+  les deux versions côte à côte, le nom de chaque machine, et un choix par conflit.
+- Tant qu'il reste un conflit, rien n'est appliqué et le fichier de la machine n'est pas publié.
+  L'application reste utilisable : la fusion est recalculée depuis la base, l'état local et le
+  fichier de l'autre à chaque ouverture de la fenêtre.
+
+### Première activation
+
+Il n'y a pas encore de base.
+
+- Dossier sans fichier d'autre machine : la machine publie son fichier.
+- Bibliothèque locale vide : l'état de l'autre machine est repris.
+- Les deux ont des données : l'utilisateur choisit
+  - **« Replace my library with [machine] »** : la bibliothèque de l'autre machine remplace la
+    bibliothèque locale (sauvegarde automatique avant) ;
+  - **« Merge »** : fusion à partir d'une base vide, avec appariement automatique de ce qui est
+    identique (jeux par la règle d'unicité, listes paramétrables par le nom normalisé) ; seuls
+    les vrais écarts deviennent des conflits.
+
+### Versions différentes de NextGame
+
+- **Fichier de l'autre machine dans un format plus récent** : pas de fusion ; un bandeau dit
+  « [machine] uses a newer version of NextGame: update this computer to sync ». La machine
+  continue de publier son propre fichier.
+- **Fichier de l'autre machine dans un format plus ancien** : il est converti comme un import,
+  et les champs que son format ne connaît pas sont tenus pour **inchangés** de ce côté. Sans
+  cette règle, un champ ajouté par la nouvelle version serait vu comme vidé par l'autre machine
+  et effacé.
+
+### Erreurs
+
+- **Dossier introuvable ou inaccessible** : la synchronisation est passée, l'application
+  fonctionne sur les données locales, un bandeau dit quoi faire (« Sync folder X not found: check
+  that it is reachable, then Sync now »). Erreur attendue et affichée : journalisée au niveau
+  Information.
+- **Fichier de l'autre machine absent** (pas encore téléchargé par l'outil de synchronisation) :
+  rien n'arrive de ce côté. Un fichier absent n'est **jamais** lu comme une bibliothèque vide.
+- **Fichier de l'autre machine illisible ou invalide** : pas de fusion, bandeau avec le nom du
+  fichier, erreur journalisée en erreur. Jamais lu comme une bibliothèque vide.
+- **Échec d'écriture** du fichier de la machine : bandeau, erreur journalisée ; la
+  bibliothèque locale n'est pas touchée et une nouvelle écriture est tentée à la modification
+  suivante ou au « Sync now ».
+
+### Code
+
+- **Domaine** : la fusion à trois de deux `DataSnapshot` avec leur base, fonction pure qui rend
+  soit le résultat, soit la liste des conflits ; l'application des choix de l'utilisateur ; la
+  fusion des ordres de liste. Couverture à 100 %, comme le classement.
+- **Application** : use cases d'activation, de désactivation, de synchronisation (lecture,
+  fusion, application, publication), de résolution des conflits ; un port pour le dossier de
+  synchronisation, un pour la base de fusion.
+- **Infrastructure** : le dossier de synchronisation et la base de fusion par `tauri-plugin-fs`
+  (écriture temporaire puis renommage). Le dossier choisi doit rester accessible d'un lancement
+  à l'autre : voir « Risques ».
+- **Interface** : section « Sync » de Settings (activer, dossier, nom de la machine, état de la
+  dernière synchronisation, « Sync now », désactiver), choix de la première activation, bandeau,
+  fenêtre des conflits.
+- **Documentation** : `project.md` (la synchronisation n'est plus hors v1), `data-safety.md`
+  (fichiers, emplacements, ce qui ne voyage pas), `architecture.md` (nouveaux ports).
+
+## Hors périmètre
+
+- Plus de deux machines (voir « Questions ouvertes »).
+- Un service ou un serveur de synchronisation, un compte, un appel réseau de NextGame pour
+  synchroniser.
+- La synchronisation des clés d'API ou de préférences d'affichage.
+- La synchronisation pendant que l'application est ouverte, autrement qu'au démarrage et par
+  « Sync now » (pas de surveillance du dossier).
+- Le chiffrement des fichiers de synchronisation.
+- La recherche et la reprise des copies en conflit créées par les outils de synchronisation :
+  le fichier par machine les rend impossibles.
+
+## Critères d'acceptation
+
+- [ ] `project.md`, `data-safety.md` et `architecture.md` décrivent la synchronisation : modes,
+  fichiers et emplacements, ce qui ne voyage jamais, règles de fusion.
+- [ ] En mode local uniquement (par défaut), aucun fichier n'est écrit hors de `<appDataDir>`,
+  le dossier n'est jamais lu, aucun bandeau ne s'affiche (tests).
+- [ ] Avec une seule machine, le fichier est publié après chaque modification et aucune fusion
+  n'a lieu (tests).
+- [ ] La fusion à trois est couverte à 100 % : chaque ligne du tableau, chaque règle de fusion,
+  chaque conflit, les doublons, l'archivage des listes paramétrables, les ordres de liste
+  (un côté, deux côtés, voisin disparu) (tests du domaine).
+- [ ] Le cas de la machine restée hors ligne ne perd rien : ses ajouts et ceux de l'autre machine
+  sont tous dans le résultat (test du use case).
+- [ ] Un fichier absent, illisible ou invalide n'est jamais lu comme une bibliothèque vide ; un
+  dossier inaccessible laisse l'application utilisable avec un bandeau qui dit quoi faire
+  (tests).
+- [ ] Une sauvegarde automatique précède tout remplacement de la bibliothèque par la
+  synchronisation ; le fichier de la machine n'est publié qu'après un remplacement réussi
+  (tests).
+- [ ] Conflits : rien n'est appliqué ni publié tant qu'il en reste ; chaque choix est respecté
+  (tests du use case et de la fenêtre).
+- [ ] Première activation : « Replace » et « Merge » se comportent comme décrit, appariement
+  compris ; les cas sans question aussi (tests).
+- [ ] Versions : un format plus récent est refusé avec le bandeau ; un format plus ancien ne vide
+  aucun champ qu'il ne connaît pas (tests avec un fichier de la version 1).
+- [ ] Les clés d'API, le jeton IGDB et la configuration de la synchronisation ne figurent jamais
+  dans un fichier de synchronisation (test).
+- [ ] Le dossier choisi reste accessible après un redémarrage de l'application (essai dans
+  `npm run tauri dev`, noté dans le `LOG.md`).
+- [ ] Essai réel sur deux machines à travers un dossier synchronisé, dont le scénario de la
+  machine hors ligne, joué par le propriétaire (résultat dans le `LOG.md`).
+- [ ] `npm run check` et `npm run test:coverage` (100 % sur le classement et la fusion) passent.
+
+## Risques
+
+- **Accès au dossier d'un lancement à l'autre** : aujourd'hui, les capacités Tauri n'ouvrent que
+  `$APPDATA/backups`, et un chemin choisi par la boîte de dialogue n'est ouvert que pour la
+  session ([FsBackupFile.ts](../../../src/infrastructure/filesystem/FsBackupFile.ts)). Il faudra
+  sans doute `tauri-plugin-persisted-scope` ou une portée élargie : à étudier au plan, avec le
+  skill `dependency-compatibility`.
+- **Taille de la fusion** : c'est la partie la plus délicate du projet après le classement ; elle
+  doit rester dans le domaine, pure et testée de façon exhaustive.
+- **Outil de synchronisation lent** : un fichier pas encore téléchargé retarde la fusion à la
+  synchronisation suivante. C'est voulu : rien n'est perdu, rien n'est inventé.
+- **Horloges des machines** : elles n'interviennent dans aucune décision, seulement dans
+  `updatedAt`.
+
+## Questions ouvertes
+
+À trancher par le propriétaire avant le démarrage de la phase.
+
+1. **Plus de deux machines** : le fichier par machine s'y prête (fusions successives), mais cela
+  multiplie les cas à tester. Proposition : deux machines au plus ; un troisième fichier dans le
+  dossier donne un bandeau « more than two computers: not supported ».
+2. **Fenêtre des conflits** : faut-il un « tout garder de cette machine » en plus du choix un par
+  un ?
+3. **Écriture regroupée** : délai de regroupement (proposition : 5 secondes) et écriture forcée à
+  la fermeture quand elle est possible.
+
+## Changements de périmètre
+
+| Date | Changement | Raison |
+|---|---|---|
