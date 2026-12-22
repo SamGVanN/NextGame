@@ -266,7 +266,7 @@ describe('Sort of the ranking table (issue #7)', () => {
     expect(header(EN.ranking.columns.metascore).getAttribute('aria-sort')).toBe('ascending');
   });
 
-  it('leaves the podium in ranking order', async () => {
+  it('leaves the podium in ranking order, and says so', async () => {
     await renderPages([RankingPage], library(), ready);
     await sortBy(EN.ranking.columns.metascore);
     await sortBy(EN.ranking.columns.metascore);
@@ -275,9 +275,11 @@ describe('Sort of the ranking table (issue #7)', () => {
       EN.ranking.podium.open(SECOND, 'Celeste'),
       EN.ranking.podium.open(THIRD, 'Silksong'),
     ]);
+    expect(notice()?.textContent).toContain('your ranking and the podium are unchanged');
+    expect(screen.queryByText(EN.ranking.podium.filtered)).toBeNull();
   });
 
-  it('goes back to the ranking from the notice, or from the position column', async () => {
+  it('goes back to the ranking from the notice, or from the rank column', async () => {
     await renderPages([RankingPage], library(), ready);
     await sortBy(EN.ranking.columns.title);
     expect(ranking()).toEqual(['2/1 Celeste', '4/2 Diablo', '5/3 Divinity', '1/4 Hades', '6/5 Old Game', '3/6 Silksong']);
@@ -352,6 +354,7 @@ describe('Podium', () => {
     expect(steps.map((step) => step.className.match(/order-\d/)?.[0])).toEqual(['order-2', 'order-1', 'order-3']);
     expect(steps[0]!.textContent).toContain('93');
     expect(within(top).queryByTestId('overall')).toBeNull();
+    expect(within(top).queryByText(EN.ranking.podium.filtered)).toBeNull();
     const filtersRegion = screen.getByRole('region', { name: EN.ranking.filters.label });
     expect(top.compareDocumentPosition(filtersRegion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -365,6 +368,7 @@ describe('Podium', () => {
       EN.ranking.podium.overall(1),
       EN.ranking.podium.overall(4),
     ]);
+    expect(top.getByText(EN.ranking.podium.filtered)).toBeTruthy();
   });
 
   it('always has three steps, the first in the middle: a missing place says N/A', async () => {

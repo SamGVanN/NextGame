@@ -243,6 +243,8 @@ interface Dictionary {
       vacant: string;
       /** The position in the whole ranking, shown when filters are active */
       overall: (position: number) => string;
+      /** Under the podium when filters are active: it follows them, in ranking order */
+      filtered: string;
     };
     empty: string;
     noMatch: string;

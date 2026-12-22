@@ -2,8 +2,9 @@
   RankingPodium
   The top 3 of the ranking view, above the filters: the first in the middle and higher, the second
   on the left, the third on the right. The three places are always there, a place no game takes
-  says N/A, so that the first stays in the middle. It reads the same view as the table, so it
-  follows the filters and every change at once. A click on a game opens its sheet.
+  says N/A, so that the first stays in the middle. It follows the filters, which keep the
+  ranking order, and says so under it; not the sort of the table, which replaces that order
+  (ranking-rules.md, "Tri d'affichage"). A click on a game opens its sheet.
 -->
 <script lang="ts">
   import type { RankedGame } from '../../domain/types/RankedGame';
@@ -80,4 +81,7 @@
       </li>
     {/each}
   </ol>
+  {#if filtered}
+    <p class="mt-2 text-center text-xs text-ink-muted">{t.ranking.podium.filtered}</p>
+  {/if}
 </section>

@@ -101,11 +101,16 @@ calcul d'affichage, comme les filtres : `sortRanking`
   deux sens. À valeur égale, l'ordre du classement est gardé : le résultat est déterministe.
 - Le tri s'applique aussi à la section des jeux terminés (sinon triés par titre). Un jeu
   terminé n'a ni # ni rang : trié par rang, la section garde l'ordre des titres.
-- **Le podium ne suit pas le tri** : il reste le haut du classement (ce qu'on joue ensuite). Il
-  suit toujours les filtres.
-- Tant que la vue n'est pas dans l'ordre du classement, une ligne au-dessus du tableau dit par
-  quelle colonne elle est triée, que le classement n'a pas changé, combien de jeux n'ont pas la
-  valeur (Metascore, durées) et offre un retour à l'ordre du classement.
+- **Le podium suit ce qui garde l'ordre du classement, pas le reste.** Il répond à « que
+  jouer ensuite ? » : les trois premiers selon le classement, parmi les jeux considérés. Un
+  filtre réduit ces jeux sans changer l'ordre : le podium le suit, et une légende sous lui le
+  dit (« Your top 3 among the filtered games »), avec la place de chaque jeu dans le
+  classement entier. Un tri remplace l'ordre du classement par un autre critère : le podium ne
+  le suit pas (décision du propriétaire, 2026-12-22).
+- Tant que la vue n'est pas dans l'ordre du classement, un bandeau au-dessus du tableau dit par
+  quelle colonne elle est triée, que le classement et le podium n'ont pas changé, combien de
+  jeux n'ont pas la valeur (Metascore, durées), et offre un bouton de retour à l'ordre du
+  classement.
 - Le tri dure le temps de la session, comme les filtres ; l'application démarre dans l'ordre
   du classement.
 
