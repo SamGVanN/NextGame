@@ -142,8 +142,7 @@ interface Dictionary {
   };
   /** The filling of missing metadata from the Lists page: its menu, its queue of choices, its report */
   fill: {
-    button: string;
-    menu: string;
+    /** A choice of the "Manage" menu of the Lists page */
     fromProvider: (provider: string) => string;
     progress: (provider: string, done: number, total: number) => string;
     starting: (provider: string) => string;
@@ -176,14 +175,20 @@ interface Dictionary {
     openGame: (title: string) => string;
   };
   lists: {
+    /** The "Manage" menu of the Lists page: the metadata fill and the lists of values */
+    more: string;
     addGame: string;
     empty: string;
-    dragHint: string;
     /** The search in the titles of both lists */
     search: string;
     searchPlaceholder: string;
-    /** Why the drag and drop stops while a search is typed */
-    searchDragHint: string;
+    /** The banner while a search is typed: the games kept, and why the drag and drop stops */
+    matches: (count: number, search: string) => string;
+    searchDragOff: string;
+    /** The banner when no game of either list matches, with the addition of that title */
+    noGameMatches: (search: string) => string;
+    addTitled: (title: string) => string;
+    clearSearch: string;
     noMatch: string;
     finished: (count: number) => string;
     coverAlt: (title: string) => string;

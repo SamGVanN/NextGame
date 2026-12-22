@@ -15,6 +15,7 @@
     /** Help shown below the field */
     hint?: string;
     oninput?: (value: string) => void;
+    onkeydown?: (event: KeyboardEvent) => void;
   }
 
   let {
@@ -26,6 +27,7 @@
     disabled = false,
     hint,
     oninput,
+    onkeydown,
   }: Props = $props();
 
   const id = $props.id();
@@ -49,6 +51,7 @@
     {value}
     aria-describedby={hint === undefined ? undefined : `${id}-hint`}
     oninput={handleInput}
+    {onkeydown}
     class="rounded-card border border-line bg-panel px-2 py-1.5 text-sm text-ink disabled:opacity-50"
   />
   {#if hint !== undefined}

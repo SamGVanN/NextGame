@@ -26,7 +26,7 @@ const EN: Dictionary = {
     settings: 'Settings',
   },
   pages: {
-    lists: { title: 'Lists', intro: 'Owned games and wish list, in your order.' },
+    lists: { title: 'Lists', intro: 'Owned games and wish list, in your order. Drag a game to change its rank.' },
     values: {
       title: 'Platforms, sources & genres',
       intro:
@@ -132,9 +132,7 @@ const EN: Dictionary = {
     nothingNew: 'This result brings nothing new for this game.',
   },
   fill: {
-    button: 'Fill missing metadata',
-    menu: 'Fill missing metadata from',
-    fromProvider: (provider) => `From ${provider}`,
+    fromProvider: (provider) => `Fill missing metadata from ${provider}`,
     progress: (provider, done, total) => `Filling from ${provider}… ${done} / ${total}`,
     starting: (provider) => `Filling from ${provider}…`,
     stop: 'Stop',
@@ -173,12 +171,16 @@ const EN: Dictionary = {
     openGame: (title) => `Open the sheet of ${title}`,
   },
   lists: {
+    more: 'Manage',
     addGame: 'Add a game',
     empty: 'No game in this list yet.',
-    dragHint: 'Drag a game to change its rank.',
-    search: 'Search a title',
+    search: 'Search both lists',
     searchPlaceholder: 'Part of a title',
-    searchDragHint: 'Clear the search to change the ranks by drag and drop.',
+    matches: (count, search) => (count === 1 ? `1 game matches "${search}"` : `${count} games match "${search}"`),
+    searchDragOff: 'Drag and drop is off while searching: clear the search to change the ranks.',
+    noGameMatches: (search) => `No game matches "${search}".`,
+    addTitled: (title) => `Add "${title}"`,
+    clearSearch: 'Clear search',
     noMatch: 'No game of this list matches the search.',
     finished: (count) => `Finished and abandoned (${count})`,
     coverAlt: (title) => `Cover of ${title}`,

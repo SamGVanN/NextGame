@@ -109,7 +109,7 @@ Durées d'IGDB (`game_time_to_beats`), essayées le 2026-12-22 sur les 77 jeux d
 
 ## Remplissage en masse
 
-« Fill missing metadata » (page Lists, phase 11) réutilise la recherche, sans autre appel : une
+« Fill missing metadata » (menu « Manage » de la page Lists, phase 11) réutilise la recherche, sans autre appel : une
 recherche par jeu qui a un champ vide à remplir, sur l'API choisie, un jeu après l'autre avec une
 pause de 250 ms entre deux recherches (`PAUSE_BETWEEN_SEARCHES_MS`, pour la limite d'IGDB). Le
 choix du résultat et les champs remplis suivent

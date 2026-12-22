@@ -22,6 +22,12 @@ const WISHLIST = EN.gameLists.wishlist;
 /** The lists are shown once the library is read */
 const ready = () => screen.getByRole('list', { name: OWNED });
 
+/** Opens the "Manage" menu of the page */
+async function openMore(): Promise<HTMLElement> {
+  await fireEvent.click(screen.getByRole('button', { name: EN.lists.more }));
+  return screen.getByRole('menu', { name: EN.lists.more });
+}
+
 describe('Lists page', () => {
   it('shows both lists in their order, with the rank, platform and status of each game', async () => {
     await renderPages([ListsPage], collection(), ready);
@@ -33,11 +39,14 @@ describe('Lists page', () => {
     expect(card.textContent).toContain(EN.playStatus.todo);
   });
 
-  it('keeps the finished and abandoned games apart, without rank', async () => {
+  it('keeps the finished and abandoned games apart, without rank nor grip', async () => {
     await renderPages([ListsPage], collection(), ready);
     const finished = screen.getByText(EN.lists.finished(1));
-    const card = within(finished.closest('details') as HTMLElement).getByRole('button', { name: EN.lists.open('Game 20') });
+    const details = finished.closest('details') as HTMLElement;
+    const card = within(details).getByRole('button', { name: EN.lists.open('Game 20') });
     expect(within(card).queryByTestId('rank')).toBeNull();
+    expect(within(details).queryByTestId('grip')).toBeNull();
+    expect(within(screen.getByRole('list', { name: OWNED })).getAllByTestId('grip')).toHaveLength(3);
     expect(cardTitles(OWNED)).not.toContain('Game 20');
   });
 
@@ -87,9 +96,18 @@ describe('Lists page', () => {
     expect(screen.getByRole('dialog', { name: 'Game 2' })).toBeTruthy();
   });
 
-  it('links to the page of the platforms, sources and genres', async () => {
+  it('links to the page of the platforms, sources and genres from the "Manage" menu', async () => {
     await renderPages([ListsPage], collection(), ready);
-    expect(screen.getByRole('link', { name: EN.lists.manageValues }).getAttribute('href')).toBe('/lists/values');
+    expect(screen.queryByRole('link', { name: EN.lists.manageValues })).toBeNull();
+    // A gear and a caret around its name, which screen readers do not read
+    const button = screen.getByRole('button', { name: EN.lists.more });
+    expect(button.textContent?.replace(/\s/g, '')).toBe(`⚙${EN.lists.more}▾`);
+    const menu = await openMore();
+    const link = within(menu).getByRole('menuitem', { name: EN.lists.manageValues });
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('/lists/values');
+    await fireEvent.click(link);
+    expect(screen.queryByRole('menu', { name: EN.lists.more })).toBeNull();
   });
 });
 
@@ -337,12 +355,9 @@ describe('Adding a game', () => {
 });
 
 describe('Fill missing metadata', () => {
-  const fillButton = () => screen.getByRole('button', { name: EN.fill.button });
-
-  /** Opens the menu of the filling and picks an API */
+  /** Opens the "Manage" menu and picks an API */
   async function fillFrom(provider: 'RAWG' | 'IGDB'): Promise<void> {
-    await fireEvent.click(fillButton());
-    const menu = screen.getByRole('menu', { name: EN.fill.menu });
+    const menu = await openMore();
     await fireEvent.click(within(menu).getByRole('menuitem', { name: EN.fill.fromProvider(provider) }));
   }
 
@@ -354,11 +369,11 @@ describe('Fill missing metadata', () => {
 
   it('offers RAWG and IGDB, and searches only the API chosen', async () => {
     const { deps } = await renderPages([ListsPage], [storedGame(1, { title: 'Hollow Knight' })], ready);
-    await fireEvent.click(fillButton());
-    const menu = screen.getByRole('menu', { name: EN.fill.menu });
+    const menu = await openMore();
     expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent?.trim())).toEqual([
       EN.fill.fromProvider('RAWG'),
       EN.fill.fromProvider('IGDB'),
+      EN.lists.manageValues,
     ]);
     await fireEvent.click(within(menu).getByRole('menuitem', { name: EN.fill.fromProvider('IGDB') }));
     await screen.findByRole('dialog', { name: EN.fill.reportTitle('IGDB') });
@@ -366,7 +381,7 @@ describe('Fill missing metadata', () => {
     expect(deps.rawg.searches).toEqual([]);
   });
 
-  it('shows the progress and Stop while it searches, then the button again', async () => {
+  it('shows the progress and Stop in a banner while it searches, the fill greyed out in the menu', async () => {
     const { deps } = await renderPages([ListsPage], [storedGame(1, { title: 'Hollow Knight' })], ready);
     let release: () => void = () => {};
     const search = deps.rawg.search.bind(deps.rawg);
@@ -375,12 +390,22 @@ describe('Fill missing metadata', () => {
       return search(title);
     };
     await fillFrom('RAWG');
-    await waitFor(() => expect(screen.getByRole('status').textContent?.trim()).toBe(EN.fill.progress('RAWG', 0, 1)));
-    await fireEvent.click(screen.getByRole('button', { name: EN.fill.stop }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain(EN.fill.progress('RAWG', 0, 1)));
+    const menu = await openMore();
+    const items = within(menu).getAllByRole('menuitem');
+    expect(items.map((item) => item.hasAttribute('disabled'))).toEqual([true, true, false]);
+    // The arrow keys and the first focus skip the greyed-out choices
+    expect(document.activeElement).toBe(items[2]);
+    await fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(items[2]);
+    await fireEvent.keyDown(menu, { key: 'Escape' });
+    await fireEvent.click(within(screen.getByRole('status')).getByRole('button', { name: EN.fill.stop }));
     expect(screen.getByRole('button', { name: EN.fill.stopping })).toHaveProperty('disabled', true);
     release();
     await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
-    expect(fillButton()).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
+    const after = await openMore();
+    expect(within(after).getAllByRole('menuitem').map((item) => item.hasAttribute('disabled'))).toEqual([false, false, false]);
   });
 
   it('asks for each game with several results, by click or by key, then reports what is left', async () => {
@@ -545,6 +570,8 @@ describe('Fill missing metadata', () => {
 
 describe('Search in the lists', () => {
   const searchBox = () => screen.getByRole('searchbox', { name: EN.lists.search });
+  /** The banner of the search */
+  const banner = () => screen.queryByRole('status');
   const typeSearch = (text: string) => fireEvent.input(searchBox(), { target: { value: text } });
   const games = () => [
     ...collection(),
@@ -580,17 +607,61 @@ describe('Search in the lists', () => {
     expect(screen.queryByText(EN.lists.empty)).toBeNull();
   });
 
-  it('turns the drag and drop off while a search is typed, and back on once it is cleared', async () => {
+  it('turns the drag and drop off while a search is typed, says so, and back on once it is cleared', async () => {
     const { deps } = await renderPages([ListsPage], games(), ready);
+    expect(screen.getByText(EN.pages.lists.intro)).toBeTruthy();
     await typeSearch('game');
-    expect(screen.getByText(EN.lists.searchDragHint)).toBeTruthy();
+    expect(banner()?.textContent).toContain(EN.lists.searchDragOff);
+    expect(screen.queryAllByTestId('grip')).toEqual([]);
     expect(Sortable.get(screen.getByRole('list', { name: OWNED }))).toBeFalsy();
     expect(Sortable.get(screen.getByRole('list', { name: WISHLIST }))).toBeFalsy();
     await typeSearch('');
     expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Hadès']);
-    expect(screen.getByText(EN.lists.dragHint)).toBeTruthy();
+    expect(banner()).toBeNull();
+    expect(within(screen.getByRole('list', { name: OWNED })).getAllByTestId('grip')).toHaveLength(4);
     dragInList(OWNED, 2, 0);
     await waitFor(() => expect(rankedIds(deps.games.all(), true)).toEqual([testId(3), testId(1), testId(2), testId(4)]));
+  });
+
+  it('counts the games found in both lists, finished ones included', async () => {
+    await renderPages([ListsPage], games(), ready);
+    await typeSearch('HADES');
+    expect(banner()?.textContent).toContain(EN.lists.matches(2, 'HADES'));
+    await typeSearch('  game 20 ');
+    expect(banner()?.textContent).toContain(EN.lists.matches(1, 'game 20'));
+  });
+
+  it('clears the search from the banner, or with Escape', async () => {
+    await renderPages([ListsPage], games(), ready);
+    await typeSearch('hades');
+    await fireEvent.click(within(banner()!).getByRole('button', { name: EN.lists.clearSearch }));
+    expect(searchBox()).toHaveProperty('value', '');
+    expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Hadès']);
+    expect(banner()).toBeNull();
+    await typeSearch('hades');
+    await fireEvent.keyDown(searchBox(), { key: 'Escape' });
+    expect(searchBox()).toHaveProperty('value', '');
+    expect(banner()).toBeNull();
+  });
+
+  it('offers to add the title searched when no game of either list matches', async () => {
+    await renderPages([ListsPage], games(), ready);
+    await typeSearch('Hades');
+    expect(within(banner()!).queryByRole('button', { name: EN.lists.addTitled('Hades') })).toBeNull();
+    await typeSearch(' Zelda ');
+    expect(banner()?.textContent).toContain(EN.lists.noGameMatches('Zelda'));
+    await fireEvent.click(within(banner()!).getByRole('button', { name: EN.lists.addTitled('Zelda') }));
+    const dialog = screen.getByRole('dialog', { name: EN.lists.addGame });
+    expect(within(dialog).getByRole('textbox', { name: /Title/ })).toHaveProperty('value', 'Zelda');
+  });
+
+  it('starts « Add a game » from the search, and points out at once a game already there', async () => {
+    await renderPages([ListsPage], games(), ready);
+    await typeSearch('hades ii');
+    await fireEvent.click(screen.getByRole('button', { name: EN.lists.addGame }));
+    const dialog = screen.getByRole('dialog', { name: EN.lists.addGame });
+    expect(within(dialog).getByRole('textbox', { name: /Title/ })).toHaveProperty('value', 'hades ii');
+    expect(within(dialog).getByText(EN.addGame.alreadyThere('Hades II'))).toBeTruthy();
   });
 });
 

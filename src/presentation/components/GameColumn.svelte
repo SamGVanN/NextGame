@@ -51,7 +51,7 @@
   >
     {#each list.ranked as game (game.id)}
       <li data-id={game.id}>
-        <GameCard {game} {onopen} {onowned} />
+        <GameCard {game} {onopen} {onowned} movable={complete} />
       </li>
     {/each}
   </ol>
