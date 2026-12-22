@@ -81,8 +81,7 @@ describe('sortRanking', () => {
     ['hltbMain', ['Bastion', 'Celeste', 'Hades', 'Diablo', 'Silksong']],
     ['hltbMainExtra', ['Bastion', 'Celeste', 'Hades', 'Silksong', 'Diablo']],
     ['title', ['Bastion', 'Celeste', 'Diablo', 'Hades', 'Silksong']],
-    ['list', ['Hades', 'Celeste', 'Diablo', 'Silksong', 'Bastion']],
-    ['manualRank', ['Hades', 'Silksong', 'Celeste', 'Bastion', 'Diablo']],
+    ['owned', ['Hades', 'Celeste', 'Diablo', 'Silksong', 'Bastion']],
   ])('sorts by %s, smallest first', (key, ranked) => {
     expect(titles({ key, direction: 'asc' }).ranked).toEqual(ranked);
   });
@@ -90,14 +89,13 @@ describe('sortRanking', () => {
   it.each<[SortKey, string[]]>([
     ['hltbMain', ['Diablo', 'Hades', 'Celeste', 'Bastion', 'Silksong']],
     ['title', ['Silksong', 'Hades', 'Diablo', 'Celeste', 'Bastion']],
-    ['list', ['Silksong', 'Bastion', 'Hades', 'Celeste', 'Diablo']],
+    ['owned', ['Silksong', 'Bastion', 'Hades', 'Celeste', 'Diablo']],
     ['position', ['Bastion', 'Diablo', 'Silksong', 'Celeste', 'Hades']],
   ])('sorts by %s, largest first', (key, ranked) => {
     expect(titles({ key, direction: 'desc' }).ranked).toEqual(ranked);
   });
 
-  it('keeps the title order of finished games for the columns they have no value in', () => {
-    expect(titles({ key: 'manualRank', direction: 'desc' }).finished).toEqual(['Braid', 'Outer Wilds', 'Portal']);
+  it('keeps the title order of finished games when sorted by rank, which they do not have', () => {
     expect(titles({ key: 'position', direction: 'desc' }).finished).toEqual(['Braid', 'Outer Wilds', 'Portal']);
   });
 
@@ -135,14 +133,14 @@ describe('countMissing', () => {
   });
 
   it('counts nothing for the columns every game shown has', () => {
-    for (const key of ['position', 'title', 'list', 'manualRank'] as const) expect(countMissing(view(), key)).toBe(0);
+    for (const key of ['position', 'title', 'owned'] as const) expect(countMissing(view(), key)).toBe(0);
   });
 });
 
 describe('sort helpers', () => {
   it('starts the Metascore with the best, every other column with the smallest', () => {
     expect(firstDirection('metascore')).toBe('desc');
-    for (const key of ['position', 'title', 'list', 'manualRank', 'hltbMain', 'hltbMainExtra'] as const) {
+    for (const key of ['position', 'title', 'owned', 'hltbMain', 'hltbMainExtra'] as const) {
       expect(firstDirection(key)).toBe('asc');
     }
   });

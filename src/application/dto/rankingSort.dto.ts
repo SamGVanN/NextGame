@@ -6,8 +6,8 @@
 
 import { z } from 'zod';
 
-/** The columns of the ranking table; position is the ranking order */
-const SORT_KEYS = ['position', 'title', 'list', 'manualRank', 'metascore', 'hltbMain', 'hltbMainExtra'] as const;
+/** The sortable columns of the ranking table; position is the rank, the ranking order */
+const SORT_KEYS = ['position', 'title', 'owned', 'metascore', 'hltbMain', 'hltbMainExtra'] as const;
 const SORT_DIRECTIONS = ['asc', 'desc'] as const;
 
 const rankingSortSchema = z.strictObject({

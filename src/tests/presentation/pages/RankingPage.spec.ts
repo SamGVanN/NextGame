@@ -43,13 +43,14 @@ function rows(name: string): string[][] {
     .map((row) => within(row).getAllByRole('cell').map((cell) => cell.textContent?.trim() ?? ''));
 }
 
-/** Title of each ranked game, with its position and, when filters are active, its filtered one */
+/**
+ * Title of each ranked game as shown, with its rank, and its # in the table when they differ
+ * (filtered or sorted view): "4/2 Diablo" is ranked 4th and shown 2nd
+ */
 function ranking(): string[] {
-  return rows(RANKING).map((cells) => {
-    const title = cells.find((cell) => /[A-Za-z]/.test(cell)) ?? '';
-    const positions = cells.slice(0, cells.indexOf(title));
-    return `${positions.join('/')} ${title}`;
-  });
+  return rows(RANKING).map(([shown = '', title = '', , rank = '']) =>
+    rank === shown ? `${rank} ${title}` : `${rank}/${shown} ${title}`
+  );
 }
 
 function filters() {
@@ -73,9 +74,8 @@ describe('Ranking page', () => {
   it('ranks both lists together, with the columns of the workbook', async () => {
     await renderPages([RankingPage], library(), ready);
     expect(ranking()).toEqual(['1 Hades', '2 Celeste', '3 Silksong', '4 Diablo', '5 Divinity', '6 Old Game']);
-    expect(rows(RANKING)[0]).toEqual(['1', 'Hades', EN.gameLists.owned, '1', '93', '—', '—']);
-    expect(rows(RANKING)[2]).toEqual(['3', 'Silksong', EN.gameLists.wishlist, '1', '—', '—', '—']);
-    expect(screen.queryByRole('columnheader', { name: EN.ranking.columns.filteredPosition })).toBeNull();
+    expect(rows(RANKING)[0]).toEqual(['1', 'Hades', EN.ranking.ownedValue.yes, '1', '93', '—', '—']);
+    expect(rows(RANKING)[2]).toEqual(['3', 'Silksong', EN.ranking.ownedValue.no, '3', '—', '—', '—']);
     expect(screen.getByText(EN.ranking.count(6, 6))).toBeTruthy();
   });
 
@@ -94,8 +94,7 @@ describe('Filters of the ranking', () => {
   it('keep the games of a source, and give their position in the filtered view', async () => {
     await renderPages([RankingPage], library(), ready);
     await tick(EN.fields.source, 'Steam');
-    expect(ranking()).toEqual(['1/1 Hades', '4/2 Diablo']);
-    expect(screen.getByRole('columnheader', { name: EN.ranking.columns.filteredPosition })).toBeTruthy();
+    expect(ranking()).toEqual(['1 Hades', '4/2 Diablo']);
     expect(screen.getByText(EN.ranking.count(2, 6))).toBeTruthy();
   });
 
@@ -126,7 +125,7 @@ describe('Filters of the ranking', () => {
   it('keep the games from a Metascore, a game without Metascore left out', async () => {
     await renderPages([RankingPage], library(), ready);
     await fireEvent.input(filters().getByLabelText(EN.ranking.filters.metascoreMin), { target: { value: '90' } });
-    expect(ranking()).toEqual(['1/1 Hades', '2/2 Celeste', '5/3 Divinity']);
+    expect(ranking()).toEqual(['1 Hades', '2 Celeste', '5/3 Divinity']);
   });
 
   it('keep the games up to a Metascore', async () => {
@@ -157,9 +156,9 @@ describe('Filters of the ranking', () => {
     await renderPages([RankingPage], library(), ready);
     await tick(EN.fields.genres, 'RPG');
     await tick(EN.fields.genres, 'Action');
-    expect(ranking()).toEqual(['1/1 Hades', '2/2 Celeste', '3/3 Silksong', '4/4 Diablo', '5/5 Divinity']);
+    expect(ranking()).toEqual(['1 Hades', '2 Celeste', '3 Silksong', '4 Diablo', '5 Divinity']);
     await tick(EN.fields.source, 'Steam');
-    expect(ranking()).toEqual(['1/1 Hades', '4/2 Diablo']);
+    expect(ranking()).toEqual(['1 Hades', '4/2 Diablo']);
     await fireEvent.input(filters().getByLabelText(EN.ranking.filters.metascoreMax), { target: { value: '80' } });
     expect(ranking()).toEqual(['4/1 Diablo']);
   });
@@ -190,7 +189,7 @@ describe('Finished games in the ranking', () => {
     expect(screen.queryByRole('table', { name: EN.ranking.finishedTitle })).toBeNull();
     await fireEvent.click(screen.getByLabelText(EN.ranking.showFinished));
     await waitFor(() => expect(screen.getByRole('table', { name: EN.ranking.finishedTitle })).toBeTruthy());
-    expect(rows(EN.ranking.finishedTitle)).toEqual([['Portal', EN.gameLists.owned, '—', '90', '—', '—']]);
+    expect(rows(EN.ranking.finishedTitle)).toEqual([['Portal', EN.ranking.ownedValue.yes, '—', '90', '—', '—']]);
     expect(ranking()).toHaveLength(6);
     await fireEvent.click(screen.getByLabelText(EN.ranking.showFinished));
     await waitFor(() => expect(screen.queryByRole('table', { name: EN.ranking.finishedTitle })).toBeNull());
@@ -245,16 +244,16 @@ describe('Sort of the ranking table (issue #7)', () => {
   it('starts in ranking order, without notice', async () => {
     await renderPages([RankingPage], library(), ready);
     expect(ranking()).toEqual(ORDER);
-    expect(header(EN.ranking.columns.position).getAttribute('aria-sort')).toBe('ascending');
+    expect(header(EN.ranking.columns.rank).getAttribute('aria-sort')).toBe('ascending');
     expect(notice()).toBeNull();
   });
 
   it('sorts by Metascore, best first, keeps the positions, puts the game without Metascore last', async () => {
     await renderPages([RankingPage], library(), ready);
     await sortBy(EN.ranking.columns.metascore);
-    expect(ranking()).toEqual(['1 Hades', '2 Celeste', '5 Divinity', '4 Diablo', '6 Old Game', '3 Silksong']);
+    expect(ranking()).toEqual(['1 Hades', '2 Celeste', '5/3 Divinity', '4 Diablo', '6/5 Old Game', '3/6 Silksong']);
     expect(header(EN.ranking.columns.metascore).getAttribute('aria-sort')).toBe('descending');
-    expect(header(EN.ranking.columns.position).getAttribute('aria-sort')).toBeNull();
+    expect(header(EN.ranking.columns.rank).getAttribute('aria-sort')).toBeNull();
     expect(notice()?.textContent).toContain(EN.ranking.sort.notice('Metascore'));
     expect(notice()?.textContent).toContain(EN.ranking.sort.missing(1, 'Metascore'));
   });
@@ -263,7 +262,7 @@ describe('Sort of the ranking table (issue #7)', () => {
     await renderPages([RankingPage], library(), ready);
     await sortBy(EN.ranking.columns.metascore);
     await sortBy(EN.ranking.columns.metascore);
-    expect(ranking()).toEqual(['6 Old Game', '4 Diablo', '5 Divinity', '2 Celeste', '1 Hades', '3 Silksong']);
+    expect(ranking()).toEqual(['6/1 Old Game', '4/2 Diablo', '5/3 Divinity', '2/4 Celeste', '1/5 Hades', '3/6 Silksong']);
     expect(header(EN.ranking.columns.metascore).getAttribute('aria-sort')).toBe('ascending');
   });
 
@@ -281,24 +280,31 @@ describe('Sort of the ranking table (issue #7)', () => {
   it('goes back to the ranking from the notice, or from the position column', async () => {
     await renderPages([RankingPage], library(), ready);
     await sortBy(EN.ranking.columns.title);
-    expect(ranking()).toEqual(['2 Celeste', '4 Diablo', '5 Divinity', '1 Hades', '6 Old Game', '3 Silksong']);
+    expect(ranking()).toEqual(['2/1 Celeste', '4/2 Diablo', '5/3 Divinity', '1/4 Hades', '6/5 Old Game', '3/6 Silksong']);
     expect(notice()?.textContent).not.toContain('shown last');
     await fireEvent.click(within(notice()!).getByRole('button', { name: EN.ranking.sort.back }));
     expect(ranking()).toEqual(ORDER);
     expect(notice()).toBeNull();
     await sortBy(EN.ranking.columns.main);
-    await sortBy(EN.ranking.columns.position);
+    await sortBy(EN.ranking.columns.rank);
     expect(ranking()).toEqual(ORDER);
     expect(notice()).toBeNull();
   });
 
-  it('shows the list of each game, and sorts the owned games first', async () => {
+  it('says whether each game is owned, and sorts the owned games first', async () => {
     await renderPages([RankingPage], library(), ready);
-    await sortBy(EN.ranking.columns.list);
-    expect(ranking()).toEqual(['1 Hades', '2 Celeste', '4 Diablo', '3 Silksong', '5 Divinity', '6 Old Game']);
-    expect(rows(RANKING).map((cells) => cells[2])).toEqual([
-      EN.gameLists.owned, EN.gameLists.owned, EN.gameLists.owned,
-      EN.gameLists.wishlist, EN.gameLists.wishlist, EN.gameLists.wishlist,
+    await sortBy(EN.ranking.columns.owned);
+    expect(ranking()).toEqual(['1 Hades', '2 Celeste', '4/3 Diablo', '3/4 Silksong', '5 Divinity', '6 Old Game']);
+    const { yes, no } = EN.ranking.ownedValue;
+    expect(rows(RANKING).map((cells) => cells[2])).toEqual([yes, yes, yes, no, no, no]);
+  });
+
+  it('numbers the rows as shown in #, and keeps the rank of each game', async () => {
+    await renderPages([RankingPage], library(), ready);
+    await sortBy(EN.ranking.columns.metascore);
+    expect(rows(RANKING).map((cells) => [cells[0], cells[1], cells[3]])).toEqual([
+      ['1', 'Hades', '1'], ['2', 'Celeste', '2'], ['3', 'Divinity', '5'],
+      ['4', 'Diablo', '4'], ['5', 'Old Game', '6'], ['6', 'Silksong', '3'],
     ]);
   });
 
@@ -307,7 +313,7 @@ describe('Sort of the ranking table (issue #7)', () => {
     await tick(EN.fields.source, 'Steam');
     await sortBy(EN.ranking.columns.metascore);
     await sortBy(EN.ranking.columns.metascore);
-    expect(ranking()).toEqual(['4/2 Diablo', '1/1 Hades']);
+    expect(ranking()).toEqual(['4/1 Diablo', '1/2 Hades']);
   });
 
   it('sorts the finished games too, from either table', async () => {
@@ -319,7 +325,7 @@ describe('Sort of the ranking table (issue #7)', () => {
     await sortBy(EN.ranking.columns.title, EN.ranking.finishedTitle);
     await sortBy(EN.ranking.columns.title, EN.ranking.finishedTitle);
     expect(rows(EN.ranking.finishedTitle).map((cells) => cells[0])).toEqual(['Portal', 'Braid']);
-    expect(ranking()[0]).toBe('3 Silksong');
+    expect(ranking()[0]).toBe('3/1 Silksong');
   });
 
   it('starts again in ranking order after a restart', async () => {

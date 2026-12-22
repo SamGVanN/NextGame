@@ -46,18 +46,21 @@
 <RankingFilters />
 
 {#if view !== null && sorted !== null && games.ranking !== null}
-  <div class="mb-2 flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-    <p class="text-xs text-ink-muted">{t.ranking.count(view.ranked.length, games.ranking.ranked.length)}</p>
-    {#if !rankingSort.isRankingOrder}
-      <div role="status" class="flex flex-wrap items-center gap-x-3 text-xs text-ink-muted">
-        <span class="font-medium text-ink">{t.ranking.sort.notice(sortName)}</span>
+  {#if !rankingSort.isRankingOrder}
+    <div
+      role="status"
+      class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-card border border-accent/30 bg-accent-soft px-4 py-2.5"
+    >
+      <div class="flex flex-col gap-0.5 text-sm">
+        <span class="font-semibold text-accent-strong">{t.ranking.sort.notice(sortName)}</span>
         {#if missing > 0}
-          <span>{t.ranking.sort.missing(missing, sortName)}</span>
+          <span class="text-xs text-ink-muted">{t.ranking.sort.missing(missing, sortName)}</span>
         {/if}
-        <Button variant="ghost" class="px-2 py-1 text-xs" onclick={() => rankingSort.reset()}>{t.ranking.sort.back}</Button>
       </div>
-    {/if}
-  </div>
+      <Button onclick={() => rankingSort.reset()}><span aria-hidden="true">↺</span>{t.ranking.sort.back}</Button>
+    </div>
+  {/if}
+  <p class="mb-2 text-xs text-ink-muted">{t.ranking.count(view.ranked.length, games.ranking.ranked.length)}</p>
   {#if games.ranking.ranked.length === 0}
     <p class="rounded-card border border-dashed border-line p-4 text-sm text-ink-muted">{t.ranking.empty}</p>
   {:else if view.ranked.length === 0}
@@ -65,7 +68,6 @@
   {:else}
     <RankingTable
       rows={sorted.ranked}
-      filtered={filters.isActive}
       label={t.pages.ranking.title}
       sort={rankingSort.current}
       onsort={(key) => rankingSort.toggle(key)}
@@ -78,7 +80,6 @@
       <h2 id="finished-title" class="mb-2 text-base font-semibold">{t.ranking.finishedTitle}</h2>
       <RankingTable
         rows={sorted.finished}
-        filtered={false}
         label={t.ranking.finishedTitle}
         sort={rankingSort.current}
         onsort={(key) => rankingSort.toggle(key)}

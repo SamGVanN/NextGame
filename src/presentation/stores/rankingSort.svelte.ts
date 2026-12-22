@@ -35,7 +35,7 @@ function createRankingSortStore(deps: RankingSortDeps) {
     },
     /**
      * A click on a column: a new column starts in its natural direction, the same column turns
-     * over. The position column always goes back to the ranking order.
+     * over. The rank column always goes back to the ranking order.
      * @param key The column clicked
      */
     toggle(key: SortKey): void {

@@ -208,16 +208,18 @@ interface Dictionary {
   };
   ranking: {
     columns: {
+      /** The place of the row in the table as shown, filtered and sorted */
       position: string;
-      filteredPosition: string;
       title: string;
-      /** Owned or wish list */
-      list: string;
-      manualRank: string;
+      owned: string;
+      /** The position in the whole ranking */
+      rank: string;
       metascore: string;
       main: string;
       mainExtra: string;
     };
+    /** What the icon of the Owned column says to a screen reader */
+    ownedValue: { yes: string; no: string };
     /** The sort of the table by a column: a display sort, the ranking does not change */
     sort: {
       /** Each column as the notice names it: "Sorted by …" */

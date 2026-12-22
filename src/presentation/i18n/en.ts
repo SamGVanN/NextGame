@@ -198,20 +198,19 @@ const EN: Dictionary = {
   ranking: {
     columns: {
       position: '#',
-      filteredPosition: 'In view',
       title: 'Title',
-      list: 'List',
-      manualRank: 'List rank',
+      owned: 'Owned',
+      rank: 'Rank',
       metascore: 'Metascore',
       main: 'Main',
       mainExtra: 'Main + Extra',
     },
+    ownedValue: { yes: 'Yes', no: 'No' },
     sort: {
       names: {
-        position: 'ranking',
+        position: 'rank',
         title: 'title',
-        list: 'list',
-        manualRank: 'list rank',
+        owned: 'owned',
         metascore: 'Metascore',
         hltbMain: 'Main',
         hltbMainExtra: 'Main + Extra',

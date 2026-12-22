@@ -67,29 +67,35 @@ Dans la vue Classement, un interrupteur « Afficher les terminés » (masqués p
 les jeux terminés et abandonnés **après** les jeux classés, sans position, dans une section
 séparée. Ils ne décalent jamais les positions des jeux classés.
 
-## Position dans une vue filtrée
+## Colonnes du tableau
 
-Quand des filtres sont actifs, la vue affiche aussi la position du jeu **dans la liste
-filtrée** (la colonne « Classement temps réel » de l'Excel), en plus de sa position globale.
-C'est un calcul d'affichage : le classement lui-même ne change pas.
+- **#** : la place de la ligne dans le tableau tel qu'il est affiché, filtré et trié. Dans
+  l'ordre du classement avec des filtres actifs, c'est la position du jeu **dans la liste
+  filtrée** (la colonne « Classement temps réel » de l'Excel). Ce n'est pas une colonne de tri.
+- **Rank** : la `position` du jeu dans le classement entier. Elle ne dépend ni des filtres ni
+  du tri. Le `manualRank`, propre à chaque liste (deux jeux peuvent avoir le rang 1), ne
+  s'affiche pas ici : il se règle dans la page Lists.
+- **Owned** : une icône, coche si le jeu est possédé, croix s'il est dans la liste de souhaits.
+
+Le # est un calcul d'affichage : le classement lui-même ne change pas.
 
 ## Tri d'affichage
 
 Issue #7. Un clic sur l'en-tête d'une colonne du tableau trie la vue par cette colonne, pour
 regarder les jeux autrement (meilleur Metascore d'abord, plus court d'abord…). **Le classement
-ne change pas** : ni `manualRank`, ni `position`, ni la position dans la vue filtrée. C'est un
+ne change pas** : ni `manualRank`, ni `position` (la colonne Rank). Seul le # suit l'affichage. C'est un
 calcul d'affichage, comme les filtres : `sortRanking`
 (`src/application/services/sortRanking.service.ts`), appliqué à la sortie de `filterGames`.
 
-- Colonnes : position (l'ordre du classement, par défaut), titre, liste (possédé ou liste de
-  souhaits), rang dans la liste, Metascore, Main, Main + Extra.
+- Colonnes triables : Rank (l'ordre du classement, par défaut), titre, Owned, Metascore,
+  Main, Main + Extra.
 - Premier clic : le Metascore du meilleur au moins bon, les autres colonnes du plus petit au
-  plus grand (plus court, A à Z, possédés d'abord). Un second clic inverse. Un clic sur la
-  position revient toujours à l'ordre du classement.
+  plus grand (plus court, A à Z, possédés d'abord). Un second clic inverse. Un clic sur
+  Rank revient toujours à l'ordre du classement.
 - Un jeu sans valeur (pas de Metascore, durée inconnue) vient **toujours en dernier**, dans les
   deux sens. À valeur égale, l'ordre du classement est gardé : le résultat est déterministe.
 - Le tri s'applique aussi à la section des jeux terminés (sinon triés par titre). Un jeu
-  terminé n'a ni position ni rang : trié par l'une d'elles, la section garde l'ordre des titres.
+  terminé n'a ni # ni rang : trié par rang, la section garde l'ordre des titres.
 - **Le podium ne suit pas le tri** : il reste le haut du classement (ce qu'on joue ensuite). Il
   suit toujours les filtres.
 - Tant que la vue n'est pas dans l'ordre du classement, une ligne au-dessus du tableau dit par

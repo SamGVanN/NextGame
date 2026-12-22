@@ -19,7 +19,7 @@ const OPTIONAL_KEYS: readonly SortKey[] = ['metascore', 'hltbMain', 'hltbMainExt
 
 /**
  * The direction of a first click on a column: the best Metascore first, everything else from
- * the smallest (shortest game, A to Z, owned before wish list, ranking order)
+ * the smallest (shortest game, A to Z, owned games first, ranking order)
  * @param key The column
  */
 function firstDirection(key: SortKey): SortDirection {
@@ -44,7 +44,7 @@ function isOptionalKey(key: SortKey): boolean {
 
 /**
  * The value of a column for a game, or null when the game does not have it. A finished game has
- * neither position nor manual rank.
+ * no position.
  */
 function valueOf(game: Game, position: number | null, key: SortKey): number | string | null {
   switch (key) {
@@ -52,10 +52,8 @@ function valueOf(game: Game, position: number | null, key: SortKey): number | st
       return position;
     case 'title':
       return game.title;
-    case 'list':
+    case 'owned':
       return game.owned ? 0 : 1;
-    case 'manualRank':
-      return game.manualRank;
     case 'metascore':
       return game.metascore;
     case 'hltbMain':
