@@ -30,7 +30,8 @@ un seul utilisateur, pas de compte, pas de partage.
 > « Aussi simple que possible, mais prêt à évoluer. »
 
 - **Local et hors ligne d'abord** : pas de compte, pas de cloud, pas de télémétrie. Seuls les
-  appels de métadonnées vont sur Internet, à la demande de l'utilisateur.
+  appels de métadonnées et la recherche de mises à jour vont sur Internet, à la demande de
+  l'utilisateur ou parce qu'il l'a activée.
 - **Les données de l'utilisateur sont irremplaçables** : aucune opération ne laisse la
   bibliothèque à moitié modifiée, et toute opération qui remplace des données en masse est
   précédée d'une sauvegarde automatique.
@@ -56,7 +57,7 @@ Une idée que le propriétaire n'a pas encore retenue n'est pas une exigence : e
 | **Lists** (page d'accueil) | Ranger les deux listes, chercher, ajouter un jeu, ouvrir une fiche, compléter les métadonnées en masse | LST, JEU, MET-05 à MET-07 |
 | **Platforms, sources & genres** (depuis Lists) | Gérer les listes de valeurs | VAL |
 | **Ranking** | Voir le classement, le podium, filtrer, trier | CLS, FLT |
-| **Settings** | Accès aux API, export, import et sauvegardes, version | MET-08, DON |
+| **Settings** | Accès aux API, export, import et sauvegardes, version et mises à jour | MET-08, DON, APP-05, APP-08 à APP-10 |
 | Fiche d'un jeu (fenêtre, depuis Lists et Ranking) | Voir et modifier un jeu, chercher ses métadonnées, le supprimer | JEU, MET-01 à MET-04 |
 
 ---
@@ -173,6 +174,9 @@ Plan : [12 — Synchronisation](./PLANS/12-sync/PLAN.md).
 | APP-05 | Settings donne la version de l'application. | ✅ |
 | APP-06 | L'interface est en anglais. | ✅ |
 | APP-07 | L'interface existe aussi en français. Prévu après la V1 ([domain-model.md](./REFERENCE/domain-model.md#énumérations-fixes)). | ⏳ |
+| APP-08 | Settings cherche, sur demande, une version plus récente parmi les releases GitHub publiées du projet, sans passer par un autre site. Le résultat dit que l'application est à jour, ou donne la version disponible avec un lien vers ses nouveautés ; un échec dit pourquoi et comment mettre à jour à la main. Plan : [13 — Mises à jour](./PLANS/13-updates/PLAN.md). | ✅ |
+| APP-09 | Une option de Settings, **désactivée par défaut**, fait cette recherche à chaque démarrage, sans le retarder. Une version disponible, comme un échec, est signalée sans bloquer l'application. | ✅ |
+| APP-10 | Une version disponible s'installe depuis l'application, après confirmation et une sauvegarde automatique de la bibliothèque, puis l'application redémarre. Seul un installateur signé pour NextGame est accepté. | ✅ |
 
 ---
 

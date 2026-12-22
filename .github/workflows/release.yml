@@ -5,6 +5,11 @@
 #   - by hand: Actions > Release > Run workflow, on the branch to release.
 # The version comes from package.json, src-tauri/tauri.conf.json and src-tauri/Cargo.toml,
 # which must agree. The release is created as a draft: check it, then publish it on GitHub.
+#
+# Updates (plan 13): each installer is signed with the private key of the secrets
+# TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD, and latest.json is attached
+# to the release. Installed copies read it from the latest published release. The notes of the
+# release come from the section "## v<version>" of CHANGELOG.md.
 
 name: Release
 
@@ -31,6 +36,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
+      notes: ${{ steps.notes.outputs.notes }}
     steps:
       - uses: actions/checkout@v6
 
@@ -51,6 +57,25 @@ jobs:
           if is_draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null) \
              && [ "$is_draft" = "false" ]; then
             echo "::error::La version $TAG est déjà publiée. Montez la version dans package.json, src-tauri/tauri.conf.json et src-tauri/Cargo.toml."
+            exit 1
+          fi
+
+      - name: Notes de version (CHANGELOG.md)
+        id: notes
+        run: node scripts/release-notes.mjs "${{ steps.version.outputs.version }}"
+
+      # Without them, the release would have no latest.json: no installed copy would be updated
+      - name: Signature des mises à jour configurée
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ] || [ -z "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" ]; then
+            echo "::error::Secrets TAURI_SIGNING_PRIVATE_KEY et TAURI_SIGNING_PRIVATE_KEY_PASSWORD manquants : voir docs/DEVELOPMENT/development.md, « Clé de signature des mises à jour »."
+            exit 1
+          fi
+          if ! jq -e '.plugins.updater.pubkey | length > 0' src-tauri/tauri.conf.json > /dev/null; then
+            echo "::error::Clé publique absente de src-tauri/tauri.conf.json (plugins.updater.pubkey)."
             exit 1
           fi
 
@@ -110,15 +135,19 @@ jobs:
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
           releaseName: NextGame v__VERSION__
           releaseBody: |
+            ${{ needs.verify.outputs.notes }}
+
             ## Installer
 
             | Système | Fichier |
             |---|---|
-            | Windows | `NextGame_*_x64-setup.exe` (ou `.msi`) |
+            | Windows | `NextGame_*_x64-setup.exe` (recommandé : c'est lui que les mises à jour utilisent), ou `.msi` |
             | macOS Apple Silicon | `NextGame_*_aarch64.dmg` |
             | macOS Intel | `NextGame_*_x64.dmg` |
             | Linux | `.AppImage`, `.deb` ou `.rpm` |
@@ -127,8 +156,14 @@ jobs:
             - **Windows** : SmartScreen affiche « Windows a protégé votre ordinateur » : *Informations complémentaires* puis *Exécuter quand même*.
             - **macOS** : si l'application est dite « endommagée », lancer `xattr -cr /Applications/NextGame.app` dans un terminal.
 
-            Avant de mettre à jour, exportez votre bibliothèque (*Settings > Export…*).
+            Déjà installé ? *Settings > About > Check for updates* installe cette version, après une sauvegarde automatique de la bibliothèque. Pour installer à la main par-dessus une version précédente, exportez d'abord votre bibliothèque (*Settings > Export…*).
           releaseDraft: true
           prerelease: ${{ inputs.prerelease || false }}
-          generateReleaseNotes: true
-          args: ${{ matrix.args }}
+          # GitHub only lists pull requests, and branches are merged locally: CHANGELOG.md says it
+          generateReleaseNotes: false
+          # latest.json, with the signature of each installer
+          uploadUpdaterJson: true
+          # Windows updates through the NSIS installer, per user, without administrator rights
+          updaterJsonPreferNsis: true
+          # Signed updater artifacts in CI only: a local build needs no private key
+          args: ${{ matrix.args }} --config src-tauri/tauri.updater.conf.json

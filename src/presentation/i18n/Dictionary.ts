@@ -328,6 +328,29 @@ interface Dictionary {
       replaced: (autoBackup: string) => string;
     };
     about: { intro: string; version: (version: string) => string };
+    /** Newer versions, from the GitHub releases of the project (plan 13) */
+    updates: {
+      checkAtStartup: string;
+      check: string;
+      checking: string;
+      upToDate: (version: string) => string;
+      available: (version: string) => string;
+      /** Opens the release page of the version */
+      whatsNew: string;
+      install: string;
+      installConfirm: { title: (version: string) => string; message: (version: string) => string; confirm: string };
+      /** percent is null when the size of the download is unknown */
+      downloading: (version: string, percent: number | null) => string;
+      installing: (version: string) => string;
+      /** Opens the page where every version can be downloaded by hand */
+      releasesPage: string;
+      /** The preferences could not be read from the settings file */
+      damaged: ErrorText;
+      /** Found by the search at the start of the application */
+      foundAtStartup: (version: string) => string;
+      /** The link of that message, to Settings */
+      openSettings: string;
+    };
   };
   errors: {
     provider: Record<'not_configured' | 'invalid_credentials' | 'network_error' | 'unexpected_response', (provider: string) => ErrorText>;
@@ -336,6 +359,8 @@ interface Dictionary {
     duplicateGame: (title: string, by: SameGameField) => ErrorText;
     notFound: ErrorText;
     unexpected: ErrorText;
+    /** The search for a newer version, its installation, or an installer refused for its signature */
+    update: Record<'check' | 'install' | 'refused', ErrorText>;
   };
   providers: Record<MetadataProviderId, string>;
   playStatus: Record<PlayStatus, string>;

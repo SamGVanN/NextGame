@@ -5,6 +5,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { PROVIDER_ERROR_KINDS, ProviderError } from '../../../application/errors/ProviderError';
+import { UpdateError } from '../../../application/errors/UpdateError';
 import { DuplicateGameError } from '../../../domain/errors/DuplicateGameError';
 import { NotFoundError } from '../../../domain/errors/NotFoundError';
 import { ValidationError } from '../../../domain/errors/ValidationError';
@@ -74,6 +75,17 @@ describe('describeError', () => {
   it('describes a missing item', () => {
     const described = describeError(new NotFoundError('Game x not found'), EN);
     expect(described).toEqual({ ...EN.errors.notFound, detail: 'Game x not found', log: 'error' });
+  });
+
+  it.each(['check', 'install'] as const)('says what to do when the update fails at the %s stage, an expected failure logged as info', (stage) => {
+    const described = describeError(new UpdateError(stage, false, 'error sending request'), EN);
+    expect(described).toEqual({ ...EN.errors.update[stage], detail: 'error sending request', log: 'info' });
+    expect(described.action).toContain('releases page');
+  });
+
+  it('logs an installer refused for its signature as an error: the user cannot solve it', () => {
+    const described = describeError(new UpdateError('install', true, 'InvalidSignature'), EN);
+    expect(described).toEqual({ ...EN.errors.update.refused, detail: 'InvalidSignature', log: 'error' });
   });
 
   it('describes any other error as unexpected, with its message', () => {

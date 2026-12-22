@@ -42,6 +42,10 @@ fn main() {
                 .open_js_links_on_click(false)
                 .build(),
         )
+        // Updates from the GitHub releases (plan 13): endpoint and public key in tauri.conf.json
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        // Restart once an update is installed
+        .plugin(tauri_plugin_process::init())
         .invoke_handler(tauri::generate_handler![batch::run_batch])
         .setup(|app| {
             let handle = app.handle().clone();

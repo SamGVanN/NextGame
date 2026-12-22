@@ -11,7 +11,9 @@ import { appDataDir } from '@tauri-apps/api/path';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { fetch } from '@tauri-apps/plugin-http';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { relaunch } from '@tauri-apps/plugin-process';
 import { load } from '@tauri-apps/plugin-store';
+import { check } from '@tauri-apps/plugin-updater';
 import { createUseCases, type UseCases } from './application/createUseCases';
 import type { FileDialog } from './application/ports/FileDialog';
 import type { LinkOpener } from './application/ports/LinkOpener';
@@ -34,8 +36,10 @@ import { FsBackupFile } from './infrastructure/filesystem/FsBackupFile';
 import { FsBackupStorage } from './infrastructure/filesystem/FsBackupStorage';
 import { ConsoleLogger } from './infrastructure/logging/ConsoleLogger';
 import { SETTINGS_FILE, StoreSettingsRepository } from './infrastructure/settings/StoreSettingsRepository';
+import { StoreUpdatePreferences, shareStore } from './infrastructure/settings/StoreUpdatePreferences';
 import { createTauriFileDialog } from './infrastructure/tauri/TauriFileDialog';
 import { createTauriLinkOpener } from './infrastructure/tauri/TauriLinkOpener';
+import { createTauriUpdateChecker } from './infrastructure/updater/TauriUpdateChecker';
 
 /** Every repository of the application */
 interface Repositories {
@@ -103,8 +107,8 @@ async function createRepositories(): Promise<Repositories> {
 }
 
 /**
- * Builds the use cases on the real repositories, backup adapters, settings, APIs, clock and id
- * generator
+ * Builds the use cases on the real repositories, backup adapters, settings, APIs, updater, clock
+ * and id generator
  * @param repositories The repositories, from createRepositories()
  * @param logger The log of the application
  * @param appVersion Version of the application, written in the backups
@@ -112,7 +116,9 @@ async function createRepositories(): Promise<Repositories> {
 function createUseCasesOn(repositories: Repositories, logger: Logger, appVersion: string): UseCases {
   const now = () => new Date();
   const meta = { appVersion, now };
-  const settings = new StoreSettingsRepository(() => load(SETTINGS_FILE, { autoSave: false }));
+  // One store for settings.json: the API access and the update preferences are two keys of it
+  const settingsStore = shareStore(() => load(SETTINGS_FILE, { autoSave: false }));
+  const settings = new StoreSettingsRepository(settingsStore);
   return createUseCases({
     ...repositories,
     backups: new FsBackupStorage(meta),
@@ -120,6 +126,8 @@ function createUseCasesOn(repositories: Repositories, logger: Logger, appVersion
     settings,
     rawg: new RawgProvider({ fetch, settings, logger }),
     igdb: new IgdbProvider({ fetch, settings, logger, now }),
+    updater: createTauriUpdateChecker({ check: () => check(), relaunch }),
+    updatePreferences: new StoreUpdatePreferences(settingsStore),
     now,
     newId: () => crypto.randomUUID(),
   });

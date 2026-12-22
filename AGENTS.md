@@ -52,6 +52,10 @@ Selon la tâche : [coding-standards.md](docs/REFERENCE/coding-standards.md),
    vérification, la preuve allant dans le `LOG.md`. À la fin de chaque session de travail,
    même si le plan n'est pas fini, `PLAN.md`, `LOG.md` et le tableau d'avancement sont mis à
    jour et commités sur la branche du plan.
+10. **Tout changement visible par l'utilisateur met [CHANGELOG.md](CHANGELOG.md) à jour**, dans
+    la section « Non publié », dans la même branche que le changement (skill
+    [update-changelog](.claude/skills/update-changelog/SKILL.md)). Le workflow de release en
+    tire les notes de chaque version et s'arrête si elles manquent.
 
 ## Skills
 
@@ -63,6 +67,8 @@ Skills : Claude Code et OpenCode les chargent seuls. Un agent qui ne les charge 
 |---|---|
 | [dependency-compatibility](.claude/skills/dependency-compatibility/SKILL.md) | Une dépendance npm ou Rust est ajoutée, mise à jour ou remplacée |
 | [update-developer-docs](.claude/skills/update-developer-docs/SKILL.md) | Les prérequis, versions d'outils ou commandes de build et de lancement changent |
+| [update-changelog](.claude/skills/update-changelog/SKILL.md) | Un changement est visible par l'utilisateur (fonctionnalité, correction, interface, installation) : avant de commiter ou de fusionner |
+| [prepare-release](.claude/skills/prepare-release/SKILL.md) | Le propriétaire veut publier une nouvelle version |
 
 Un nouveau skill va dans `.claude/skills/<nom>/SKILL.md`, avec un `name` en kebab-case égal au
 nom du dossier, et s'ajoute à ce tableau.
@@ -73,6 +79,9 @@ nom du dossier, et s'ajoute à ce tableau.
 npm run check          # typecheck + tests
 npm run test:coverage  # couverture, 100 % sur le classement
 ```
+
+Et, si le changement se voit dans l'application : une entrée sous « Non publié » dans
+[CHANGELOG.md](CHANGELOG.md).
 
 Messages de commit : voir [git.md](docs/REFERENCE/git.md).
 

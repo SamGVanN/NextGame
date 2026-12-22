@@ -40,6 +40,7 @@ propriétaire du projet.
 | 10 | [Bannière, jaquette et champs à compléter](./10-banner-and-fields/PLAN.md) | JEU-04, JEU-05, LST-05 | ✅ Terminé (version 0.2.0) | [LOG](./10-banner-and-fields/LOG.md) |
 | 11 | [Compléter les métadonnées manquantes](./11-fill-missing-metadata/PLAN.md) | MET-05 à MET-07 | ✅ Terminé (recette jouée sauf IGDB, Échap et « Stop », voir le LOG) | [LOG](./11-fill-missing-metadata/LOG.md) |
 | 12 | [Synchronisation entre machines](./12-sync/PLAN.md) | SYN | ⏳ À faire (validé le 2026-12-22) | — |
+| 13 | [Mises à jour depuis GitHub](./13-updates/PLAN.md) | APP-08 à APP-10 | ✅ Terminé (mené avant le plan 12 ; première mise à jour depuis GitHub à vérifier avec la v0.3.0, voir le LOG) | [LOG](./13-updates/LOG.md) |
 
 États possibles : ⏳ À faire · 🚧 En cours · ✅ Terminé · 🔁 En révision (un plan terminé dont
 le périmètre a changé ; il repasse ✅ quand son LOG documente la révision).
@@ -69,7 +70,8 @@ Un plan à venir prend le numéro suivant ; on avance dans l'ordre, c'est un pro
    leur résultat va dans le `LOG.md`. Il n'y a plus de guide de recette : celui de la phase 09
    (`09-recette/GUIDE.md`) a été retiré le 2026-12-22, sur décision du propriétaire, car il
    ralentissait l'avancement et créait des conflits de fusion ; il reste dans l'historique Git.
-6. **Mettre à jour `PRODUCT.md`** : les exigences livrées passent à ✅.
+6. **Mettre à jour `PRODUCT.md`** : les exigences livrées passent à ✅ ; et `CHANGELOG.md` :
+   ce que l'utilisateur voit de nouveau, sous « Non publié ».
 7. **Journaliser** dans `LOG.md` (modèle ci-dessous) et mettre à jour le tableau d'avancement.
 8. **Fusionner** dans `main` seulement quand la [définition de terminé](#définition-de-terminé)
    est atteinte, et avec l'accord du propriétaire.
@@ -82,6 +84,8 @@ Un plan est terminé, et sa branche peut être fusionnée, quand **tout** ceci e
 - un critère qui ne peut pas être tenu a été retiré ou modifié par une ligne de « Changements
   de périmètre » validée par le propriétaire du projet : jamais laissé non coché ;
 - les exigences qu'il livre sont à ✅ dans [PRODUCT.md](../PRODUCT.md) ;
+- ce qu'il change pour l'utilisateur est sous « Non publié » dans
+  [CHANGELOG.md](../../CHANGELOG.md) ;
 - le `LOG.md` donne la preuve de chaque critère, les écarts et les suites ;
 - le tableau d'avancement indique ✅ ;
 - `npm run check` et `npm run test:coverage` passent sur la branche.

@@ -40,8 +40,13 @@
         { "url": "https://rawg.io/" },
         { "url": "https://rawg.io/apidocs" },
         { "url": "https://dev.twitch.tv/console" },
-        { "url": "https://howlongtobeat.com/?q=*" }
+        { "url": "https://howlongtobeat.com/?q=*" },
+        { "url": "https://github.com/SamGVanN/NextGame/releases" },
+        { "url": "https://github.com/SamGVanN/NextGame/releases/tag/v*" }
       ]
-    }
+    },
+    "updater:allow-check",
+    "updater:allow-download-and-install",
+    "process:allow-restart"
   ]
 }

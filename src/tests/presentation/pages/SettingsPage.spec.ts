@@ -8,11 +8,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, it, expect } from 'vitest';
 import { ProviderError } from '../../../application/errors/ProviderError';
+import { UpdateError } from '../../../application/errors/UpdateError';
 import { autoBackupName } from '../../../application/services/autoBackup.service';
 import { ValidationError } from '../../../domain/errors/ValidationError';
 import { formatDateTime } from '../../../presentation/format/backup';
 import { EN } from '../../../presentation/i18n/en';
-import { RAWG_API_KEY_PAGE, RAWG_HOME, TWITCH_CONSOLE } from '../../../presentation/links';
+import { RAWG_API_KEY_PAGE, RAWG_HOME, RELEASES_PAGE, TWITCH_CONSOLE, releaseNotesUrl } from '../../../presentation/links';
 import ListsPage from '../../../presentation/pages/ListsPage.svelte';
 import RankingPage from '../../../presentation/pages/RankingPage.svelte';
 import SettingsPage from '../../../presentation/pages/SettingsPage.svelte';
@@ -248,5 +249,109 @@ describe('Settings page: about', () => {
     expect(about.getByText(EN.settings.about.intro)).toBeTruthy();
     await fireEvent.click(about.getByRole('link', { name: EN.providers.rawg }));
     await waitFor(() => expect(links.opened).toEqual([RAWG_HOME]));
+  });
+});
+
+describe('Settings page: updates', () => {
+  const UPDATES = EN.settings.updates;
+  const about = () => section(EN.settings.sections.about);
+
+  it('does not look for updates at each start until the user ticks the box, then saves the choice', async () => {
+    const { deps } = await renderPages([SettingsPage], [], ready);
+    const box = about().getByLabelText<HTMLInputElement>(UPDATES.checkAtStartup);
+    await waitFor(() => expect(box.disabled).toBe(false));
+    expect(box.checked).toBe(false);
+    await fireEvent.click(box);
+    await waitFor(() => expect(deps.updatePreferences.current()).toEqual({ checkAtStartup: true }));
+    expect(box.checked).toBe(true);
+  });
+
+  it('shows the saved choice', async () => {
+    const started = startTestApplication();
+    await started.deps.updatePreferences.save({ checkAtStartup: true });
+    await renderStarted([SettingsPage], started, ready);
+    await waitFor(() => expect(about().getByLabelText<HTMLInputElement>(UPDATES.checkAtStartup).checked).toBe(true));
+  });
+
+  it('says NextGame is up to date', async () => {
+    await renderPages([SettingsPage], [], ready);
+    await fireEvent.click(about().getByRole('button', { name: UPDATES.check }));
+    await waitFor(() => expect(about().getByText(UPDATES.upToDate(TEST_VERSION))).toBeTruthy());
+    expect(about().queryByRole('button', { name: UPDATES.install })).toBeNull();
+  });
+
+  it('shows the search while it runs, the button disabled', async () => {
+    const started = startTestApplication();
+    let finish = () => {};
+    started.deps.updater.hold = new Promise((resolve) => (finish = resolve));
+    await renderStarted([SettingsPage], started, ready);
+    await fireEvent.click(about().getByRole('button', { name: UPDATES.check }));
+    expect(about().getByRole<HTMLButtonElement>('button', { name: UPDATES.checking }).disabled).toBe(true);
+    finish();
+    await waitFor(() => expect(about().getByText(UPDATES.upToDate(TEST_VERSION))).toBeTruthy());
+  });
+
+  it('gives the newer version and what is new in it, and installs it after a confirmation', async () => {
+    const started = startTestApplication(collection());
+    started.deps.updater.offer('0.4.0');
+    await renderStarted([SettingsPage], started, ready);
+    await fireEvent.click(about().getByRole('button', { name: UPDATES.check }));
+    await waitFor(() => expect(about().getByText(UPDATES.available('0.4.0'))).toBeTruthy());
+    await fireEvent.click(about().getByRole('link', { name: UPDATES.whatsNew }));
+    expect(started.links.opened).toEqual([releaseNotesUrl('0.4.0')]);
+
+    await fireEvent.click(about().getByRole('button', { name: UPDATES.install }));
+    const confirm = screen.getByRole('dialog', { name: UPDATES.installConfirm.title('0.4.0') });
+    expect(confirm.textContent).toContain(UPDATES.installConfirm.message('0.4.0'));
+    expect(started.deps.updater.events).toEqual(['check']);
+    await fireEvent.click(within(confirm).getByRole('button', { name: UPDATES.installConfirm.confirm }));
+    await waitFor(() => expect(started.deps.updater.events).toEqual(['check', 'install 0.4.0', 'restart']));
+    expect(started.deps.backups.names()).toEqual([autoBackupName(NOW)]);
+    expect(about().getByText(UPDATES.installing('0.4.0'))).toBeTruthy();
+    expect(about().getByRole<HTMLButtonElement>('button', { name: UPDATES.check }).disabled).toBe(true);
+  });
+
+  it.each([
+    ['in percent', { downloaded: 25, total: 100 }, UPDATES.downloading('0.4.0', 25)],
+    ['without percent when its size is unknown', { downloaded: 25, total: null }, UPDATES.downloading('0.4.0', null)],
+    ['then the installation', { downloaded: 100, total: 100 }, UPDATES.installing('0.4.0')],
+  ])('shows the download %s', async (_name, progress, shown) => {
+    const started = startTestApplication();
+    started.deps.updater.offer('0.4.0');
+    started.deps.updater.progress = [progress];
+    let finish = () => {};
+    started.deps.updater.installHold = new Promise((resolve) => (finish = resolve));
+    await renderStarted([SettingsPage], started, ready);
+    await fireEvent.click(about().getByRole('button', { name: UPDATES.check }));
+    await fireEvent.click(await about().findByRole('button', { name: UPDATES.install }));
+    await fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: UPDATES.installConfirm.confirm }));
+    await waitFor(() => expect(about().getByText(shown)).toBeTruthy());
+    finish();
+  });
+
+  it('says why the search failed, what to do, and links to the releases page', async () => {
+    const started = startTestApplication();
+    started.deps.updater.failCheck(new UpdateError('check', false, 'error sending request'));
+    await renderStarted([SettingsPage], started, ready);
+    await fireEvent.click(about().getByRole('button', { name: UPDATES.check }));
+    await waitFor(() => expect(about().getByText(EN.errors.update.check.message)).toBeTruthy());
+    expect(about().getByText(EN.errors.update.check.action)).toBeTruthy();
+    expect(about().getByText('error sending request')).toBeTruthy();
+    await fireEvent.click(about().getByRole('link', { name: UPDATES.releasesPage }));
+    expect(started.links.opened).toEqual([RELEASES_PAGE]);
+    expect(started.logger.entries.map((entry) => entry.level)).toEqual(['info']);
+  });
+
+  it('lets a version whose installation failed be installed again', async () => {
+    const started = startTestApplication();
+    started.deps.updater.offer('0.4.0');
+    started.deps.updater.failInstall(new UpdateError('install', true, 'InvalidSignature'));
+    await renderStarted([SettingsPage], started, ready);
+    await fireEvent.click(about().getByRole('button', { name: UPDATES.check }));
+    await fireEvent.click(await about().findByRole('button', { name: UPDATES.install }));
+    await fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: UPDATES.installConfirm.confirm }));
+    await waitFor(() => expect(about().getByText(EN.errors.update.refused.message)).toBeTruthy());
+    expect(about().getByRole('button', { name: UPDATES.install })).toBeTruthy();
+    expect(started.deps.updater.events).toEqual(['check', 'install 0.4.0']);
   });
 });

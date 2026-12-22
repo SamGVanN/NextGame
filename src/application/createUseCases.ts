@@ -30,6 +30,12 @@ import { makeSetOwned } from './use-cases/setOwned.useCase';
 import { makeSetStatus } from './use-cases/setStatus.useCase';
 import { makeTestProviderConnection } from './use-cases/testProviderConnection.useCase';
 import { makeUpdateGame } from './use-cases/updateGame.useCase';
+import {
+  makeCheckForUpdate,
+  makeGetUpdatePreferences,
+  makeInstallUpdate,
+  makeSaveUpdatePreferences,
+} from './use-cases/updates.useCase';
 
 /**
  * Builds the use cases of the application
@@ -78,6 +84,11 @@ function createUseCases(deps: UseCaseDependencies) {
     getProviderSettings: makeGetProviderSettings(deps),
     saveProviderSettings: makeSaveProviderSettings(deps),
     testProviderConnection: makeTestProviderConnection(deps),
+    // Updates from the GitHub releases: installing one makes an automatic backup first
+    checkForUpdate: makeCheckForUpdate(deps),
+    installUpdate: makeInstallUpdate(deps),
+    getUpdatePreferences: makeGetUpdatePreferences(deps),
+    saveUpdatePreferences: makeSaveUpdatePreferences(deps),
   };
 }
 

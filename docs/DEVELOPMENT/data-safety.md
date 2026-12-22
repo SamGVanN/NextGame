@@ -14,7 +14,7 @@ opération destructive est précédée d'une sauvegarde automatique.
 | Base SQLite | `<appConfigDir>/nextgame.db` : sous Windows `%APPDATA%\com.nextgame.app\nextgame.db` (constaté le 2026-12-12 avec `npm run tauri dev`) |
 | Sauvegardes automatiques | `<appDataDir>/backups/` |
 | Exports manuels | Fichier choisi par l'utilisateur (boîte de dialogue) |
-| Paramètres et clés d'API | `<appDataDir>/settings.json` (plugin Store) |
+| Paramètres : clés d'API, recherche de mises à jour au démarrage | `<appDataDir>/settings.json` (plugin Store) |
 
 `<appDataDir>` est le dossier de données de l'application fourni par Tauri
 (`%APPDATA%\com.nextgame.app` sous Windows). La base, elle, est dans `<appConfigDir>` : le
@@ -79,6 +79,8 @@ Créées avant :
   moins un jeu a un champ à remplir. Si la sauvegarde échoue, rien n'est recherché ni modifié.
   Le traitement enregistre ensuite les jeux un par un, sans transaction d'ensemble : il ne fait
   que remplir des champs vides, et un arrêt en cours de route laisse chaque jeu entier ;
+- chaque installation d'une nouvelle version depuis *Settings > About* (plan 13). Si la
+  sauvegarde échoue, rien n'est téléchargé ni installé ;
 - chaque application de migration de schéma : copie de `nextgame.db` faite côté Rust,
   avant que le plugin SQL n'ouvre la base.
 
@@ -118,3 +120,12 @@ backups ou le dépôt (voir [api-providers.md](./api-providers.md#erreurs-et-sec
 
 Le fichier est vérifié à la lecture : s'il est abîmé, l'erreur nomme les champs en cause (jamais
 leurs valeurs) et demande de ressaisir les clés ; les enregistrer remplace le fichier.
+
+## Préférence de mise à jour
+
+Dans le même `settings.json`, sous la clé `updates` : `{ "checkAtStartup": false }` tant que
+l'utilisateur n'a pas coché « Check for updates when NextGame starts ». Clé absente : la
+recherche au démarrage est désactivée. Les deux clés sont lues séparément : une clé `updates`
+abîmée ne rend pas les clés d'API illisibles, et inversement ; cocher ou décocher la case
+remplace la valeur abîmée. Les deux dépôts partagent le même objet Store, pour qu'aucun
+n'écrase la clé de l'autre en enregistrant. Jamais dans une sauvegarde.

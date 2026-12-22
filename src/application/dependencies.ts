@@ -1,6 +1,6 @@
 /*
  * Use case dependencies
- * What every use case receives: the ports (data, backups, settings, APIs), the clock and the id
+ * What every use case receives: the ports (data, backups, settings, APIs, updates), the clock and the id
  * generator.
  * The composition root (phase 06) builds them; the tests pass in-memory fakes.
  */
@@ -12,6 +12,8 @@ import type { GameRepository } from '../domain/ports/GameRepository';
 import type { ReferenceListRepository } from '../domain/ports/ReferenceListRepository';
 import type { BackupFile } from './ports/BackupFile';
 import type { SettingsRepository } from './ports/SettingsRepository';
+import type { UpdateChecker } from './ports/UpdateChecker';
+import type { UpdatePreferencesRepository } from './ports/UpdatePreferencesRepository';
 
 /** The three user-managed lists, named like their repositories below */
 const REFERENCE_LIST_NAMES = ['platforms', 'sources', 'genres'] as const;
@@ -39,6 +41,10 @@ interface UseCaseDependencies {
   rawg: GameMetadataProvider;
   /** IGDB: manual complement of a game */
   igdb: GameMetadataProvider;
+  /** Newer versions of NextGame, from its GitHub releases */
+  updater: UpdateChecker;
+  /** Whether a newer version is looked for at each start */
+  updatePreferences: UpdatePreferencesRepository;
   /** Current date, written in createdAt and updatedAt */
   now: () => Date;
   /** New UUID v4, for a new game or list entry */

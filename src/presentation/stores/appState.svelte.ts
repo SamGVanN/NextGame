@@ -18,6 +18,7 @@ import { createNotifications, type Notifications } from './notifications.svelte'
 import { createProviderSettingsStore, type ProviderSettingsStore } from './providerSettings.svelte';
 import { createRankingSortStore, type RankingSortStore } from './rankingSort.svelte';
 import { createReferenceListsStore, type ReferenceListsStore } from './referenceLists.svelte';
+import { createUpdatesStore, type UpdatesStore } from './updates.svelte';
 
 /**
  * What the application gives the interface once started (composition-root.ts)
@@ -55,6 +56,8 @@ interface AppState {
   rankingSort: RankingSortStore;
   providerSettings: ProviderSettingsStore;
   backups: BackupsStore;
+  /** Newer versions of NextGame, searched at the start or from Settings */
+  updates: UpdatesStore;
 }
 
 const APP_STATE_KEY = Symbol('nextgame.appState');
@@ -89,6 +92,7 @@ function createAppState(app: StartedApplication, t: Dictionary, now: () => Date 
     rankingSort: createRankingSortStore({ useCases }),
     providerSettings: createProviderSettingsStore({ useCases, notifications, t }),
     backups: createBackupsStore({ useCases, files: app.files, notifications, t, reload, now }),
+    updates: createUpdatesStore({ useCases, notifications, t }),
   };
 }
 

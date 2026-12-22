@@ -1,7 +1,7 @@
 <!--
   SettingsPage
   The "Settings" page: what is set once. The access to the APIs, the data (export, import,
-  automatic backups) and the version of the application. The lists of values have their own
+  automatic backups), the version of the application and its updates. The lists of values have their own
   page, reached from Lists (ValuesPage).
 -->
 <script lang="ts">
@@ -10,15 +10,18 @@
   import PageHeader from '$presentation/components/PageHeader.svelte';
   import ProviderSettingsForm from '$presentation/components/ProviderSettingsForm.svelte';
   import RawgCredit from '$presentation/components/RawgCredit.svelte';
+  import UpdatesPanel from '$presentation/components/UpdatesPanel.svelte';
   import { t } from '$presentation/i18n/locale';
   import { getAppState } from '$presentation/stores/appState.svelte';
 
-  const { providerSettings, backups, version } = getAppState();
+  const { providerSettings, backups, updates, version } = getAppState();
 
   onMount(() => {
     // Failures are shown as toasts by the stores
     void providerSettings.load();
     void backups.refresh();
+    // Already read at the start, unless the application was just opened on this page
+    if (!updates.loaded) void updates.load();
   });
 </script>
 
@@ -44,6 +47,7 @@
     <div class="flex flex-col gap-1 text-sm">
       <p>{t.settings.about.intro}</p>
       <p>{t.settings.about.version(version)}</p>
+      <UpdatesPanel />
       <RawgCredit />
     </div>
   </section>
