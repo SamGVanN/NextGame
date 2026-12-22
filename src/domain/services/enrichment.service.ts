@@ -6,7 +6,7 @@
  */
 
 import type { Game } from '../entities/Game';
-import type { GameMetadata } from '../types/GameMetadata';
+import type { GameMetadata, MetadataProviderId } from '../types/GameMetadata';
 
 /** Fields of a game that an API result may fill. Durations are entered by hand (no API). */
 const ENRICHABLE_FIELDS = ['metascore', 'coverUrl', 'bannerUrl', 'releaseDate', 'releaseState', 'rawgId', 'igdbId'] as const;
@@ -57,5 +57,24 @@ function pickEnrichment(
   return changes as EnrichmentChanges;
 }
 
-export { ENRICHABLE_FIELDS, pickEnrichment, proposeMetadata };
+/**
+ * The fields each API can fill. RAWG has no portrait image; IGDB has no Metascore. The release
+ * state is left out: it is never empty, so an automatic filling never changes it.
+ */
+const FILLABLE_FIELDS = {
+  rawg: ['metascore', 'bannerUrl', 'releaseDate', 'rawgId'],
+  igdb: ['coverUrl', 'bannerUrl', 'releaseDate', 'igdbId'],
+} as const satisfies Record<MetadataProviderId, readonly EnrichableField[]>;
+
+/**
+ * Tells whether an API may still bring something to a game: one of the fields it fills is empty.
+ * A game without any is not searched by the filling of missing metadata.
+ * @param game The game
+ * @param provider The API
+ */
+function hasFieldToFill(game: Game, provider: MetadataProviderId): boolean {
+  return FILLABLE_FIELDS[provider].some((field) => game[field] === null);
+}
+
+export { ENRICHABLE_FIELDS, FILLABLE_FIELDS, hasFieldToFill, pickEnrichment, proposeMetadata };
 export type { EnrichableField, EnrichmentChanges, EnrichmentProposal };

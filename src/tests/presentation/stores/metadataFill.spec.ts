@@ -1,0 +1,247 @@
+/*
+ * Metadata fill: the filling from one API, the queue of choices for the games with several results
+ * (choose, skip, stop), the report, and the failures shown and logged
+ */
+
+import { describe, it, expect } from 'vitest';
+import { ProviderError } from '../../../application/errors/ProviderError';
+import type { Game } from '../../../domain/entities/Game';
+import { createMetascore } from '../../../domain/value-objects/Metascore';
+import { EN } from '../../../presentation/i18n/en';
+import { createGamesStore } from '../../../presentation/stores/games.svelte';
+import { createMetadataFill } from '../../../presentation/stores/metadataFill.svelte';
+import { createNotifications } from '../../../presentation/stores/notifications.svelte';
+import { storedGame, testId } from '../../application/testDependencies';
+import { candidate } from '../pages/pageTest';
+import { startTestApplication } from '../startedApp';
+
+function setup(...games: Game[]) {
+  const started = startTestApplication(games);
+  const notifications = createNotifications({ logger: started.logger, t: EN });
+  const gamesStore = createGamesStore({ useCases: started.app.useCases, notifications });
+  const fill = createMetadataFill({
+    useCases: started.app.useCases,
+    games: gamesStore,
+    notifications,
+    logger: started.logger,
+    t: EN,
+  });
+  return { ...started, notifications, gamesStore, fill };
+}
+
+const messages = (notifications: { toasts: readonly { message: string }[] }) =>
+  notifications.toasts.map((toast) => toast.message);
+
+describe('metadata fill', () => {
+  it('fills what it can, asks for the games with several results, then reports', async () => {
+    const { fill, deps, gamesStore } = setup(
+      storedGame(1, { title: 'Hollow Knight' }),
+      storedGame(2, { title: 'DOOM', metascore: createMetascore(60) }),
+      storedGame(3, { title: 'Prey' }),
+      storedGame(4, { title: 'Unknown' })
+    );
+    deps.rawg.willAnswerFor('Hollow Knight', [candidate(9767, 'Hollow Knight')]);
+    deps.rawg.willAnswerFor('DOOM', [candidate(1, 'DOOM', { releaseDate: '1993-12-10' }), candidate(2, 'DOOM')]);
+    deps.rawg.willAnswerFor('Prey', [candidate(3, 'Prey'), candidate(4, 'Prey')]);
+
+    await fill.start('rawg');
+
+    expect(fill.running).toBeNull();
+    expect(gamesStore.find(testId(1))?.rawgId).toBe(9767);
+    expect(fill.queue).toMatchObject({ provider: 'rawg', position: 1, total: 2, current: { title: 'DOOM' } });
+    expect(fill.summary).toBeNull();
+
+    await fill.choose(fill.queue!.current.candidates[0]!);
+
+    const doom = await deps.games.findById(testId(2));
+    expect(doom).toMatchObject({ rawgId: 1, releaseDate: '1993-12-10', metascore: 60 });
+    expect(gamesStore.find(testId(2))?.rawgId).toBe(1);
+    expect(fill.queue).toMatchObject({ position: 2, current: { title: 'Prey' } });
+    expect(deps.rawg.searches).toHaveLength(4);
+
+    fill.skip();
+
+    expect(fill.queue).toBeNull();
+    expect(fill.summary).toMatchObject({
+      provider: 'rawg',
+      completed: [
+        { gameId: testId(1), title: 'Hollow Knight' },
+        { gameId: testId(2), title: 'DOOM' },
+      ],
+      unchanged: 0,
+      toDo: [
+        { gameId: testId(4), title: 'Unknown', reason: 'no_result' },
+        { gameId: testId(3), title: 'Prey', reason: 'skipped' },
+      ],
+      failed: [],
+      stopped: false,
+      interrupted: false,
+    });
+    expect(fill.summary?.autoBackup).toMatch(/^auto_/);
+    expect((await deps.games.findById(testId(3)))?.rawgId).toBeNull();
+
+    fill.closeSummary();
+    expect(fill.summary).toBeNull();
+  });
+
+  it('shows the report at once when no game needs a choice', async () => {
+    const { fill, deps } = setup(storedGame(1, { title: 'Hollow Knight' }));
+    deps.rawg.willAnswer([candidate(9767, 'Hollow Knight')]);
+
+    await fill.start('igdb');
+
+    expect(deps.igdb.searches).toEqual(['Hollow Knight']);
+    expect(fill.queue).toBeNull();
+    expect(fill.summary).toMatchObject({ provider: 'igdb', completed: [], toDo: [{ reason: 'no_result' }] });
+  });
+
+  it('says so when no game has anything to fill, without a report', async () => {
+    const { fill, notifications } = setup();
+
+    await fill.start('rawg');
+
+    expect(messages(notifications)).toEqual([EN.fill.nothingToFill('RAWG')]);
+    expect(fill.summary).toBeNull();
+  });
+
+  it('ends the queue on Stop choosing: the game shown and the next ones are left to do', async () => {
+    const { fill, deps } = setup(storedGame(1, { title: 'A game' }), storedGame(2, { title: 'B game' }), storedGame(3, { title: 'C game' }));
+    deps.rawg.willAnswer([candidate(1, 'Other'), candidate(2, 'Another')]);
+    await fill.start('rawg');
+    fill.skip();
+
+    fill.stopChoosing();
+
+    expect(fill.queue).toBeNull();
+    expect(fill.summary?.toDo).toEqual([
+      { gameId: testId(1), title: 'A game', reason: 'skipped' },
+      { gameId: testId(2), title: 'B game', reason: 'not_reviewed' },
+      { gameId: testId(3), title: 'C game', reason: 'not_reviewed' },
+    ]);
+    // Nothing to do once the queue is over
+    fill.stopChoosing();
+    fill.skip();
+    await fill.choose(candidate(1, 'Other'));
+    expect(fill.summary?.toDo).toHaveLength(3);
+  });
+
+  it('ignores Skip and Stop choosing while a choice is applied', async () => {
+    const { fill, deps } = setup(storedGame(1, { title: 'A game' }), storedGame(2, { title: 'B game' }));
+    deps.rawg.willAnswer([candidate(1, 'Other'), candidate(2, 'Another')]);
+    await fill.start('rawg');
+
+    const choosing = fill.choose(fill.queue!.current.candidates[0]!);
+    expect(fill.applying).toBe(true);
+    fill.skip();
+    fill.stopChoosing();
+    await fill.choose(fill.queue!.current.candidates[1]!);
+    await choosing;
+
+    expect(fill.queue).toMatchObject({ position: 2, current: { title: 'B game' } });
+    expect((await deps.games.findById(testId(1)))?.rawgId).toBe(1);
+  });
+
+  it('shows a choice that cannot be applied, and leaves the game to do', async () => {
+    const { fill, deps, notifications } = setup(storedGame(1, { title: 'A game' }));
+    deps.rawg.willAnswer([candidate(1, 'Other'), candidate(2, 'Another')]);
+    await fill.start('rawg');
+    deps.games.failNext('save');
+
+    await fill.choose(fill.queue!.current.candidates[0]!);
+
+    expect(fill.applying).toBe(false);
+    expect(messages(notifications)).toEqual([EN.errors.unexpected.message]);
+    expect(fill.summary?.toDo).toEqual([{ gameId: testId(1), title: 'A game', reason: 'choice_failed' }]);
+  });
+
+  it('shows the error that stops the filling, alone when nothing was done', async () => {
+    const { fill, deps, notifications } = setup(storedGame(1, { title: 'A game' }));
+    deps.rawg.failNext(new ProviderError('rawg', 'not_configured', 'No RAWG key'));
+
+    await fill.start('rawg');
+
+    expect(messages(notifications)).toEqual([EN.errors.provider.not_configured('RAWG').message]);
+    expect(fill.summary).toBeNull();
+    expect(fill.queue).toBeNull();
+  });
+
+  it('reports what was done before the error that stopped the filling', async () => {
+    const { fill, deps, notifications } = setup(storedGame(1, { title: 'A game' }), storedGame(2, { title: 'B game' }));
+    deps.rawg.willAnswerFor('A game', [candidate(1, 'A game')]);
+    deps.rawg.willAnswerFor('B game', new ProviderError('rawg', 'network_error', 'RAWG unreachable'));
+
+    await fill.start('rawg');
+
+    expect(messages(notifications)).toEqual([EN.errors.provider.network_error('RAWG').message]);
+    expect(fill.summary).toMatchObject({ completed: [{ title: 'A game' }], interrupted: true });
+  });
+
+  it('shows a failure to start, such as a backup that fails, and reads the lists again', async () => {
+    const { fill, deps, notifications, logger } = setup(storedGame(1, { title: 'A game' }));
+    deps.backups.failNext('write');
+
+    await fill.start('rawg');
+
+    expect(messages(notifications)).toEqual([EN.errors.unexpected.message]);
+    expect(logger.entries).toEqual([{ level: 'error', message: 'Error shown to the user: Simulated write failure' }]);
+    expect(fill.running).toBeNull();
+    expect(deps.rawg.searches).toEqual([]);
+  });
+
+  it('lists the games that failed with what to do, and logs a refused value as error', async () => {
+    const { fill, deps, logger } = setup(storedGame(1, { title: 'A game' }), storedGame(2, { title: 'B game' }));
+    deps.rawg.willAnswerFor('A game', new ProviderError('rawg', 'unexpected_response', 'RAWG answered something odd'));
+    deps.rawg.willAnswerFor('B game', [candidate(2, 'B game', { releaseDate: '2017-02-30' })]);
+
+    await fill.start('rawg');
+
+    expect(fill.summary?.failed).toEqual([
+      { gameId: testId(1), title: 'A game', ...EN.errors.provider.unexpected_response('RAWG') },
+      { gameId: testId(2), title: 'B game', ...EN.errors.validation },
+    ]);
+    // The provider logs its own failures: only the refused value is logged here
+    expect(logger.entries).toEqual([
+      { level: 'error', message: expect.stringMatching(/^ValidationError while filling rawg metadata of "B game": /) },
+    ]);
+  });
+
+  it('stops after the current game when asked, and says so in the report', async () => {
+    const { fill, deps } = setup(storedGame(1, { title: 'A game' }), storedGame(2, { title: 'B game' }));
+    deps.rawg.willAnswer([]);
+    const search = deps.rawg.search.bind(deps.rawg);
+    const seen: (string | boolean | null)[] = [];
+    deps.rawg.search = async (title) => {
+      seen.push(fill.running, fill.stopping);
+      fill.stop();
+      seen.push(fill.stopping);
+      return search(title);
+    };
+
+    await fill.start('rawg');
+
+    expect(seen).toEqual(['rawg', false, true]);
+    expect(deps.rawg.searches).toEqual(['A game']);
+    expect(fill.summary).toMatchObject({ stopped: true, toDo: [{ title: 'A game', reason: 'no_result' }] });
+    // Nothing to stop any more
+    fill.stop();
+    expect(fill.stopping).toBe(true);
+  });
+
+  it('follows the progress, and starts no second filling meanwhile', async () => {
+    const { fill, deps } = setup(storedGame(1, { title: 'A game' }));
+    deps.rawg.willAnswer([]);
+    const progress: unknown[] = [];
+    const search = deps.rawg.search.bind(deps.rawg);
+    deps.rawg.search = async (title) => {
+      progress.push(fill.progress);
+      await fill.start('igdb');
+      return search(title);
+    };
+
+    await fill.start('rawg');
+
+    expect(progress).toEqual([{ done: 0, total: 1 }]);
+    expect(fill.progress).toBeNull();
+    expect(deps.igdb.searches).toEqual([]);
+  });
+});

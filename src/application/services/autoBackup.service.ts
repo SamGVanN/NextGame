@@ -1,7 +1,8 @@
 /*
  * Automatic backups
  * Naming, creation and rotation of the backups made before any import or restore
- * (docs/DEVELOPMENT/data-safety.md), and the replacement of the library that they protect.
+ * (docs/DEVELOPMENT/data-safety.md) or a filling of missing metadata, and the replacement of the
+ * library that they protect.
  */
 
 import { assertConsistentSnapshot } from '../../domain/services/snapshot.service';
@@ -79,4 +80,4 @@ async function replaceLibrary(
   return autoBackup;
 }
 
-export { AUTO_BACKUP_NAME, MAX_AUTO_BACKUPS, autoBackupName, isAutoBackupName, replaceLibrary };
+export { AUTO_BACKUP_NAME, MAX_AUTO_BACKUPS, autoBackupName, createAutoBackup, isAutoBackupName, replaceLibrary };

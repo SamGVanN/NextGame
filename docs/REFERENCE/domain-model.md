@@ -228,4 +228,25 @@ Les signatures exactes vivent dans `src/domain/ports/` : le code fait foi pour l
 Le choix des champs est une fonction pure du domaine : `pickEnrichment`
 (`src/domain/services/enrichment.service.ts`).
 
+### Remplissage en masse
+
+Le bouton « Fill missing metadata » de la page Lists (phase 11, `fillMissingMetadata`) complète
+d'un coup tous les jeux depuis **une** API, RAWG ou IGDB :
+
+- Seuls les champs **vides** sont remplis : rien n'est jamais remplacé en masse.
+- Seuls les jeux qui ont un champ vide que l'API sait remplir sont recherchés
+  (`hasFieldToFill`, `FILLABLE_FIELDS`). RAWG : Metascore, bannière, date de sortie, `rawgId`.
+  IGDB : jaquette, bannière, date de sortie, `igdbId`.
+- Le résultat est pris sans demander (`findCandidateForGame`,
+  `src/domain/services/candidateMatch.service.ts`) :
+  1. si le jeu a déjà son identifiant pour cette API, le résultat qui porte cet identifiant, et
+     aucun autre ;
+  2. sinon, le seul résultat qui porte exactement son titre (`findExactMatch`) ;
+  3. sinon, quand plusieurs résultats portent exactement son titre et que le jeu a une date de
+     sortie, le seul d'entre eux sorti la même année (assouplissement validé par le propriétaire
+     le 2026-12-22 : « DOOM » 2016 n'est plus confondu avec « DOOM » 1993).
+- Les autres jeux qui ont des résultats passent ensuite par une file de choix, un par un ;
+  l'utilisateur choisit ou passe. Leurs résultats sont gardés en mémoire jusqu'à la fin de la
+  file, jamais en base.
+
 Voir [api-providers.md](../DEVELOPMENT/api-providers.md).

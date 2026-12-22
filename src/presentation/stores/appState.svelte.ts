@@ -13,6 +13,7 @@ import type { Dictionary } from '../i18n/Dictionary';
 import { createBackupsStore, type BackupsStore } from './backups.svelte';
 import { createFiltersStore, type FiltersStore } from './filters.svelte';
 import { createGamesStore, type GamesStore } from './games.svelte';
+import { createMetadataFill, type MetadataFill } from './metadataFill.svelte';
 import { createNotifications, type Notifications } from './notifications.svelte';
 import { createProviderSettingsStore, type ProviderSettingsStore } from './providerSettings.svelte';
 import { createReferenceListsStore, type ReferenceListsStore } from './referenceLists.svelte';
@@ -45,6 +46,8 @@ interface AppState {
   dataFolder: string;
   notifications: Notifications;
   games: GamesStore;
+  /** The filling of missing metadata, shared by the Lists page and its windows */
+  metadataFill: MetadataFill;
   referenceLists: ReferenceListsStore;
   filters: FiltersStore;
   providerSettings: ProviderSettingsStore;
@@ -77,6 +80,7 @@ function createAppState(app: StartedApplication, t: Dictionary, now: () => Date 
     dataFolder: app.dataFolder,
     notifications,
     games,
+    metadataFill: createMetadataFill({ useCases, games, notifications, logger: app.logger, t }),
     referenceLists,
     filters,
     providerSettings: createProviderSettingsStore({ useCases, notifications, t }),

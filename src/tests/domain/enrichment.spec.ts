@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { pickEnrichment, proposeMetadata } from '../../domain/services/enrichment.service';
+import { FILLABLE_FIELDS, hasFieldToFill, pickEnrichment, proposeMetadata } from '../../domain/services/enrichment.service';
 import type { GameMetadata } from '../../domain/types/GameMetadata';
 import { createMetascore } from '../../domain/value-objects/Metascore';
 import { makeGame } from './gameFactory';
@@ -110,5 +110,37 @@ describe('pickEnrichment', () => {
 
   it('does not count a value equal to the current one as a change', () => {
     expect(pickEnrichment(filled, { metascore: createMetascore(80), rawgId: 1 }, ['metascore', 'rawgId'])).toEqual({});
+  });
+});
+
+describe('hasFieldToFill', () => {
+  const complete = makeGame({
+    metascore: createMetascore(80),
+    coverUrl: 'mine.jpg',
+    bannerUrl: 'my-banner.jpg',
+    releaseDate: '2017-03-01',
+    rawgId: 1,
+    igdbId: 2,
+  });
+
+  it('finds nothing to fill on a complete game', () => {
+    expect(hasFieldToFill(complete, 'rawg')).toBe(false);
+    expect(hasFieldToFill(complete, 'igdb')).toBe(false);
+  });
+
+  it('looks only at the fields each API fills', () => {
+    expect(FILLABLE_FIELDS.rawg).toEqual(['metascore', 'bannerUrl', 'releaseDate', 'rawgId']);
+    expect(FILLABLE_FIELDS.igdb).toEqual(['coverUrl', 'bannerUrl', 'releaseDate', 'igdbId']);
+    for (const field of ['metascore', 'bannerUrl', 'releaseDate', 'rawgId'] as const) {
+      expect(hasFieldToFill(makeGame({ ...complete, [field]: null }), 'rawg'), field).toBe(true);
+    }
+    for (const field of ['coverUrl', 'bannerUrl', 'releaseDate', 'igdbId'] as const) {
+      expect(hasFieldToFill(makeGame({ ...complete, [field]: null }), 'igdb'), field).toBe(true);
+    }
+  });
+
+  it('ignores a field the API cannot fill: no cover on RAWG, no Metascore on IGDB', () => {
+    expect(hasFieldToFill(makeGame({ ...complete, coverUrl: null }), 'rawg')).toBe(false);
+    expect(hasFieldToFill(makeGame({ ...complete, metascore: null }), 'igdb')).toBe(false);
   });
 });
