@@ -18,7 +18,7 @@ describe('createUseCases', () => {
       'deleteGame',
       'exportBackup',
       'filterGames',
-      'findSameTitle',
+      'findSameGame',
       'getProviderSettings',
       'getRanking',
       'importBackup',

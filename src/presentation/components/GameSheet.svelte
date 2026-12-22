@@ -70,15 +70,15 @@
   const dirty = $derived(edit !== null && !isEmptyEdit(edit));
   const finished = $derived(values !== null && !isRankableStatus(values.status));
   /**
-   * Another game of the library with the title of the sheet: a game is kept once. A stored game
-   * is checked only when its title changes, as updateGame does: two games stored with the same
-   * title before the rule existed stay editable.
+   * Another game of the library with the title, RAWG id or IGDB id of the sheet: a game is kept
+   * once. A stored game is checked only on what changes, as updateGame does: two games stored as
+   * one before the rule existed stay editable.
    */
-  const sameTitle = $derived.by(() => {
+  const sameGame = $derived.by(() => {
     if (values === null) return null;
-    if (edit === null) return useCases.findSameTitle(games.all, values.title);
-    const title = edit.changes.title;
-    return title === undefined ? null : useCases.findSameTitle(games.all, title, gameId);
+    if (edit === null) return useCases.findSameGame(games.all, values);
+    const { title, rawgId, igdbId } = edit.changes;
+    return useCases.findSameGame(games.all, { title, rawgId, igdbId }, gameId);
   });
 
   const statusOptions = enumOptions(PLAY_STATUSES, t.playStatus);
@@ -196,8 +196,8 @@
         <div class="ml-32 grid grid-cols-2 gap-3">
           <div class="col-span-2">
             <TextField label={t.fields.title} bind:value={values.title} required />
-            {#if sameTitle !== null}
-              <p role="status" class="mt-1 text-xs text-danger">{t.gameSheet.titleTaken(sameTitle.title)}</p>
+            {#if sameGame !== null}
+              <p role="status" class="mt-1 text-xs text-danger">{t.gameSheet.sameGame(sameGame.game.title, sameGame.by)}</p>
             {/if}
           </div>
           <Select label={t.fields.list} options={listOptions} value={values.owned ? 'owned' : 'wishlist'} onchange={setList} />
@@ -325,7 +325,7 @@
         <p class="self-center text-xs text-ink-muted">{t.gameSheet.required}</p>
       {/if}
       <Button onclick={() => (open = false)}>{t.common.cancel}</Button>
-      <Button variant="primary" disabled={saving || values === null || !isComplete(values) || sameTitle !== null} onclick={save}>
+      <Button variant="primary" disabled={saving || values === null || !isComplete(values) || sameGame !== null} onclick={save}>
         {t.common.save}
       </Button>
     {/snippet}

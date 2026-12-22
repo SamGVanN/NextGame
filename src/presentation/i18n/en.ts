@@ -89,7 +89,10 @@ const EN: Dictionary = {
     durationsHint: 'In hours, as HowLongToBeat gives them: 12.5 for 12 h 30.',
     sourceNeedsOwned: 'Only an owned game has a source.',
     required: 'Fill in the title to save.',
-    titleTaken: (title) => `${title} is already in your lists: give this game another title to save it.`,
+    sameGame: (title, by) =>
+      by === 'title'
+        ? `${title} is already in your lists: give this game another title to save it.`
+        : `${title} is already in your lists with this ${by === 'rawgId' ? 'RAWG' : 'IGDB'} id: clear it, or pick another result, to save this game.`,
     added: (title) => `${title} added.`,
     saved: 'Changes saved.',
     delete: 'Delete',
@@ -299,10 +302,16 @@ const EN: Dictionary = {
       message: 'This change was refused: some values are not valid.',
       action: 'Check the values against the details below, correct them, then try again.',
     },
-    duplicateGame: (title) => ({
-      message: `${title} is already in your lists.`,
-      action: 'Open it from the Lists page to change it, or give this game another title if it is a different one.',
-    }),
+    duplicateGame: (title, by) =>
+      by === 'title'
+        ? {
+            message: `${title} is already in your lists.`,
+            action: 'Open it from the Lists page to change it, or give this game another title if it is a different one.',
+          }
+        : {
+            message: `${title} is already in your lists, with the same ${by === 'rawgId' ? 'RAWG' : 'IGDB'} id.`,
+            action: 'Open it from the Lists page to change it. If this is a different game, pick another result, or clear the id of this one.',
+          },
     notFound: {
       message: 'This item no longer exists.',
       action: 'It may have been removed in the meantime: check the current data, then try again.',

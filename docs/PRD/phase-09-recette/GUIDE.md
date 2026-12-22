@@ -616,7 +616,8 @@ restent dans `backups\` ; elles peuvent être supprimées à la main.
 
 ## Correctif — issue #6 : jeux en double et recherche dans les listes
 
-Hors phase, branche `fix/duplicate-titles`. Règle : [Unicité du titre](../../REFERENCE/domain-model.md#unicité-du-titre).
+Hors phase, branches `fix/duplicate-titles` et `fix/duplicate-external-ids`. Règle :
+[Unicité d'un jeu](../../REFERENCE/domain-model.md#unicité-dun-jeu).
 
 ### RI6-1 Ajout d'un jeu déjà présent
 
@@ -645,3 +646,14 @@ leur rang habituel ; la partie « Finished and abandoned » s'ouvre si elle a un
 2. la carte ne bouge pas, l'aide dit « Clear the search to change the ranks by drag and
 drop. » ; 3. « No game of this list matches the search. » dans chaque liste ; 4. toutes les
 cartes reviennent, le déplacement fonctionne.
+
+### RI6-3 Même identifiant RAWG ou IGDB
+
+1. Ouvrir un jeu qui a un identifiant RAWG, noter cet identifiant.
+2. Ouvrir un autre jeu, taper cet identifiant dans « RAWG id ».
+3. Vider le champ, « Search RAWG » sur ce second jeu et appliquer le résultat du premier jeu
+   (s'il est proposé).
+
+Attendu : 2. la fiche dit « … is already in your lists with this RAWG id: clear it, or pick
+another result, to save this game. » et « Save » est grisé ; 3. l'erreur « … is already in
+your lists, with the same RAWG id. » s'affiche avec quoi faire, le jeu n'est pas modifié.

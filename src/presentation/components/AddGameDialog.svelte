@@ -35,7 +35,7 @@
 
   const empty = $derived(title.trim() === '');
   /** The game of the library with the typed title; addGame would refuse a second one */
-  const existing = $derived(useCases.findSameTitle(games.all, title));
+  const existing = $derived(useCases.findSameGame(games.all, { title })?.game ?? null);
   const blocked = $derived(empty || existing !== null);
 
   function continueWith(values: GameFormValues): void {
