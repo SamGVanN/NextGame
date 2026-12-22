@@ -1,6 +1,6 @@
 /*
- * The data of the acceptance guide (docs/PRD/phase-09-recette/recette-20-jeux.json) stay a valid
- * backup file: the owner imports it before playing the phase 07 scenarios.
+ * The test data of the phase 09 acceptance (docs/PRD/phase-09-recette/recette-20-jeux.json) stay a valid
+ * backup file: the owner imports it to try the application on a known library.
  */
 
 import { readFileSync } from 'node:fs';
