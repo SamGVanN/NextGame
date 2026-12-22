@@ -140,6 +140,23 @@ describe('addGame', () => {
     await expect(makeAddGame(deps)(input({ title: 'game 11' }))).rejects.toMatchObject({ existingTitle: 'Game 11' });
   });
 
+  it.each([
+    { by: 'rawgId', overrides: { title: 'Another title', rawgId: 3328 }, existing: 'Game 2' },
+    { by: 'igdbId', overrides: { title: 'Another title', igdbId: 1942 }, existing: 'Game 12' },
+  ])('refuses a game whose $by is the one of a game already there, and saves nothing', async ({ by, overrides, existing }) => {
+    const games = collection().map((game) =>
+      game.id === testId(2) ? { ...game, rawgId: 3328 } : game.id === testId(12) ? { ...game, igdbId: 1942 } : game
+    );
+    const deps = createTestDependencies(games);
+    await expect(makeAddGame(deps)(input(overrides))).rejects.toMatchObject({ name: 'DuplicateGameError', by, existingTitle: existing });
+    expect(deps.games.all()).toEqual(games);
+  });
+
+  it('accepts a game without ids next to other games without ids', async () => {
+    const deps = createTestDependencies(collection());
+    expect((await makeAddGame(deps)(input({ rawgId: null, igdbId: null }))).rawgId).toBeNull();
+  });
+
   it('accepts a title that only contains the one of a game already there', async () => {
     const deps = createTestDependencies(collection());
     expect((await makeAddGame(deps)(input({ title: 'Game 2 Remastered' }))).title).toBe('Game 2 Remastered');
