@@ -2,11 +2,14 @@
   ListsPage
   The "Lists" page: owned games and wish list side by side, each in its order. Drag a game to
   change its rank; a click opens its sheet; "Add a game" starts the addition; "Got it" moves a
-  wish-list game to the top of the owned games, with the source chosen in its menu. The "⋯" menu
+  wish-list game to the top of the owned games, with the source chosen in its menu. The search and
+  "Add a game" stand together in the middle: a game not found is added from the title searched.
+  The "⋯" menu
   holds the maintenance: "Fill missing metadata" fills the empty fields of every game from RAWG
   or IGDB, asks for the games with several results, then shows what is left to do, its progress
   in a banner; the lists of values have their own page, linked from there. A search in the titles
-  keeps only the matching games of both lists; the drag and drop is off while it is typed.
+  keeps only the matching games of both lists; the drag and drop is off while it is typed, which a
+  banner says, with a way to clear it, or to add the title when no game matches.
 -->
 <script lang="ts">
   import type { Game } from '../../domain/entities/Game';
@@ -39,11 +42,27 @@
     return [fill('rawg'), fill('igdb'), { value: 'values' as const, label: t.lists.manageValues, href: '/lists/values', separated: true }];
   });
 
-  let adding = $state(false);
+  /** The addition open, from the title to start with */
+  let adding = $state<{ title: string } | null>(null);
   /** Part of a title: only the games of both lists that have it are shown */
   let search = $state('');
-  const searching = $derived(search.trim() !== '');
+  const searched = $derived(search.trim());
+  const searching = $derived(searched !== '');
   const shown = $derived(games.lists === null ? null : useCases.searchGameLists(games.lists, search));
+  /** The games shown during a search, finished ones included */
+  const found = $derived(
+    shown === null
+      ? 0
+      : [shown.owned, shown.wishlist].reduce((count, list) => count + list.ranked.length + list.unranked.length, 0)
+  );
+
+  /** Escape in the search clears it */
+  function onSearchKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && search !== '') {
+      event.preventDefault();
+      search = '';
+    }
+  }
   /** The sheet open: a stored game, or a new one with its fields */
   let sheet = $state.raw<{ gameId: string | null; initial: GameFormValues | null } | null>(null);
 
@@ -75,42 +94,67 @@
 
 <div class="flex items-start justify-between gap-4">
   <PageHeader title={t.pages.lists.title} intro={t.pages.lists.intro} />
-  <div class="flex shrink-0 items-center gap-2">
-    <Button variant="primary" onclick={() => (adding = true)}>{t.lists.addGame}</Button>
-    <MenuButton
-      label="⋯"
-      buttonLabel={t.lists.more}
-      menuLabel={t.lists.more}
-      items={moreItems}
-      onchoose={(choice) => {
-        if (choice !== 'values') void metadataFill.start(choice);
-      }}
-    />
-  </div>
+  <MenuButton
+    label="⋯"
+    buttonLabel={t.lists.more}
+    menuLabel={t.lists.more}
+    items={moreItems}
+    onchoose={(choice) => {
+      if (choice !== 'values') void metadataFill.start(choice);
+    }}
+  />
 </div>
 
-{#if metadataFill.running !== null}
-  <Banner>
-    <span class="font-semibold text-accent-strong">
-      {metadataFill.progress === null
-        ? t.fill.starting(t.providers[metadataFill.running])
-        : t.fill.progress(t.providers[metadataFill.running], metadataFill.progress.done, metadataFill.progress.total)}
-    </span>
-    {#snippet actions()}
-      <Button disabled={metadataFill.stopping} onclick={() => metadataFill.stop()}>
-        {metadataFill.stopping ? t.fill.stopping : t.fill.stop}
-      </Button>
-    {/snippet}
-  </Banner>
-{/if}
-
 {#if shown !== null}
-  <div class="mb-3 flex items-end gap-4">
-    <div class="w-72">
-      <TextField label={t.lists.search} type="search" placeholder={t.lists.searchPlaceholder} bind:value={search} />
+  <div class="mx-auto mb-4 flex w-full max-w-2xl items-end gap-2">
+    <div class="flex-1">
+      <TextField
+        label={t.lists.search}
+        type="search"
+        placeholder={t.lists.searchPlaceholder}
+        bind:value={search}
+        onkeydown={onSearchKey}
+      />
     </div>
-    <p class="pb-2 text-xs text-ink-muted">{searching ? t.lists.searchDragHint : t.lists.dragHint}</p>
+    <Button variant="primary" onclick={() => (adding = { title: searched })}>
+      <span aria-hidden="true">+</span>{t.lists.addGame}
+    </Button>
   </div>
+
+  {#if metadataFill.running !== null}
+    <Banner>
+      <span class="font-semibold text-accent-strong">
+        {metadataFill.progress === null
+          ? t.fill.starting(t.providers[metadataFill.running])
+          : t.fill.progress(t.providers[metadataFill.running], metadataFill.progress.done, metadataFill.progress.total)}
+      </span>
+      {#snippet actions()}
+        <Button disabled={metadataFill.stopping} onclick={() => metadataFill.stop()}>
+          {metadataFill.stopping ? t.fill.stopping : t.fill.stop}
+        </Button>
+      {/snippet}
+    </Banner>
+  {/if}
+
+  {#if searching}
+    <Banner>
+      {#if found > 0}
+        <span class="font-semibold text-accent-strong">{t.lists.matches(found, searched)}</span>
+        <span class="text-xs text-ink-muted">{t.lists.searchDragOff}</span>
+      {:else}
+        <span class="font-semibold text-accent-strong">{t.lists.noGameMatches(searched)}</span>
+      {/if}
+      {#snippet actions()}
+        {#if found === 0}
+          <Button variant="primary" onclick={() => (adding = { title: searched })}>
+            <span aria-hidden="true">+</span>{t.lists.addTitled(searched)}
+          </Button>
+        {/if}
+        <Button onclick={() => (search = '')}><span aria-hidden="true">↺</span>{t.lists.clearSearch}</Button>
+      {/snippet}
+    </Banner>
+  {/if}
+
   <div class="flex gap-6">
     <GameColumn
       title={t.gameLists.owned}
@@ -133,12 +177,13 @@
   <footer class="mt-6"><RawgCredit /></footer>
 {/if}
 
-{#if adding}
+{#if adding !== null}
   <AddGameDialog
     owned={false}
-    oncancel={() => (adding = false)}
+    title={adding.title}
+    oncancel={() => (adding = null)}
     oncontinue={(values) => {
-      adding = false;
+      adding = null;
       sheet = { gameId: null, initial: values };
     }}
   />

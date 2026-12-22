@@ -179,12 +179,16 @@ interface Dictionary {
     more: string;
     addGame: string;
     empty: string;
-    dragHint: string;
     /** The search in the titles of both lists */
     search: string;
     searchPlaceholder: string;
-    /** Why the drag and drop stops while a search is typed */
-    searchDragHint: string;
+    /** The banner while a search is typed: the games kept, and why the drag and drop stops */
+    matches: (count: number, search: string) => string;
+    searchDragOff: string;
+    /** The banner when no game of either list matches, with the addition of that title */
+    noGameMatches: (search: string) => string;
+    addTitled: (title: string) => string;
+    clearSearch: string;
     noMatch: string;
     finished: (count: number) => string;
     coverAlt: (title: string) => string;

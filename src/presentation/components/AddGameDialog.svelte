@@ -2,9 +2,11 @@
   AddGameDialog
   First step of the addition of a game: its title, searched on RAWG or kept as typed. The sheet of
   the new game then opens, filled with the result the search or the user picked. A title already
-  in the library is pointed out at once and cannot go further: a game is kept once.
+  in the library is pointed out at once and cannot go further: a game is kept once. The title can
+  start filled in, from the search of the Lists page.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { MetadataCandidate } from '../../domain/types/MetadataCandidate';
   import { formFromCandidate, newGameForm, type GameFormValues } from '$presentation/forms/gameForm';
   import { t } from '$presentation/i18n/locale';
@@ -19,18 +21,20 @@
   interface Props {
     /** The list the game goes to, changeable in its sheet */
     owned: boolean;
+    /** The title to start from, changeable */
+    title?: string;
     /** Receives the fields of the new game, for its sheet */
     oncontinue: (values: GameFormValues) => void;
     oncancel: () => void;
   }
 
-  let { owned, oncontinue, oncancel }: Props = $props();
+  let { owned, title: initialTitle = '', oncontinue, oncancel }: Props = $props();
 
   const { useCases, notifications, games } = getAppState();
   const search = createMetadataSearch({ useCases, notifications, t });
 
   let open = $state(true);
-  let title = $state('');
+  let title = $state(untrack(() => initialTitle));
   let next: GameFormValues | null = null;
 
   const empty = $derived(title.trim() === '');

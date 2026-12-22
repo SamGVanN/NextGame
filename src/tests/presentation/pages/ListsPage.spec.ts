@@ -564,6 +564,8 @@ describe('Fill missing metadata', () => {
 
 describe('Search in the lists', () => {
   const searchBox = () => screen.getByRole('searchbox', { name: EN.lists.search });
+  /** The banner of the search */
+  const banner = () => screen.queryByRole('status');
   const typeSearch = (text: string) => fireEvent.input(searchBox(), { target: { value: text } });
   const games = () => [
     ...collection(),
@@ -599,17 +601,59 @@ describe('Search in the lists', () => {
     expect(screen.queryByText(EN.lists.empty)).toBeNull();
   });
 
-  it('turns the drag and drop off while a search is typed, and back on once it is cleared', async () => {
+  it('turns the drag and drop off while a search is typed, says so, and back on once it is cleared', async () => {
     const { deps } = await renderPages([ListsPage], games(), ready);
+    expect(screen.getByText(EN.pages.lists.intro)).toBeTruthy();
     await typeSearch('game');
-    expect(screen.getByText(EN.lists.searchDragHint)).toBeTruthy();
+    expect(banner()?.textContent).toContain(EN.lists.searchDragOff);
     expect(Sortable.get(screen.getByRole('list', { name: OWNED }))).toBeFalsy();
     expect(Sortable.get(screen.getByRole('list', { name: WISHLIST }))).toBeFalsy();
     await typeSearch('');
     expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Hadès']);
-    expect(screen.getByText(EN.lists.dragHint)).toBeTruthy();
+    expect(banner()).toBeNull();
     dragInList(OWNED, 2, 0);
     await waitFor(() => expect(rankedIds(deps.games.all(), true)).toEqual([testId(3), testId(1), testId(2), testId(4)]));
+  });
+
+  it('counts the games found in both lists, finished ones included', async () => {
+    await renderPages([ListsPage], games(), ready);
+    await typeSearch('HADES');
+    expect(banner()?.textContent).toContain(EN.lists.matches(2, 'HADES'));
+    await typeSearch('  game 20 ');
+    expect(banner()?.textContent).toContain(EN.lists.matches(1, 'game 20'));
+  });
+
+  it('clears the search from the banner, or with Escape', async () => {
+    await renderPages([ListsPage], games(), ready);
+    await typeSearch('hades');
+    await fireEvent.click(within(banner()!).getByRole('button', { name: EN.lists.clearSearch }));
+    expect(searchBox()).toHaveProperty('value', '');
+    expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Hadès']);
+    expect(banner()).toBeNull();
+    await typeSearch('hades');
+    await fireEvent.keyDown(searchBox(), { key: 'Escape' });
+    expect(searchBox()).toHaveProperty('value', '');
+    expect(banner()).toBeNull();
+  });
+
+  it('offers to add the title searched when no game of either list matches', async () => {
+    await renderPages([ListsPage], games(), ready);
+    await typeSearch('Hades');
+    expect(within(banner()!).queryByRole('button', { name: EN.lists.addTitled('Hades') })).toBeNull();
+    await typeSearch(' Zelda ');
+    expect(banner()?.textContent).toContain(EN.lists.noGameMatches('Zelda'));
+    await fireEvent.click(within(banner()!).getByRole('button', { name: EN.lists.addTitled('Zelda') }));
+    const dialog = screen.getByRole('dialog', { name: EN.lists.addGame });
+    expect(within(dialog).getByRole('textbox', { name: /Title/ })).toHaveProperty('value', 'Zelda');
+  });
+
+  it('starts « Add a game » from the search, and points out at once a game already there', async () => {
+    await renderPages([ListsPage], games(), ready);
+    await typeSearch('hades ii');
+    await fireEvent.click(screen.getByRole('button', { name: EN.lists.addGame }));
+    const dialog = screen.getByRole('dialog', { name: EN.lists.addGame });
+    expect(within(dialog).getByRole('textbox', { name: /Title/ })).toHaveProperty('value', 'hades ii');
+    expect(within(dialog).getByText(EN.addGame.alreadyThere('Hades II'))).toBeTruthy();
   });
 });
 
