@@ -1,7 +1,7 @@
 # Environnement de développement — NextGame
 
-Ce guide dit comment installer, lancer et construire NextGame. Le déroulement des phases est
-décrit dans [docs/PRD/README.md](../PRD/README.md).
+Ce guide dit comment installer, lancer et construire NextGame. Le déroulement des plans est
+décrit dans [docs/PLANS/README.md](../PLANS/README.md).
 
 ## Prérequis
 

@@ -1,9 +1,10 @@
-# PRD — Phase 12 : Synchronisation entre machines
+# Plan 12 : Synchronisation entre machines
 
-> PRD validé par le propriétaire le 2026-12-22. La synchronisation, hors v1 jusque-là
-> ([project.md](../../REFERENCE/project.md#fonctionnalités-v1)), entre dans le périmètre du
-> projet avec cette phase ; `project.md` est mis à jour pendant la phase (voir « Critères
-> d'acceptation »).
+> Plan validé par le propriétaire le 2026-12-22 (sous le nom « PRD — Phase 12 »). Il livre les
+> exigences **SYN-01 à SYN-09** de
+> [PRODUCT.md](../../PRODUCT.md#syn--synchronisation-entre-deux-ordinateurs), en ⏳ jusqu'à la
+> fin du plan. La synchronisation, hors v1 jusque-là, entre dans le périmètre du projet avec ce
+> plan ; `PRODUCT.md` est mis à jour pendant le plan (voir « Critères d'acceptation »).
 
 ## Objectif
 
@@ -205,7 +206,7 @@ faudrait savoir champ par champ qui a vu quelle version).
 - **Interface** : section « Sync » de Settings (activer, dossier, nom de la machine, état de la
   dernière synchronisation, « Sync now », désactiver), choix de la première activation, bandeau,
   fenêtre des conflits.
-- **Documentation** : `project.md` (la synchronisation n'est plus hors v1), `data-safety.md`
+- **Documentation** : `PRODUCT.md` (exigences SYN passées à ✅), `data-safety.md`
   (fichiers, emplacements, ce qui ne voyage pas), `architecture.md` (nouveaux ports).
 
 ## Hors périmètre
@@ -222,7 +223,7 @@ faudrait savoir champ par champ qui a vu quelle version).
 
 ## Critères d'acceptation
 
-- [ ] `project.md`, `data-safety.md` et `architecture.md` décrivent la synchronisation : modes,
+- [ ] `PRODUCT.md` (SYN à ✅), `data-safety.md` et `architecture.md` décrivent la synchronisation : modes,
   fichiers et emplacements, ce qui ne voyage jamais, règles de fusion.
 - [ ] En mode local uniquement (par défaut), aucun fichier n'est écrit hors de `<appDataDir>`,
   le dossier n'est jamais lu, aucun bandeau ne s'affiche (tests).
@@ -281,3 +282,4 @@ faudrait savoir champ par champ qui a vu quelle version).
 
 | Date | Changement | Raison |
 |---|---|---|
+| 2026-12-22 | Documentation seulement : `project.md` est absorbé par [PRODUCT.md](../../PRODUCT.md) ; le critère d'acceptation et la section « Code » nomment `PRODUCT.md`. Le reste du plan ne change pas. | Restructuration de la documentation demandée par le propriétaire (exigences produit à part, phases renommées en plans), branche `docs/product-prd`. |

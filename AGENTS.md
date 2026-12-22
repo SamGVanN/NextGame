@@ -8,15 +8,17 @@ backlog de jeux vidéo. Elle remplace un classeur Excel. Projet personnel : simp
 
 ## À lire avant de travailler
 
-1. [docs/PRD/README.md](docs/PRD/README.md) : le plan, l'avancement des phases, le déroulement
-   d'une phase et les règles contre la dérive.
-2. [docs/REFERENCE/domain-model.md](docs/REFERENCE/domain-model.md) : **seule** description du
+1. [docs/PRODUCT.md](docs/PRODUCT.md) : ce que le produit fait et doit faire, exigence par
+   exigence (✅ livré, ⏳ prévu). **Seule** liste des fonctionnalités.
+2. [docs/PLANS/README.md](docs/PLANS/README.md) : quand un changement a besoin d'un plan,
+   l'avancement des plans, leur déroulement et les règles contre la dérive.
+3. [docs/REFERENCE/domain-model.md](docs/REFERENCE/domain-model.md) : **seule** description du
    modèle de données.
-3. [docs/REFERENCE/ranking-rules.md](docs/REFERENCE/ranking-rules.md) : le classement, cœur du
+4. [docs/REFERENCE/ranking-rules.md](docs/REFERENCE/ranking-rules.md) : le classement, cœur du
    projet.
-4. [docs/REFERENCE/architecture.md](docs/REFERENCE/architecture.md) : couches, exécution dans
+5. [docs/REFERENCE/architecture.md](docs/REFERENCE/architecture.md) : couches, exécution dans
    Tauri, plugins.
-5. Le `PRD.md` de la phase en cours et les `LOG.md` des phases précédentes.
+6. Le `PLAN.md` du plan en cours, s'il y en a un, et les `LOG.md` des plans précédents.
 
 Selon la tâche : [coding-standards.md](docs/REFERENCE/coding-standards.md),
 [git.md](docs/REFERENCE/git.md), [testing.md](docs/DEVELOPMENT/testing.md),
@@ -33,19 +35,23 @@ Selon la tâche : [coding-standards.md](docs/REFERENCE/coding-standards.md),
    `src/composition-root.ts` le fait).
 4. **Tout le code applicatif tourne dans la webview** : pas de module Node natif dans
    l'application (`better-sqlite3` est réservé aux tests).
-5. **Rester dans le périmètre du PRD de la phase.** Un changement de périmètre se note dans la
-   section prévue du PRD et doit être validé par le propriétaire du projet.
+5. **Rester dans le périmètre** : les exigences de [PRODUCT.md](docs/PRODUCT.md) et, pour un
+   plan, son `PLAN.md`. Une exigence ajoutée ou modifiée, comme un changement de périmètre d'un
+   plan (noté dans la section prévue du `PLAN.md`), est validée par le propriétaire du projet.
+   Tout changement de comportement du produit met `PRODUCT.md` à jour dans la même branche.
 6. **Les listes paramétrables (plateformes, sources, genres) ne se suppriment jamais** : elles
    s'archivent.
-7. **Ne rien affirmer qui n'a pas été vérifié** : un critère d'acceptation n'est coché qu'après
-   avoir exécuté la vérification ; les écarts vont dans le `LOG.md`.
-8. **Une phase se développe sur sa branche `phase/XX-nom`** et n'est fusionnée dans `main`
+7. **Ne rien affirmer qui n'a pas été vérifié** : un critère d'acceptation n'est coché, et une
+   exigence de `PRODUCT.md` ne passe à ✅, qu'après avoir exécuté la vérification ; les écarts
+   vont dans le `LOG.md`.
+8. **Un plan se développe sur sa branche `plan/XX-nom`** et n'est fusionné dans `main`
    qu'une fois sa définition de terminé atteinte : **tous** les critères d'acceptation de son
-   `PRD.md` sont cochés (voir [docs/PRD/README.md](docs/PRD/README.md#définition-de-terminé)).
-9. **Le `PRD.md` de la phase est tenu à jour** : chaque critère vérifié y est coché dès la
+   `PLAN.md` sont cochés et ses exigences sont à ✅ dans `PRODUCT.md` (voir
+   [docs/PLANS/README.md](docs/PLANS/README.md#définition-de-terminé)).
+9. **Le `PLAN.md` du plan est tenu à jour** : chaque critère vérifié y est coché dès la
    vérification, la preuve allant dans le `LOG.md`. À la fin de chaque session de travail,
-   même si la phase n'est pas finie, `PRD.md`, `LOG.md` et le tableau d'avancement sont mis à
-   jour et commités sur la branche de la phase.
+   même si le plan n'est pas fini, `PLAN.md`, `LOG.md` et le tableau d'avancement sont mis à
+   jour et commités sur la branche du plan.
 
 ## Skills
 

@@ -6,7 +6,7 @@ Donner deux images à chaque jeu : une bannière en paysage et une jaquette en p
 ajouter un jeu sans plateforme. Voir d'un coup d'œil ce qu'il reste à compléter (plateforme,
 source), et choisir la source dès le clic sur « Got it ».
 
-Origine : les Suites du [LOG de la phase 09](../phase-09-recette/LOG.md#suites), périmètre choisi
+Origine : les Suites du [LOG de la phase 09](../09-recette/LOG.md#suites), périmètre choisi
 par le propriétaire le 2026-12-14.
 
 ## Dépendances

@@ -106,7 +106,7 @@ de nouveau, après une nouvelle copie.
 
 `saveAll` (réordonnancement), `replaceAll` (import) et toute opération qui touche plusieurs
 lignes doivent être **atomiques**. Avec `tauri-plugin-sql`, l'atomicité doit être vérifiée par
-un test dès la phase 02 (voir le PRD 02) avant d'être considérée comme acquise.
+un test dès la phase 02 (voir le [plan 02](../PLANS/02-persistence/PLAN.md)) avant d'être considérée comme acquise.
 
 ## Clés d'API
 
