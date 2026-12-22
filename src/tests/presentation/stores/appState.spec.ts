@@ -20,6 +20,7 @@ describe('application state', () => {
     expect(state.games.lists?.owned.ranked).toHaveLength(3);
     expect(state.notifications.toasts).toEqual([]);
     expect(state.filters.isActive).toBe(false);
+    expect(state.rankingSort.isRankingOrder).toBe(true);
   });
 
   it('refuses to give the state to a component outside the application shell', () => {

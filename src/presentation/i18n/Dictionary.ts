@@ -6,6 +6,7 @@
  */
 
 import type { ReferenceListName } from '../../application/dependencies';
+import type { SortKey } from '../../application/dto/rankingSort.dto';
 import type { ConnectionTestResult } from '../../application/use-cases/testProviderConnection.useCase';
 import type { SameGameField } from '../../domain/errors/DuplicateGameError';
 import type { MetadataProviderId } from '../../domain/types/GameMetadata';
@@ -210,10 +211,23 @@ interface Dictionary {
       position: string;
       filteredPosition: string;
       title: string;
+      /** Owned or wish list */
+      list: string;
       manualRank: string;
       metascore: string;
       main: string;
       mainExtra: string;
+    };
+    /** The sort of the table by a column: a display sort, the ranking does not change */
+    sort: {
+      /** Each column as the notice names it: "Sorted by …" */
+      names: Record<SortKey, string>;
+      /** Above the table while it is not in ranking order */
+      notice: (column: string) => string;
+      /** Back to the ranking order */
+      back: string;
+      /** The games of the view without the value of the column, which come last */
+      missing: (count: number, column: string) => string;
     };
     showFinished: string;
     finishedTitle: string;

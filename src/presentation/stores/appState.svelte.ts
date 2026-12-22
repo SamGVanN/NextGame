@@ -16,6 +16,7 @@ import { createGamesStore, type GamesStore } from './games.svelte';
 import { createMetadataFill, type MetadataFill } from './metadataFill.svelte';
 import { createNotifications, type Notifications } from './notifications.svelte';
 import { createProviderSettingsStore, type ProviderSettingsStore } from './providerSettings.svelte';
+import { createRankingSortStore, type RankingSortStore } from './rankingSort.svelte';
 import { createReferenceListsStore, type ReferenceListsStore } from './referenceLists.svelte';
 
 /**
@@ -50,6 +51,8 @@ interface AppState {
   metadataFill: MetadataFill;
   referenceLists: ReferenceListsStore;
   filters: FiltersStore;
+  /** The column the ranking table is sorted by, for the session */
+  rankingSort: RankingSortStore;
   providerSettings: ProviderSettingsStore;
   backups: BackupsStore;
 }
@@ -83,6 +86,7 @@ function createAppState(app: StartedApplication, t: Dictionary, now: () => Date 
     metadataFill: createMetadataFill({ useCases, games, notifications, logger: app.logger, t }),
     referenceLists,
     filters,
+    rankingSort: createRankingSortStore({ useCases }),
     providerSettings: createProviderSettingsStore({ useCases, notifications, t }),
     backups: createBackupsStore({ useCases, files: app.files, notifications, t, reload, now }),
   };
