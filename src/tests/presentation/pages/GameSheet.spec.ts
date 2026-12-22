@@ -10,7 +10,7 @@ import { createMinutes } from '../../../domain/value-objects/Minutes';
 import { EN } from '../../../presentation/i18n/en';
 import { RAWG_HOME } from '../../../presentation/links';
 import ListsPage from '../../../presentation/pages/ListsPage.svelte';
-import { GENRE_RPG, PLATFORM_PC, SOURCE_STEAM } from '../../domain/gameFactory';
+import { GENRE_RPG, PLATFORM_PC, SOURCE_STEAM, rank } from '../../domain/gameFactory';
 import {
   GENRE_ARCHIVED,
   PLATFORM_ARCHIVED,
@@ -328,5 +328,35 @@ describe('Link to RAWG', () => {
     links.failNext(new Error('Could not open https://rawg.io/ in the browser: no browser'));
     await fireEvent.click(screen.getByRole('link', { name: 'RAWG' }));
     expect((await screen.findByRole('alert')).textContent).toContain('no browser');
+  });
+});
+
+describe('Title of another game', () => {
+  it('cannot be given to a game: the sheet says so and does not save', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.input(within(sheet).getByRole('textbox', { name: /Title/ }), { target: { value: 'GAME 11' } });
+    expect(within(sheet).getByText(EN.gameSheet.titleTaken('Game 11'))).toBeTruthy();
+    expect(within(sheet).getByRole<HTMLButtonElement>('button', { name: EN.common.save }).disabled).toBe(true);
+    expect(stored(deps, 1)).toMatchObject({ title: 'Game 1' });
+  });
+
+  it('is not the own title of the game, written another way', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.input(within(sheet).getByRole('textbox', { name: /Title/ }), { target: { value: 'GAME 1' } });
+    expect(within(sheet).queryByText(/already in your lists/)).toBeNull();
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(stored(deps, 1)).toMatchObject({ title: 'GAME 1' }));
+  });
+
+  it('leaves editable two games stored with the same title before the rule', async () => {
+    const twins = [storedGame(1, { title: 'Hades' }), storedGame(2, { title: 'hades', manualRank: rank(2) })];
+    const { deps } = await renderPages([ListsPage], twins, ready);
+    const sheet = await openSheet('hades');
+    expect(within(sheet).queryByText(/already in your lists/)).toBeNull();
+    await fireEvent.input(within(sheet).getByLabelText(EN.fields.notes), { target: { value: 'Duplicate' } });
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(stored(deps, 2)).toMatchObject({ notes: 'Duplicate' }));
   });
 });

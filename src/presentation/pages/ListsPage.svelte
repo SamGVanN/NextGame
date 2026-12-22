@@ -3,7 +3,8 @@
   The "Lists" page: owned games and wish list side by side, each in its order. Drag a game to
   change its rank; a click opens its sheet; "Add a game" starts the addition; "Got it" moves a
   wish-list game to the top of the owned games, with the source chosen in its menu. The lists of values have their own page, linked
-  from here.
+  from here. A search in the titles keeps only the matching games of both lists; the drag and
+  drop is off while it is typed.
 -->
 <script lang="ts">
   import type { Game } from '../../domain/entities/Game';
@@ -13,13 +14,18 @@
   import GameSheet from '$presentation/components/GameSheet.svelte';
   import PageHeader from '$presentation/components/PageHeader.svelte';
   import RawgCredit from '$presentation/components/RawgCredit.svelte';
+  import TextField from '$presentation/components/TextField.svelte';
   import type { GameFormValues } from '$presentation/forms/gameForm';
   import { t } from '$presentation/i18n/locale';
   import { getAppState } from '$presentation/stores/appState.svelte';
 
-  const { games, notifications, referenceLists } = getAppState();
+  const { games, notifications, referenceLists, useCases } = getAppState();
 
   let adding = $state(false);
+  /** Part of a title: only the games of both lists that have it are shown */
+  let search = $state('');
+  const searching = $derived(search.trim() !== '');
+  const shown = $derived(games.lists === null ? null : useCases.searchGameLists(games.lists, search));
   /** The sheet open: a stored game, or a new one with its fields */
   let sheet = $state.raw<{ gameId: string | null; initial: GameFormValues | null } | null>(null);
 
@@ -62,14 +68,27 @@
   </div>
 </div>
 
-{#if games.lists !== null}
-  <p class="mb-3 text-xs text-ink-muted">{t.lists.dragHint}</p>
+{#if shown !== null}
+  <div class="mb-3 flex items-end gap-4">
+    <div class="w-72">
+      <TextField label={t.lists.search} type="search" placeholder={t.lists.searchPlaceholder} bind:value={search} />
+    </div>
+    <p class="pb-2 text-xs text-ink-muted">{searching ? t.lists.searchDragHint : t.lists.dragHint}</p>
+  </div>
   <div class="flex gap-6">
-    <GameColumn title={t.gameLists.owned} group="owned" list={games.lists.owned} onmove={move} onopen={open} />
+    <GameColumn
+      title={t.gameLists.owned}
+      group="owned"
+      list={shown.owned}
+      complete={!searching}
+      onmove={move}
+      onopen={open}
+    />
     <GameColumn
       title={t.gameLists.wishlist}
       group="wishlist"
-      list={games.lists.wishlist}
+      list={shown.wishlist}
+      complete={!searching}
       onmove={move}
       onopen={open}
       onowned={(game, sourceId) => void markOwned(game, sourceId)}

@@ -5,7 +5,8 @@
  */
 
 import type { UseCaseDependencies } from './dependencies';
-import { filterGames } from './services/filterGames.service';
+import { filterGames, searchGameLists } from './services/filterGames.service';
+import { findSameTitle } from '../domain/services/duplicateGame.service';
 import { makeAddGame } from './use-cases/addGame.useCase';
 import { makeApplyMetadata } from './use-cases/applyMetadata.useCase';
 import { makeAddReferenceItem } from './use-cases/addReferenceItem.useCase';
@@ -43,8 +44,11 @@ function createUseCases(deps: UseCaseDependencies) {
     setStatus: makeSetStatus(deps),
     getRanking: makeGetRanking(deps),
     listGames: makeListGames(deps),
-    // Pure: filters the output of getRanking
+    // Pure: filters the output of getRanking, or of listGames by title
     filterGames,
+    searchGameLists,
+    // Pure: the game already in the library under a title, which addGame and updateGame refuse
+    findSameTitle,
     // Platforms, sources, genres: no deletion, entries are archived
     listReferenceItems: makeListReferenceItems(deps),
     addReferenceItem: makeAddReferenceItem(deps),

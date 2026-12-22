@@ -6,6 +6,7 @@
  */
 
 import { ProviderError } from '../../application/errors/ProviderError';
+import { DuplicateGameError } from '../../domain/errors/DuplicateGameError';
 import { NotFoundError } from '../../domain/errors/NotFoundError';
 import { ValidationError } from '../../domain/errors/ValidationError';
 import type { Dictionary, ErrorText } from '../i18n/Dictionary';
@@ -53,6 +54,10 @@ function describeError(error: unknown, t: Dictionary, refusal?: ErrorText): Desc
   const detail = originalMessage(error);
   if (error instanceof ProviderError) {
     return { ...t.errors.provider[error.kind](t.providers[error.provider]), detail, log: null };
+  }
+  // Expected: the message names the game already there and what to do
+  if (error instanceof DuplicateGameError) {
+    return { ...t.errors.duplicateGame(error.existingTitle), detail, log: 'info' };
   }
   if (error instanceof ValidationError) {
     return refusal === undefined
