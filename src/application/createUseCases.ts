@@ -13,6 +13,7 @@ import { makeAddReferenceItem } from './use-cases/addReferenceItem.useCase';
 import { makeArchiveReferenceItem, makeUnarchiveReferenceItem } from './use-cases/archiveReferenceItem.useCase';
 import { makeDeleteGame } from './use-cases/deleteGame.useCase';
 import { makeExportBackup } from './use-cases/exportBackup.useCase';
+import { makeFillMissingMetadata } from './use-cases/fillMissingMetadata.useCase';
 import { makeGetRanking } from './use-cases/getRanking.useCase';
 import { makeImportBackup } from './use-cases/importBackup.useCase';
 import { makeListAutoBackups } from './use-cases/listAutoBackups.useCase';
@@ -66,6 +67,8 @@ function createUseCases(deps: UseCaseDependencies) {
     searchMetadata: makeSearchMetadata(deps),
     searchIgdbMetadata: makeSearchIgdbMetadata(deps),
     applyMetadata: makeApplyMetadata(deps),
+    // Every game at once: empty fields only, from the result that designates the game
+    fillMissingMetadata: makeFillMissingMetadata(deps),
     // Access to the APIs
     getProviderSettings: makeGetProviderSettings(deps),
     saveProviderSettings: makeSaveProviderSettings(deps),

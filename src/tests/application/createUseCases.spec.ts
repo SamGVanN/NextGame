@@ -17,6 +17,7 @@ describe('createUseCases', () => {
       'archiveReferenceItem',
       'deleteGame',
       'exportBackup',
+      'fillMissingMetadata',
       'filterGames',
       'findSameGame',
       'getProviderSettings',

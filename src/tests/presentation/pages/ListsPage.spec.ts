@@ -1,12 +1,15 @@
 /*
  * Lists page: both lists in their order, drag and drop inside a list, the finished games apart,
- * and the addition of a game, searched on RAWG or entered by hand. On the real use cases over
+ * the addition of a game, searched on RAWG or entered by hand, and the filling of missing metadata
+ * with its queue of choices and its report. On the real use cases over
  * the in-memory storage.
  */
 
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import Sortable from 'sortablejs';
 import { describe, it, expect } from 'vitest';
+import { ProviderError } from '../../../application/errors/ProviderError';
+import { createMetascore } from '../../../domain/value-objects/Metascore';
 import { EN } from '../../../presentation/i18n/en';
 import ListsPage from '../../../presentation/pages/ListsPage.svelte';
 import { PLATFORM_PC, SOURCE_STEAM, rank } from '../../domain/gameFactory';
@@ -330,6 +333,213 @@ describe('Adding a game', () => {
     await fireEvent.click(screen.getByRole('button', { name: EN.lists.addGame }));
     expect(screen.getByRole<HTMLButtonElement>('button', { name: EN.addGame.search }).disabled).toBe(true);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: EN.addGame.byHand }).disabled).toBe(true);
+  });
+});
+
+describe('Fill missing metadata', () => {
+  const fillButton = () => screen.getByRole('button', { name: EN.fill.button });
+
+  /** Opens the menu of the filling and picks an API */
+  async function fillFrom(provider: 'RAWG' | 'IGDB'): Promise<void> {
+    await fireEvent.click(fillButton());
+    const menu = screen.getByRole('menu', { name: EN.fill.menu });
+    await fireEvent.click(within(menu).getByRole('menuitem', { name: EN.fill.fromProvider(provider) }));
+  }
+
+  const games = () => [
+    storedGame(1, { title: 'Hollow Knight' }),
+    storedGame(2, { title: 'DOOM' }),
+    storedGame(3, { title: 'Prey', owned: false }),
+  ];
+
+  it('offers RAWG and IGDB, and searches only the API chosen', async () => {
+    const { deps } = await renderPages([ListsPage], [storedGame(1, { title: 'Hollow Knight' })], ready);
+    await fireEvent.click(fillButton());
+    const menu = screen.getByRole('menu', { name: EN.fill.menu });
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent?.trim())).toEqual([
+      EN.fill.fromProvider('RAWG'),
+      EN.fill.fromProvider('IGDB'),
+    ]);
+    await fireEvent.click(within(menu).getByRole('menuitem', { name: EN.fill.fromProvider('IGDB') }));
+    await screen.findByRole('dialog', { name: EN.fill.reportTitle('IGDB') });
+    expect(deps.igdb.searches).toEqual(['Hollow Knight']);
+    expect(deps.rawg.searches).toEqual([]);
+  });
+
+  it('shows the progress and Stop while it searches, then the button again', async () => {
+    const { deps } = await renderPages([ListsPage], [storedGame(1, { title: 'Hollow Knight' })], ready);
+    let release: () => void = () => {};
+    const search = deps.rawg.search.bind(deps.rawg);
+    deps.rawg.search = async (title) => {
+      await new Promise<void>((resolve) => (release = resolve));
+      return search(title);
+    };
+    await fillFrom('RAWG');
+    await waitFor(() => expect(screen.getByRole('status').textContent?.trim()).toBe(EN.fill.progress('RAWG', 0, 1)));
+    await fireEvent.click(screen.getByRole('button', { name: EN.fill.stop }));
+    expect(screen.getByRole('button', { name: EN.fill.stopping })).toHaveProperty('disabled', true);
+    release();
+    await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
+    expect(fillButton()).toBeTruthy();
+  });
+
+  it('asks for each game with several results, by click or by key, then reports what is left', async () => {
+    const { deps } = await renderPages([ListsPage], games(), ready);
+    deps.rawg.willAnswerFor('Hollow Knight', [candidate(9767, 'Hollow Knight')]);
+    deps.rawg.willAnswerFor('DOOM', [candidate(1, 'DOOM', { releaseDate: '1993-12-10' }), candidate(2, 'DOOM')]);
+    deps.rawg.willAnswerFor('Prey', [candidate(3, 'Prey'), candidate(4, 'Prey')]);
+    await fillFrom('RAWG');
+
+    const queue = await screen.findByRole('dialog', { name: EN.fill.queueTitle('RAWG', 1, 2) }, { timeout: 3000 });
+    expect(queue.textContent).toContain(EN.fill.queueIntro('DOOM'));
+    await fireEvent.click(within(queue).getByRole('button', { name: EN.fill.chooseNumber(1, 'DOOM') }));
+    await screen.findByRole('dialog', { name: EN.fill.queueTitle('RAWG', 2, 2) });
+    await fireEvent.keyDown(window, { key: 's' });
+
+    const report = await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
+    expect(report.textContent).toContain(EN.fill.completed(2));
+    const toDo = within(report).getByRole('region', { name: EN.fill.toDoTitle(1) });
+    expect(toDo.textContent).toContain('Prey');
+    expect(toDo.textContent).toContain(EN.fill.reasons.skipped);
+    expect(deps.games.all().find((game) => game.id === testId(2))).toMatchObject({ rawgId: 1, releaseDate: '1993-12-10' });
+    expect(deps.games.all().find((game) => game.id === testId(3))?.rawgId).toBeNull();
+  });
+
+  it('chooses with the number keys', async () => {
+    const { deps } = await renderPages([ListsPage], [storedGame(2, { title: 'DOOM' })], ready);
+    deps.rawg.willAnswer([candidate(1, 'DOOM'), candidate(2, 'DOOM')]);
+    await fillFrom('RAWG');
+    await screen.findByRole('dialog', { name: EN.fill.queueTitle('RAWG', 1, 1) });
+    await fireEvent.keyDown(window, { key: '9' });
+    await fireEvent.keyDown(window, { key: '2', ctrlKey: true });
+    expect(screen.getByRole('dialog', { name: EN.fill.queueTitle('RAWG', 1, 1) })).toBeTruthy();
+    await fireEvent.keyDown(window, { key: '2' });
+    await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
+    expect(deps.games.all()[0]?.rawgId).toBe(2);
+  });
+
+  it('leaves the rest of the queue to do when its window is closed', async () => {
+    const { deps } = await renderPages([ListsPage], games(), ready);
+    deps.rawg.willAnswer([candidate(1, 'Other'), candidate(2, 'Another')]);
+    await fillFrom('RAWG');
+    const queue = await screen.findByRole('dialog', { name: EN.fill.queueTitle('RAWG', 1, 3) }, { timeout: 3000 });
+    await fireEvent.click(within(queue).getByRole('button', { name: EN.common.close }));
+    const report = await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
+    expect(within(report).getByRole('region', { name: EN.fill.toDoTitle(3) }).textContent).toContain(
+      EN.fill.reasons.not_reviewed
+    );
+  });
+
+  it('opens the sheet of a game from the report, and shows the report again when the sheet closes', async () => {
+    const { deps } = await renderPages([ListsPage], [storedGame(1, { title: 'Hollow Knight' })], ready);
+    deps.rawg.willAnswer([]);
+    await fillFrom('RAWG');
+    const report = await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
+    expect(report.textContent).toContain(EN.fill.reasons.no_result('RAWG'));
+
+    await fireEvent.click(within(report).getByRole('button', { name: EN.fill.openGame('Hollow Knight') }));
+    const sheet = await screen.findByRole('dialog', { name: 'Hollow Knight' });
+    expect(screen.queryByRole('dialog', { name: EN.fill.reportTitle('RAWG') })).toBeNull();
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.cancel }));
+
+    const again = await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
+    await fireEvent.click(within(again).getAllByRole('button', { name: EN.common.close }).at(-1)!);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: EN.fill.reportTitle('RAWG') })).toBeNull());
+  });
+
+  it('reports a known id missing from the results, the failures with what to do, and the games unchanged', async () => {
+    const { deps } = await renderPages(
+      [ListsPage],
+      [
+        storedGame(1, { title: 'Known id', rawgId: 99 }),
+        storedGame(2, { title: 'Odd answer' }),
+        storedGame(3, { title: 'Nothing new', rawgId: 3 }),
+        storedGame(4, { title: 'Also nothing new', rawgId: 4 }),
+      ],
+      ready
+    );
+    deps.rawg.willAnswerFor('Known id', [candidate(1, 'Known id')]);
+    deps.rawg.willAnswerFor('Odd answer', new ProviderError('rawg', 'unexpected_response', 'odd'));
+    deps.rawg.willAnswerFor('Nothing new', [candidate(3, 'Nothing new', { bannerUrl: null, metascore: null, releaseDate: null })]);
+    deps.rawg.willAnswerFor('Also nothing new', [candidate(4, 'Also nothing new', { bannerUrl: null, metascore: null, releaseDate: null })]);
+    await fillFrom('RAWG');
+    const report = await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
+
+    expect(report.textContent).toContain(EN.fill.completed(0));
+    expect(report.textContent).toContain(EN.fill.unchanged(2));
+    expect(within(report).getByRole('region', { name: EN.fill.toDoTitle(1) }).textContent).toContain(
+      EN.fill.reasons.id_not_found('RAWG')
+    );
+    const failed = within(report).getByRole('region', { name: EN.fill.failedTitle(1) });
+    expect(failed.textContent).toContain(EN.errors.provider.unexpected_response('RAWG').message);
+    expect(EN.fill.completed(1)).toBe('1 game completed.');
+    expect(EN.fill.unchanged(1)).toBe('1 game found with nothing new to add.');
+  });
+
+  it('works while a search is typed, and the filtered lists show what was filled', async () => {
+    const { deps } = await renderPages(
+      [ListsPage],
+      [storedGame(1, { title: 'Hollow Knight', manualRank: rank(1) }), storedGame(2, { title: 'Hades', manualRank: rank(2) })],
+      ready
+    );
+    deps.rawg.willAnswerFor('Hollow Knight', [candidate(9767, 'Hollow Knight')]);
+    deps.rawg.willAnswerFor('Hades', [candidate(3498, 'Hades')]);
+    await fireEvent.input(screen.getByRole('searchbox', { name: EN.lists.search }), { target: { value: 'hollow' } });
+    expect(cardTitles(OWNED)).toEqual(['Hollow Knight']);
+    const cover = () => within(screen.getByRole('button', { name: EN.lists.open('Hollow Knight') })).getByRole('img');
+    expect(cover().getAttribute('src')).toBeNull();
+
+    await fillFrom('RAWG');
+    const report = await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
+    // Every game is filled, not only the ones the search shows
+    expect(report.textContent).toContain(EN.fill.completed(2));
+    await fireEvent.click(within(report).getAllByRole('button', { name: EN.common.close }).at(-1)!);
+
+    expect(screen.getByRole<HTMLInputElement>('searchbox', { name: EN.lists.search }).value).toBe('hollow');
+    expect(cardTitles(OWNED)).toEqual(['Hollow Knight']);
+    await waitFor(() => expect(cover().getAttribute('src')).toBe('https://media.rawg.io/9767.jpg'));
+  });
+
+  it('greys out a result that is another game of the library, and reports the games it leaves to do', async () => {
+    const complete = { bannerUrl: 'b.jpg', releaseDate: '2006-07-11', metascore: createMetascore(80) };
+    const { deps } = await renderPages(
+      [ListsPage],
+      [
+        storedGame(1, { title: 'Prey' }),
+        storedGame(2, { title: 'Prey 2006', rawgId: 2006, ...complete }),
+        storedGame(3, { title: 'Prey 2006 again' }),
+        storedGame(4, { title: 'Quake' }),
+        storedGame(5, { title: 'Quake 1996', rawgId: 1996, ...complete }),
+      ],
+      ready
+    );
+    deps.rawg.willAnswerFor('Prey', [candidate(2006, 'Prey'), candidate(2017, 'Prey')]);
+    deps.rawg.willAnswerFor('Prey 2006 again', [candidate(2006, 'Prey 2006 again')]);
+    deps.rawg.willAnswerFor('Quake', [candidate(1996, 'Quake'), candidate(1996, 'QUAKE')]);
+    await fillFrom('RAWG');
+
+    const queue = await screen.findByRole('dialog', { name: EN.fill.queueTitle('RAWG', 1, 1) }, { timeout: 3000 });
+    expect(queue.textContent).toContain(EN.fill.takenBy('Prey 2006'));
+    expect(within(queue).getByRole('button', { name: EN.fill.chooseNumber(1, 'Prey') })).toHaveProperty('disabled', true);
+    await fireEvent.keyDown(window, { key: '1' });
+    expect(screen.getByRole('dialog', { name: EN.fill.queueTitle('RAWG', 1, 1) })).toBeTruthy();
+    await fireEvent.click(within(queue).getByRole('button', { name: EN.fill.chooseNumber(2, 'Prey') }));
+
+    const report = await screen.findByRole('dialog', { name: EN.fill.reportTitle('RAWG') }, { timeout: 3000 });
+    expect(report.textContent).toContain(EN.fill.completed(1));
+    const toDo = within(report).getByRole('region', { name: EN.fill.toDoTitle(2) });
+    expect(toDo.textContent).toContain(EN.fill.reasons.in_library('RAWG', 'Prey 2006'));
+    expect(toDo.textContent).toContain(EN.fill.reasons.all_in_library('RAWG'));
+    expect(within(report).queryByRole('region', { name: EN.fill.failedTitle(1) })).toBeNull();
+    expect(deps.games.all().find((game) => game.id === testId(1))?.rawgId).toBe(2017);
+    expect(deps.games.all().filter((game) => game.rawgId === 2006)).toHaveLength(1);
+  });
+
+  it('says so when every game already has what the API can fill', async () => {
+    await renderPages([ListsPage], [], ready);
+    await fillFrom('IGDB');
+    await screen.findByText(EN.fill.nothingToFill('IGDB'));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 

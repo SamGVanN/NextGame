@@ -46,9 +46,13 @@ const providerSettingsSchema = z.strictObject({
 
 const testProviderConnectionSchema = z.strictObject({ provider: z.enum(['rawg', 'igdb']) });
 
+/** Fills the empty fields of every game from one API */
+const fillMissingMetadataSchema = z.strictObject({ provider: z.enum(['rawg', 'igdb']) });
+
 export {
   METADATA_FIELDS,
   applyMetadataSchema,
+  fillMissingMetadataSchema,
   metadataCandidateSchema,
   providerSettingsSchema,
   searchByTitleSchema,

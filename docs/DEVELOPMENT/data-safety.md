@@ -75,6 +75,10 @@ Les sauvegardes contiennent des données personnelles : elles ne sont jamais com
 Créées avant :
 
 - chaque import ou restauration ;
+- chaque remplissage en masse des métadonnées (« Fill missing metadata », phase 11), quand au
+  moins un jeu a un champ à remplir. Si la sauvegarde échoue, rien n'est recherché ni modifié.
+  Le traitement enregistre ensuite les jeux un par un, sans transaction d'ensemble : il ne fait
+  que remplir des champs vides, et un arrêt en cours de route laisse chaque jeu entier ;
 - chaque application de migration de schéma : copie de `nextgame.db` faite côté Rust,
   avant que le plugin SQL n'ouvre la base.
 

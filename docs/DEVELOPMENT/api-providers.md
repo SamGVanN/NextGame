@@ -92,6 +92,22 @@ et casserait à chacun de ses changements. Les durées se saisissent donc à la 
 le site non plus (décision du 2026-12-13, phase 07) : il refuse d'être affiché dans l'application
 (`x-frame-options: deny`), et ce lien n'était qu'une option.
 
+## Remplissage en masse
+
+« Fill missing metadata » (page Lists, phase 11) réutilise la recherche, sans autre appel : une
+recherche par jeu qui a un champ vide à remplir, sur l'API choisie, un jeu après l'autre avec une
+pause de 250 ms entre deux recherches (`PAUSE_BETWEEN_SEARCHES_MS`, pour la limite d'IGDB). Le
+choix du résultat et les champs remplis suivent
+[domain-model.md](../REFERENCE/domain-model.md#remplissage-en-masse).
+
+- Clé absente ou refusée, API injoignable : le traitement s'arrête et l'erreur s'affiche ; les
+  jeux déjà complétés le restent.
+- Réponse inattendue pour un jeu : ce jeu est en échec dans le bilan (déjà journalisé par le
+  fournisseur), le traitement continue. Une valeur refusée par le domaine est journalisée en
+  erreur par l'interface, et le traitement continue.
+- Les résultats des jeux à choisir restent en mémoire jusqu'à la fin de la file de choix : un
+  choix s'applique sans rappeler l'API.
+
 ## Cache
 
 Pas de table de cache séparée : les valeurs récupérées sont enregistrées **sur le jeu**, ce qui

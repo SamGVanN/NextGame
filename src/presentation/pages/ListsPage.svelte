@@ -2,16 +2,22 @@
   ListsPage
   The "Lists" page: owned games and wish list side by side, each in its order. Drag a game to
   change its rank; a click opens its sheet; "Add a game" starts the addition; "Got it" moves a
-  wish-list game to the top of the owned games, with the source chosen in its menu. The lists of values have their own page, linked
+  wish-list game to the top of the owned games, with the source chosen in its menu. "Fill missing
+  metadata" fills the empty fields of every game from RAWG or IGDB, asks for the games with
+  several results, then shows what is left to do. The lists of values have their own page, linked
   from here. A search in the titles keeps only the matching games of both lists; the drag and
   drop is off while it is typed.
 -->
 <script lang="ts">
   import type { Game } from '../../domain/entities/Game';
+  import type { MetadataProviderId } from '../../domain/types/GameMetadata';
   import AddGameDialog from '$presentation/components/AddGameDialog.svelte';
+  import FillChoiceDialog from '$presentation/components/FillChoiceDialog.svelte';
+  import FillSummaryDialog from '$presentation/components/FillSummaryDialog.svelte';
   import Button from '$presentation/components/Button.svelte';
   import GameColumn from '$presentation/components/GameColumn.svelte';
   import GameSheet from '$presentation/components/GameSheet.svelte';
+  import MenuButton from '$presentation/components/MenuButton.svelte';
   import PageHeader from '$presentation/components/PageHeader.svelte';
   import RawgCredit from '$presentation/components/RawgCredit.svelte';
   import TextField from '$presentation/components/TextField.svelte';
@@ -19,7 +25,12 @@
   import { t } from '$presentation/i18n/locale';
   import { getAppState } from '$presentation/stores/appState.svelte';
 
-  const { games, notifications, referenceLists, useCases } = getAppState();
+  const { games, metadataFill, notifications, referenceLists, useCases } = getAppState();
+
+  const FILL_ITEMS: { value: MetadataProviderId; label: string }[] = [
+    { value: 'rawg', label: t.fill.fromProvider(t.providers.rawg) },
+    { value: 'igdb', label: t.fill.fromProvider(t.providers.igdb) },
+  ];
 
   let adding = $state(false);
   /** Part of a title: only the games of both lists that have it are shown */
@@ -64,6 +75,24 @@
     >
       {t.lists.manageValues}
     </a>
+    {#if metadataFill.running !== null}
+      <p class="text-sm text-ink-muted" role="status">
+        {metadataFill.progress === null
+          ? t.fill.starting(t.providers[metadataFill.running])
+          : t.fill.progress(t.providers[metadataFill.running], metadataFill.progress.done, metadataFill.progress.total)}
+      </p>
+      <Button disabled={metadataFill.stopping} onclick={() => metadataFill.stop()}>
+        {metadataFill.stopping ? t.fill.stopping : t.fill.stop}
+      </Button>
+    {:else}
+      <MenuButton
+        label={t.fill.button}
+        menuLabel={t.fill.menu}
+        items={FILL_ITEMS}
+        disabled={games.lists === null || metadataFill.queue !== null}
+        onchoose={(provider) => void metadataFill.start(provider)}
+      />
+    {/if}
     <Button variant="primary" onclick={() => (adding = true)}>{t.lists.addGame}</Button>
   </div>
 </div>
@@ -111,4 +140,15 @@
   {#key sheet}
     <GameSheet gameId={sheet.gameId} initial={sheet.initial} onclose={() => (sheet = null)} />
   {/key}
+{/if}
+{#if metadataFill.queue !== null}
+  <FillChoiceDialog fill={metadataFill} queue={metadataFill.queue} />
+{/if}
+<!-- Hidden while a sheet opened from it is shown, then back until the user closes it -->
+{#if metadataFill.summary !== null && sheet === null}
+  <FillSummaryDialog
+    summary={metadataFill.summary}
+    onopen={(gameId) => (sheet = { gameId, initial: null })}
+    onclose={() => metadataFill.closeSummary()}
+  />
 {/if}
