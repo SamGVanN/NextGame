@@ -167,7 +167,7 @@ Plan : [12 — Synchronisation](./PLANS/12-sync/PLAN.md).
 
 | ID | Exigence | Statut |
 |---|---|---|
-| APP-01 | NextGame est une application de bureau. Chaque version publiée a ses installeurs Windows, Linux et macOS ; Windows est la plateforme utilisée et vérifiée. | ✅ |
+| APP-01 | NextGame est une application de bureau. Chaque version publiée a ses installeurs Windows, Linux et macOS ; Windows est la plateforme utilisée et vérifiée, et Linux avec l'AppImage (vérifié par le propriétaire sous Fedora 45 avec Wayland, le 2026-12-23, avec la 0.2.1 qui a le code de la 0.3.0). | ✅ |
 | APP-02 | Trois pages principales : Lists (à l'ouverture), Ranking, Settings. | ✅ |
 | APP-03 | Le résultat d'une action (ajout, enregistrement, suppression, import, restauration…) est confirmé par un message ; un message d'erreur dit toujours quoi faire. | ✅ |
 | APP-04 | Si la bibliothèque ne peut pas s'ouvrir au démarrage, l'application le dit, donne la cause et rappelle où sont les sauvegardes. | ✅ |

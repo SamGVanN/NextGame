@@ -136,8 +136,11 @@ brouillon signée (v0.2.1, installée par le propriétaire depuis GitHub). Seule
   GitHub (0.2.1 installée depuis le brouillon → 0.3.0 publiée) le vérifiera : le noter ici.
 - Tant qu'aucune release n'est publiée, l'échec de la recherche conseille de vérifier la
   connexion internet, ce qui ne s'applique pas à ce cas ; il disparaît avec la v0.3.0.
-- Linux et macOS : les artefacts signés sont produits et listés dans `latest.json`, mais la
-  mise à jour n'y est pas essayée (seul Windows est vérifié, APP-01).
+- Linux : le propriétaire a installé l'AppImage 0.2.1 du brouillon sous Fedora 45 (Wayland),
+  importée avec GearLever, le 2026-12-23 : l'application marche sans réglage particulier
+  (APP-01). La mise à jour 0.2.1 → 0.3.0 de cette AppImage se vérifie avec la publication de la
+  0.3.0, comme sous Windows : le noter ici. macOS, `.deb` et `.rpm` : artefacts signés produits
+  et listés dans `latest.json`, mise à jour non essayée.
 - Une installation faite avec le `.msi` puis mise à jour par l'installateur NSIS pourrait
   laisser deux entrées dans la liste des programmes de Windows (risque du plan). Non vérifié :
   l'essai de bout en bout partait d'une installation NSIS (une seule entrée après la mise à
