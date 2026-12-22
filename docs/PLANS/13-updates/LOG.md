@@ -51,9 +51,9 @@ clé de signature et à faire les essais réels.
   `src-tauri/tauri.updater.conf.json` : voir « Changements de périmètre » du PLAN.md.
 - `CHANGELOG.md`, la règle 10 d'`AGENTS.md` et les skills `update-changelog` et
   `prepare-release` : demandés par le propriétaire pendant le plan (même section).
-- La clé publique (`plugins.updater.pubkey`) est **vide** dans `tauri.conf.json` tant que le
-  propriétaire n'a pas créé la clé : la recherche marche, mais toute installation serait
-  refusée, et le workflow refuse de construire une release.
+- Clé de signature créée par le propriétaire le 2026-12-22 (`npx tauri signer generate`) ; sa
+  clé publique, d'identifiant minisign `5A49D22FB21460AF`, est dans `tauri.conf.json`, et son
+  format est vérifié par `tauri-config.spec.ts`.
 - Les notifications ont deux nouveautés pour l'interface des mises à jour : un message qui mène
   à une page de l'application (il reste jusqu'à ce qu'on le ferme ou le suive), et
   `report`/`show` pour afficher dans la page une erreur décrite et journalisée une seule fois.
@@ -77,14 +77,12 @@ clé de signature et à faire les essais réels.
 
 ## Reste à faire
 
-1. Le propriétaire crée la clé (development.md, « Clé de signature des mises à jour »), met la
-   clé privée et son mot de passe dans les secrets GitHub, et donne la clé publique.
-2. Clé publique dans `tauri.conf.json`, et un test qui vérifie que c'est une clé minisign.
-3. Essais réels : workflow sans secret, release brouillon, mise à jour de bout en bout en local
+1. Le propriétaire met la clé privée et son mot de passe dans les secrets GitHub.
+2. Essais réels : workflow sans secret, release brouillon, mise à jour de bout en bout en local
    sous Windows, signature refusée.
-4. APP-08 à APP-10 à ✅, LOG complet, tableau d'avancement à ✅, fusion avec l'accord du
+3. APP-08 à APP-10 à ✅, LOG complet, tableau d'avancement à ✅, fusion avec l'accord du
    propriétaire.
-5. Puis la v0.3.0 avec le skill `prepare-release` ; la branche `chore/release-0.3.0` est
+4. Puis la v0.3.0 avec le skill `prepare-release` ; la branche `chore/release-0.3.0` est
    remplacée par ce travail et peut être supprimée.
 
 ## Suites

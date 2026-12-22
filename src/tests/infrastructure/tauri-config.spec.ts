@@ -161,6 +161,15 @@ describe('capabilities', () => {
 describe('updates from the GitHub releases (plan 13)', () => {
   const updater = CONFIG.plugins.updater;
 
+  it('checks the installers with the public key of NextGame, never a private one', () => {
+    // The content of nextgame.key.pub (development.md, "Clé de signature des mises à jour"): base64
+    // of a minisign public key, whose private key is only in the secrets of the repository
+    const key = Buffer.from(updater.pubkey, 'base64').toString('utf8').split('\n');
+    expect(key[0]).toBe('untrusted comment: minisign public key: 5A49D22FB21460AF');
+    expect(Buffer.from(key[1]!, 'base64')).toHaveLength(42);
+    expect(key[1]!.startsWith('RW')).toBe(true);
+  });
+
   it('reads latest.json from the latest published release only', () => {
     // GitHub serves releases/latest from the latest release that is neither a draft nor a prerelease
     expect(updater.endpoints).toEqual([`${RELEASES_PAGE}/latest/download/latest.json`]);
