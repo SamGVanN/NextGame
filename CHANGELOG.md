@@ -93,6 +93,7 @@ question : **à quoi jouer ensuite ?** Tout reste sur votre ordinateur, sans com
 
 ### À savoir
 
-- Windows est la plateforme utilisée et vérifiée ; les versions macOS et Linux sont fournies
-  sans être vérifiées.
+- NextGame est vérifié sous Windows (installateur `-setup.exe`) et sous Linux avec l'AppImage
+  (Fedora 45, Wayland, sans réglage particulier). Les paquets `.deb` et `.rpm` et les versions
+  macOS sont fournis sans être vérifiés.
 - L'interface est en anglais.
