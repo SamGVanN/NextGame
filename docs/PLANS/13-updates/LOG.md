@@ -33,9 +33,20 @@ mauvaise signature sont vérifiés en local sous Windows. Il reste les essais su
 - [x] Démarrage — vérifié par `AppRoot.spec.ts` : sans la case, aucun appel ; avec la case et
       une version disponible, un message qui mène à Settings ; avec une recherche qui ne répond
       jamais, la bibliothèque s'affiche quand même.
-- [ ] Workflow sans secret — vérifié en lisant `release.yml` (étape « Signature des mises à jour
-      configurée » du job *Vérifier*) ; **pas encore exécuté** sans secret.
-- [ ] Release brouillon avec `latest.json` et `.sig` — pas encore : attend la clé de signature.
+- [x] Workflow sans secret — critère modifié avec l'accord du propriétaire (voir « Changements
+      de périmètre » du PLAN.md). L'étape « Signature des mises à jour configurée », extraite de
+      `release.yml` et exécutée en local le 2026-12-22 : les deux secrets vides, ou seul le mot
+      de passe vide → message `::error::Secrets … manquants : voir development.md…` et code 1.
+      Avec les secrets : job *Vérifier* réussi sur GitHub (run 51190747128).
+- [x] Release brouillon — run [51190747128](https://github.com/SamGVanN/NextGame/actions/runs/51190747128)
+      du 2026-12-22, lancé à la main sur la branche d'essai `chore/release-0.2.1` (version
+      0.2.1, jamais fusionnée) : les 5 jobs réussissent ; la release `v0.2.1` est en brouillon,
+      pas en préversion. Elle contient `latest.json` et un `.sig` pour chaque artefact de mise à
+      jour : `-setup.exe`, `.msi`, `.deb`, `.rpm`, `.AppImage` et les deux `.app.tar.gz` macOS
+      (les `.dmg` n'en ont pas : macOS se met à jour par le `.app.tar.gz`). `latest.json` annonce
+      0.2.1 pour 11 plateformes, chaque signature portant `version:0.2.1` ; `windows-x86_64`
+      pointe vers le `-setup.exe` (`updaterJsonPreferNsis`). Les notes de la release sont la
+      section `## v0.2.1` de `CHANGELOG.md`, suivies du tableau des installateurs.
 - [x] Mise à jour de bout en bout sous Windows — essai du propriétaire le 2026-12-22, sur sa
       vraie installation (NSIS, par utilisateur, 0.2.0 avec sa bibliothèque ; dossier de
       données copié à part avant l'essai) :
@@ -99,8 +110,7 @@ mauvaise signature sont vérifiés en local sous Windows. Il reste les essais su
 
 1. ~~Secrets GitHub~~ : `TAURI_SIGNING_PRIVATE_KEY` et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
    ajoutés par le propriétaire le 2026-12-22 (`gh secret list`).
-2. Essais réels restants : workflow sans secret, release brouillon (`latest.json`, `.sig`,
-   notes tirées de `CHANGELOG.md`).
+2. ~~Essais sur GitHub~~ : faits le 2026-12-22 (voir les critères).
 3. APP-08 à APP-10 à ✅, LOG complet, tableau d'avancement à ✅, fusion avec l'accord du
    propriétaire.
 4. Puis la v0.3.0 avec le skill `prepare-release` ; la branche `chore/release-0.3.0` est
@@ -108,6 +118,12 @@ mauvaise signature sont vérifiés en local sous Windows. Il reste les essais su
 
 ## Suites
 
+- Dans `latest.json`, les URL des installateurs sont celles de l'API GitHub
+  (`https://api.github.com/repos/SamGVanN/NextGame/releases/assets/<id>`), pas
+  `releases/download/…` : c'est ce qu'écrit tauri-action. Le plugin les télécharge avec
+  `Accept: application/octet-stream` (source de `tauri-plugin-updater` 2.14.1), ce que l'API
+  demande pour renvoyer le fichier. Non encore vu en vrai : la première mise à jour depuis
+  GitHub (0.2.1 installée depuis le brouillon → 0.3.0 publiée) le vérifiera.
 - Une installation faite avec le `.msi` puis mise à jour par l'installateur NSIS pourrait
   laisser deux entrées dans la liste des programmes de Windows (risque du plan). Non vérifié :
   l'essai de bout en bout partait d'une installation NSIS (une seule entrée après la mise à

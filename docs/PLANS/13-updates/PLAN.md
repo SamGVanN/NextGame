@@ -161,9 +161,10 @@ Warning ou Error.
       neuve) et chacun des trois résultats ; vérifié par tests de composants.
 - [x] La case décochée, aucun appel au plugin au démarrage ; cochée, un appel, sans retarder
       l'ouverture ; vérifié par test.
-- [ ] Le workflow s'arrête avec un message si un secret de signature manque ; vérifié en lisant
-      le workflow et par une exécution sans secret.
-- [ ] Une release brouillon produite par le workflow contient `latest.json`, une signature
+- [x] Le workflow s'arrête avec un message si un secret de signature manque ; vérifié en lisant
+      le workflow et en exécutant en local son étape de vérification sans secret, et par une
+      exécution sur GitHub avec les secrets.
+- [x] Une release brouillon produite par le workflow contient `latest.json`, une signature
       `.sig` par installateur, et ses notes viennent de `CHANGELOG.md` ; vérifié sur GitHub.
 - [x] Mise à jour de bout en bout sous Windows : une version installée trouve une version plus
       récente servie par un `latest.json` local (point d'accès de test), l'installe après la
@@ -194,3 +195,4 @@ Warning ou Error.
 | 2026-12-22 | `requireSignedVersion: true` dans la configuration du plugin : une signature doit nommer la version annoncée par `latest.json`. | Empêche de forcer une ancienne version signée (retour en arrière). Possible dès la première version publiée : la CLI 2.13.0 du projet enregistre la version dans la signature (depuis la 2.12.0). Précise APP-10, sans changer l'exigence. |
 | 2026-12-22 | `createUpdaterArtifacts` passe dans `src-tauri/tauri.updater.conf.json`, ajouté par le workflow seul, au lieu de `tauri.conf.json`. | Un build local n'a pas besoin de la clé privée. |
 | 2026-12-22 | Le `CHANGELOG.md` entre dans le projet avec ce plan, avec une règle d'`AGENTS.md` et un skill pour le tenir à jour à chaque changement visible ; un skill prépare une version (version, `CHANGELOG.md`). | Demandé par le propriétaire le 2026-12-22 : le workflow lit les notes de version dans `CHANGELOG.md`, qui doit donc être tenu à jour. |
+| 2026-12-22 | Le critère « le workflow s'arrête si un secret manque » se vérifie en exécutant en local l'étape du workflow sans secret, et non par une exécution sur GitHub sans secret. | Validé par le propriétaire le 2026-12-22 : l'essai sur GitHub obligerait à retirer un secret puis à le remettre. |
