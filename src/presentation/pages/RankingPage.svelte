@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
   import type { Game } from '../../domain/entities/Game';
+  import Banner from '$presentation/components/Banner.svelte';
   import Button from '$presentation/components/Button.svelte';
   import Checkbox from '$presentation/components/Checkbox.svelte';
   import GameSheet from '$presentation/components/GameSheet.svelte';
@@ -47,18 +48,15 @@
 
 {#if view !== null && sorted !== null && games.ranking !== null}
   {#if !rankingSort.isRankingOrder}
-    <div
-      role="status"
-      class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-card border border-accent/30 bg-accent-soft px-4 py-2.5"
-    >
-      <div class="flex flex-col gap-0.5 text-sm">
-        <span class="font-semibold text-accent-strong">{t.ranking.sort.notice(sortName)}</span>
-        {#if missing > 0}
-          <span class="text-xs text-ink-muted">{t.ranking.sort.missing(missing, sortName)}</span>
-        {/if}
-      </div>
-      <Button onclick={() => rankingSort.reset()}><span aria-hidden="true">↺</span>{t.ranking.sort.back}</Button>
-    </div>
+    <Banner>
+      <span class="font-semibold text-accent-strong">{t.ranking.sort.notice(sortName)}</span>
+      {#if missing > 0}
+        <span class="text-xs text-ink-muted">{t.ranking.sort.missing(missing, sortName)}</span>
+      {/if}
+      {#snippet actions()}
+        <Button onclick={() => rankingSort.reset()}><span aria-hidden="true">↺</span>{t.ranking.sort.back}</Button>
+      {/snippet}
+    </Banner>
   {/if}
   <p class="mb-2 text-xs text-ink-muted">{t.ranking.count(view.ranked.length, games.ranking.ranked.length)}</p>
   {#if games.ranking.ranked.length === 0}
