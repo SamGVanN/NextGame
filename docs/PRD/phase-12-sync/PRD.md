@@ -2,8 +2,9 @@
 
 > **Brouillon, non validé.** La synchronisation est hors v1
 > ([project.md](../../REFERENCE/project.md#fonctionnalités-v1)) : cette phase est un changement
-> de périmètre du projet. Elle ne démarre qu'une fois ce PRD relu et validé par le propriétaire,
-> et les questions ouvertes tranchées. Le PRD est figé à ce moment-là.
+> de périmètre du projet. Ses questions ont toutes été tranchées par le propriétaire le
+> 2026-12-22 ; elle ne démarre qu'une fois ce PRD relu et validé dans son ensemble. Le PRD est
+> figé à ce moment-là.
 
 ## Objectif
 
@@ -28,7 +29,10 @@ Origine : discussion du 2026-12-22 avec le propriétaire. Ses choix :
 6. synchronisation automatique, bandeau non bloquant en cas de problème ou de conflit ;
 7. première activation sur une machine qui a déjà des jeux : « Remplacer » ou « Fusionner » ;
 8. versions différentes : l'ancienne affiche « mets à jour » ; la nouvelle ne compare que les
-   champs connus des deux formats.
+   champs connus des deux formats ;
+9. deux machines au plus ;
+10. conflits : « Combine » pour un doublon, « Keep all » pour trancher d'un coup ; écriture
+    regroupée sur 5 secondes.
 
 ## Dépendances
 
@@ -120,7 +124,22 @@ Règles de fusion, pour les jeux et pour les plateformes, sources et genres :
 ### Conflits
 
 - Un bandeau signale « N conflicts to resolve » et ouvre une fenêtre qui les présente un par un :
-  les deux versions côte à côte, le nom de chaque machine, et un choix par conflit.
+  les deux versions côte à côte, le nom de chaque machine, et un choix par conflit :
+
+  | Conflit | Choix |
+  |---|---|
+  | Même champ modifié des deux côtés | Valeur de cette machine / de l'autre, champ par champ, regroupés par jeu |
+  | Supprimé d'un côté, modifié de l'autre | « Keep » (par défaut) / « Delete » |
+  | Doublon | Garder celui de cette machine / celui de l'autre / « Combine » |
+  | Ordre d'une liste réordonnée des deux côtés | Ordre de cette machine / de l'autre |
+
+- **« Combine »**, pour un doublon : l'utilisateur choisit le jeu gardé, dont les champs vides
+  sont remplis par ceux de l'autre, sans rien remplacer (comme le remplissage des métadonnées) ;
+  les deux jeux n'en font plus qu'un. Sans ce choix, ce qui n'a été saisi que sur le jeu écarté
+  ne serait plus que dans la sauvegarde automatique.
+- **« Keep all from this computer »** et **« Keep all from [machine] »**, en haut de la fenêtre,
+  tranchent d'un coup tous les conflits restants en faveur d'une machine (pour un doublon : le
+  jeu de cette machine, combiné). Ils ne touchent pas à ce que la fusion a réglé sans question.
 - Tant qu'il reste un conflit, rien n'est appliqué et le fichier de la machine n'est pas publié.
   L'application reste utilisable : la fusion est recalculée depuis la base, l'état local et le
   fichier de l'autre à chaque ouverture de la fenêtre.
@@ -147,6 +166,17 @@ Il n'y a pas encore de base.
   et les champs que son format ne connaît pas sont tenus pour **inchangés** de ce côté. Sans
   cette règle, un champ ajouté par la nouvelle version serait vu comme vidé par l'autre machine
   et effacé.
+
+### Deux machines au plus
+
+La synchronisation lie deux machines au plus : l'absence de perte n'est démontrée que pour deux
+(au-delà, une machine peut relayer une version ancienne des changements d'une autre, et il
+faudrait savoir champ par champ qui a vu quelle version).
+
+- Un fichier qui porte l'UUID de cette machine (ancien nom de la machine) est ignoré.
+- Fichiers de plus d'une autre machine dans le dossier : pas de fusion, un bandeau dit « More
+  than two computers use this sync folder: keep only two, or choose another folder ». La machine
+  continue de publier son propre fichier.
 
 ### Erreurs
 
@@ -181,7 +211,7 @@ Il n'y a pas encore de base.
 
 ## Hors périmètre
 
-- Plus de deux machines (voir « Questions ouvertes »).
+- Plus de deux machines (voir « Deux machines au plus »).
 - Un service ou un serveur de synchronisation, un compte, un appel réseau de NextGame pour
   synchroniser.
 - La synchronisation des clés d'API ou de préférences d'affichage.
@@ -213,8 +243,12 @@ Il n'y a pas encore de base.
 - [ ] Une sauvegarde automatique précède tout remplacement de la bibliothèque par la
   synchronisation ; le fichier de la machine n'est publié qu'après un remplacement réussi
   (tests).
-- [ ] Conflits : rien n'est appliqué ni publié tant qu'il en reste ; chaque choix est respecté
-  (tests du use case et de la fenêtre).
+- [ ] Conflits : rien n'est appliqué ni publié tant qu'il en reste ; chaque choix est respecté,
+  « Combine » ne remplit que les champs vides du jeu gardé, « Keep all » ne tranche que les
+  conflits (tests du use case et de la fenêtre).
+- [ ] Deux machines au plus : un fichier d'une troisième machine bloque la fusion avec le
+  bandeau, la machine continue de publier ; un fichier portant l'UUID de cette machine est
+  ignoré (tests).
 - [ ] Première activation : « Replace » et « Merge » se comportent comme décrit, appariement
   compris ; les cas sans question aussi (tests).
 - [ ] Versions : un format plus récent est refusé avec le bandeau ; un format plus ancien ne vide
@@ -243,29 +277,6 @@ Il n'y a pas encore de base.
 - **Questions en trop** : quand l'autre machine renvoie une valeur qu'elle a reçue de cette
   machine, alors qu'elle a changé ici depuis, la fusion y voit deux changements et pose la
   question. Rien n'est perdu ; c'est le prix d'une base simple, sans historique par champ.
-
-## Questions ouvertes
-
-À trancher par le propriétaire avant le démarrage de la phase.
-
-1. **Plus de deux machines** : les fusions s'enchaînent, une machine peut relayer une version
-   ancienne des changements d'une autre (plus de questions en trop), et l'absence de perte n'est
-   démontrée que pour deux machines ; au-delà, il faudrait savoir champ par champ qui a vu quelle
-   version. Proposition : deux machines au plus ; un troisième fichier dans le dossier donne un
-   bandeau « more than two computers: not supported ».
-2. **Fenêtre des conflits** : choix prévus aujourd'hui, par conflit :
-
-   | Conflit | Choix |
-   |---|---|
-   | Même champ modifié des deux côtés | Valeur de cette machine / de l'autre, champ par champ, regroupés par jeu |
-   | Supprimé d'un côté, modifié de l'autre | Garder (par défaut) / supprimer |
-   | Doublon | Garder celui de cette machine / celui de l'autre |
-   | Ordre d'une liste réordonnée des deux côtés | Ordre de cette machine / de l'autre |
-
-   Propositions : pour un doublon, un troisième choix « Combine » (garder l'un et remplir ses
-   champs vides avec l'autre, comme le remplissage des métadonnées) ; en haut de la fenêtre,
-   « Keep all from this computer » et « Keep all from [machine] », qui ne portent que sur les
-   conflits.
 
 ## Changements de périmètre
 
