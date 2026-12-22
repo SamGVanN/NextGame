@@ -613,3 +613,66 @@ Attendu : 1. l'import est accepté (fichier de version 1, converti) ; 2. même n
 dans chaque liste, même ordre, mêmes genres ; une image de RAWG est devenue la bannière, une
 image d'IGDB est restée la jaquette. Les sauvegardes automatiques créées pendant la recette
 restent dans `backups\` ; elles peuvent être supprimées à la main.
+
+## Phase 11 — Compléter les métadonnées manquantes
+
+Joués sur l'application installée (`npm run tauri dev` suffit), avec une clé RAWG et des
+identifiants IGDB valides. Avant de commencer : faire un export (Settings) pour revenir en
+arrière, puis importer `recette-20-jeux.json`. Ajouter à la main (« Enter by hand ») trois jeux
+de la liste Owned, sans aucune métadonnée : « Hollow Knight », « DOOM » (date de sortie
+`2016-05-13`) et « Prey ».
+
+### R11-1 Menu et remplissage depuis RAWG
+
+1. Page « Lists », « Fill missing metadata ». Regarder le menu, puis Échap.
+2. « Fill missing metadata », « From RAWG ». Regarder l'en-tête pendant la recherche.
+
+Attendu : 1. le menu propose « From RAWG » puis « From IGDB » ; Échap le ferme sans rien
+lancer ; 2. « Filling from RAWG… n / total » avance, avec « Stop » à côté ; « Hollow Knight »
+est complété sans question (titre exact unique) ; « DOOM » aussi (deux « DOOM », départagés par
+l'année 2016) : sa bannière est celle du jeu de 2016.
+
+### R11-2 File de choix
+
+1. Quand la fenêtre « Choose the game on RAWG (1 / n) » s'ouvre, choisir un résultat avec la
+   souris.
+2. Au jeu suivant, appuyer sur `2`.
+3. Au suivant, appuyer sur `S`.
+4. Au suivant (s'il y en a), « Stop choosing ».
+
+Attendu : chaque fenêtre montre le titre du jeu et ses résultats numérotés (jaquette, année,
+plateformes) ; un choix passe au jeu suivant tout de suite, sans fenêtre de revue ni attente
+réseau ; les champs vides du jeu choisi sont remplis, ceux déjà saisis n'ont pas changé ;
+« Stop choosing » ouvre le bilan.
+
+### R11-3 Bilan
+
+1. Lire le bilan.
+2. Cliquer sur un jeu de « To complete by hand », puis « Cancel » dans sa fiche.
+3. « Close ».
+
+Attendu : 1. le nombre de jeux complétés compte les choix ; « To complete by hand » liste les
+jeux sans résultat, passés (« Skipped ») ou non choisis, avec la raison ; la sauvegarde faite
+avant est nommée ; 2. la fiche s'ouvre à la place du bilan, qui revient à sa fermeture ; 3. le
+bilan se ferme. Settings : la sauvegarde nommée figure dans les sauvegardes automatiques.
+
+### R11-4 IGDB, rien à remplir, arrêt
+
+1. « Fill missing metadata », « From IGDB », répondre à la file jusqu'au bilan.
+2. Relancer « From IGDB ».
+3. Relancer « From RAWG » et cliquer « Stop » dès le début.
+
+Attendu : 1. les jaquettes d'IGDB apparaissent sur les cartes ; 2. soit un message dit que
+chaque jeu a déjà ce qu'IGDB sait remplir, soit seuls les jeux encore incomplets sont
+recherchés ; 3. « Stopping… », puis le bilan dit que la recherche s'est arrêtée avant la fin.
+
+### R11-5 Clé absente
+
+1. Settings : vider la clé RAWG, enregistrer.
+2. Lists, « Fill missing metadata », « From RAWG ».
+3. Remettre la clé.
+
+Attendu : 2. un message dit que RAWG n'est pas configuré et qu'il faut saisir sa clé dans
+Settings ; aucun bilan, aucun jeu modifié.
+
+Fin : réimporter l'export fait au début.
