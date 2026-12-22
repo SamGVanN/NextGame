@@ -54,7 +54,7 @@ Phase 11.
 | Fichier | Lieu | Contenu |
 |---|---|---|
 | `nextgame-<nom>.json` | dossier de synchronisation | La bibliothèque de cette machine. Seule cette machine l'écrit. |
-| Base de fusion (`sync-base.json`) | `<appDataDir>/sync/` | L'état de la dernière synchronisation réussie, au même format. |
+| Base de fusion (`sync-base.json`) | `<appDataDir>/sync/` | Le fichier de l'autre machine tel qu'il était à la dernière fusion réussie. |
 | Configuration (dossier, nom et UUID de la machine) | `settings.json` | Propre à chaque machine, jamais synchronisée. |
 
 - **Format** : celui des sauvegardes (`nextgame-backup`, même `data`, même gestion des
@@ -70,22 +70,26 @@ Phase 11.
 ### Quand
 
 - **Écriture** du fichier de la machine après chaque modification de la bibliothèque, en
-  regroupant les modifications rapprochées de quelques secondes. Pas d'écriture tant que des
-  conflits attendent une décision.
+  regroupant les modifications faites dans les 5 secondes, et à la fermeture de l'application
+  quand elle est possible (une fermeture brutale n'en perd que les 5 dernières secondes, que la
+  bibliothèque locale garde). Pas d'écriture tant que des conflits attendent une décision.
 - **Lecture et fusion** au démarrage et sur le bouton « Sync now » de Settings.
 - L'application reste utilisable pendant et après une synchronisation, réussie ou non.
 
 ### Fusion à trois
 
-Trois états : la **base** (dernière synchronisation réussie), l'état **local** et le fichier
-de l'**autre** machine.
+Trois états : la **base**, l'état **local** et le fichier de l'**autre** machine. La base est
+**le fichier de l'autre machine tel qu'il était à la dernière fusion réussie**, et non le
+résultat de cette fusion : l'autre machine peut avoir publié de nouveaux changements avant
+d'avoir reçu ce résultat, et son fichier ne contient alors pas les changements locaux déjà
+fusionnés. Comparé au résultat de la fusion, il les ferait passer pour annulés, et la fusion
+les effacerait. Comparé à son propre fichier précédent, il ne montre que ses vrais changements.
 
-| Local par rapport à la base | Autre par rapport à la base | Action |
-|---|---|---|
-| inchangé | inchangé | rien |
-| inchangé | changé | l'état de l'autre remplace l'état local |
-| changé | inchangé | le fichier de la machine est publié |
-| changé | changé | fusion, règles ci-dessous |
+- Fichier de l'autre machine identique à la base : rien à fusionner ; la machine publie son
+  fichier comme d'habitude.
+- Fichier de l'autre machine différent de la base : fusion à trois, avec les règles
+  ci-dessous. Quand l'état local n'a rien que l'autre n'ait pas, elle revient à reprendre
+  l'état de l'autre.
 
 Règles de fusion, pour les jeux et pour les plateformes, sources et genres :
 
@@ -110,7 +114,8 @@ Règles de fusion, pour les jeux et pour les plateformes, sources et genres :
 - **Contrôle final** : le résultat passe par `assertConsistentSnapshot` et la règle d'unicité
   avant d'être appliqué, puis remplace la bibliothèque par `replaceLibrary`, qui fait une
   sauvegarde automatique avant. Le fichier de la machine n'est réécrit qu'après ce
-  remplacement réussi ; la base devient alors le résultat.
+  remplacement réussi ; la base devient alors le fichier de l'autre machine qui vient d'être
+  fusionné.
 
 ### Conflits
 
@@ -199,6 +204,9 @@ Il n'y a pas encore de base.
   (un côté, deux côtés, voisin disparu) (tests du domaine).
 - [ ] Le cas de la machine restée hors ligne ne perd rien : ses ajouts et ceux de l'autre machine
   sont tous dans le résultat (test du use case).
+- [ ] Le cas du fichier en retard ne perd rien : la machine A fusionne puis publie, la machine B
+  publie de nouveaux changements sans avoir reçu le fichier de A ; à la fusion suivante, A garde
+  ses changements et reçoit ceux de B (test du use case).
 - [ ] Un fichier absent, illisible ou invalide n'est jamais lu comme une bibliothèque vide ; un
   dossier inaccessible laisse l'application utilisable avec un bandeau qui dit quoi faire
   (tests).
@@ -232,18 +240,32 @@ Il n'y a pas encore de base.
   synchronisation suivante. C'est voulu : rien n'est perdu, rien n'est inventé.
 - **Horloges des machines** : elles n'interviennent dans aucune décision, seulement dans
   `updatedAt`.
+- **Questions en trop** : quand l'autre machine renvoie une valeur qu'elle a reçue de cette
+  machine, alors qu'elle a changé ici depuis, la fusion y voit deux changements et pose la
+  question. Rien n'est perdu ; c'est le prix d'une base simple, sans historique par champ.
 
 ## Questions ouvertes
 
 À trancher par le propriétaire avant le démarrage de la phase.
 
-1. **Plus de deux machines** : le fichier par machine s'y prête (fusions successives), mais cela
-  multiplie les cas à tester. Proposition : deux machines au plus ; un troisième fichier dans le
-  dossier donne un bandeau « more than two computers: not supported ».
-2. **Fenêtre des conflits** : faut-il un « tout garder de cette machine » en plus du choix un par
-  un ?
-3. **Écriture regroupée** : délai de regroupement (proposition : 5 secondes) et écriture forcée à
-  la fermeture quand elle est possible.
+1. **Plus de deux machines** : les fusions s'enchaînent, une machine peut relayer une version
+   ancienne des changements d'une autre (plus de questions en trop), et l'absence de perte n'est
+   démontrée que pour deux machines ; au-delà, il faudrait savoir champ par champ qui a vu quelle
+   version. Proposition : deux machines au plus ; un troisième fichier dans le dossier donne un
+   bandeau « more than two computers: not supported ».
+2. **Fenêtre des conflits** : choix prévus aujourd'hui, par conflit :
+
+   | Conflit | Choix |
+   |---|---|
+   | Même champ modifié des deux côtés | Valeur de cette machine / de l'autre, champ par champ, regroupés par jeu |
+   | Supprimé d'un côté, modifié de l'autre | Garder (par défaut) / supprimer |
+   | Doublon | Garder celui de cette machine / celui de l'autre |
+   | Ordre d'une liste réordonnée des deux côtés | Ordre de cette machine / de l'autre |
+
+   Propositions : pour un doublon, un troisième choix « Combine » (garder l'un et remplir ses
+   champs vides avec l'autre, comme le remplissage des métadonnées) ; en haut de la fenêtre,
+   « Keep all from this computer » et « Keep all from [machine] », qui ne portent que sur les
+   conflits.
 
 ## Changements de périmètre
 
