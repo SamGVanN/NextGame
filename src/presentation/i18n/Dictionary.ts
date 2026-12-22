@@ -142,7 +142,7 @@ interface Dictionary {
   };
   /** The filling of missing metadata from the Lists page: its menu, its queue of choices, its report */
   fill: {
-    /** A choice of the "⋯" menu of the Lists page */
+    /** A choice of the "Manage" menu of the Lists page */
     fromProvider: (provider: string) => string;
     progress: (provider: string, done: number, total: number) => string;
     starting: (provider: string) => string;
@@ -175,7 +175,7 @@ interface Dictionary {
     openGame: (title: string) => string;
   };
   lists: {
-    /** The "⋯" menu of the Lists page: the metadata fill and the lists of values */
+    /** The "Manage" menu of the Lists page: the metadata fill and the lists of values */
     more: string;
     addGame: string;
     empty: string;

@@ -22,7 +22,7 @@ const WISHLIST = EN.gameLists.wishlist;
 /** The lists are shown once the library is read */
 const ready = () => screen.getByRole('list', { name: OWNED });
 
-/** Opens the "⋯" menu of the page */
+/** Opens the "Manage" menu of the page */
 async function openMore(): Promise<HTMLElement> {
   await fireEvent.click(screen.getByRole('button', { name: EN.lists.more }));
   return screen.getByRole('menu', { name: EN.lists.more });
@@ -96,9 +96,12 @@ describe('Lists page', () => {
     expect(screen.getByRole('dialog', { name: 'Game 2' })).toBeTruthy();
   });
 
-  it('links to the page of the platforms, sources and genres from the "⋯" menu', async () => {
+  it('links to the page of the platforms, sources and genres from the "Manage" menu', async () => {
     await renderPages([ListsPage], collection(), ready);
     expect(screen.queryByRole('link', { name: EN.lists.manageValues })).toBeNull();
+    // A gear and a caret around its name, which screen readers do not read
+    const button = screen.getByRole('button', { name: EN.lists.more });
+    expect(button.textContent?.replace(/\s/g, '')).toBe(`⚙${EN.lists.more}▾`);
     const menu = await openMore();
     const link = within(menu).getByRole('menuitem', { name: EN.lists.manageValues });
     expect(link.tagName).toBe('A');
@@ -352,7 +355,7 @@ describe('Adding a game', () => {
 });
 
 describe('Fill missing metadata', () => {
-  /** Opens the "⋯" menu and picks an API */
+  /** Opens the "Manage" menu and picks an API */
   async function fillFrom(provider: 'RAWG' | 'IGDB'): Promise<void> {
     const menu = await openMore();
     await fireEvent.click(within(menu).getByRole('menuitem', { name: EN.fill.fromProvider(provider) }));

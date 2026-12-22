@@ -171,7 +171,7 @@ const EN: Dictionary = {
     openGame: (title) => `Open the sheet of ${title}`,
   },
   lists: {
-    more: 'More actions',
+    more: 'Manage',
     addGame: 'Add a game',
     empty: 'No game in this list yet.',
     search: 'Search both lists',

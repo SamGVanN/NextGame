@@ -23,6 +23,10 @@
   interface Props {
     /** Text of the button */
     label: string;
+    /** A sign before the text, not read by screen readers */
+    icon?: string;
+    /** Shows ▾ after the text: the button opens a menu */
+    caret?: boolean;
     /** Name of the button for a screen reader, when its text is not enough */
     buttonLabel?: string;
     /** Name of the menu for a screen reader */
@@ -33,7 +37,17 @@
     disabled?: boolean;
   }
 
-  let { label, buttonLabel, menuLabel, items, onchoose, variant = 'secondary', disabled = false }: Props = $props();
+  let {
+    label,
+    icon,
+    caret = false,
+    buttonLabel,
+    menuLabel,
+    items,
+    onchoose,
+    variant = 'secondary',
+    disabled = false,
+  }: Props = $props();
 
   const menuId = $props.id();
   let open = $state(false);
@@ -94,7 +108,10 @@
     aria-controls={open ? menuId : undefined}
     onclick={() => (open ? close(false) : void show())}
   >
-    {label}
+    {#if icon !== undefined}<span aria-hidden="true">{icon}</span>{/if}{label}{#if caret}<span
+        aria-hidden="true"
+        class="text-xs">▾</span
+      >{/if}
   </Button>
   {#if open}
     <div

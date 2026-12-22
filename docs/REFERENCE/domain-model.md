@@ -262,7 +262,7 @@ Le choix des champs est une fonction pure du domaine : `pickEnrichment`
 
 ### Remplissage en masse
 
-« Fill missing metadata », dans le menu « ⋯ » de la page Lists (phase 11, `fillMissingMetadata`), complète
+« Fill missing metadata », dans le menu « Manage » de la page Lists (phase 11, `fillMissingMetadata`), complète
 d'un coup tous les jeux depuis **une** API, RAWG ou IGDB :
 
 - Seuls les champs **vides** sont remplis : rien n'est jamais remplacé en masse.

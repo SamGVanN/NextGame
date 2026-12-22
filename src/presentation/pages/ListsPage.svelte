@@ -4,7 +4,7 @@
   change its rank; a click opens its sheet; "Add a game" starts the addition; "Got it" moves a
   wish-list game to the top of the owned games, with the source chosen in its menu. The search and
   "Add a game" stand together in the middle: a game not found is added from the title searched.
-  The "⋯" menu
+  The "Manage" menu
   holds the maintenance: "Fill missing metadata" fills the empty fields of every game from RAWG
   or IGDB, asks for the games with several results, then shows what is left to do, its progress
   in a banner; the lists of values have their own page, linked from there. A search in the titles
@@ -31,7 +31,7 @@
 
   const { games, metadataFill, notifications, referenceLists, useCases } = getAppState();
 
-  /** The "⋯" menu: the metadata fill, greyed out while one runs, then the lists of values */
+  /** The "Manage" menu: the metadata fill, greyed out while one runs, then the lists of values */
   const moreItems = $derived.by(() => {
     const busy = games.lists === null || metadataFill.running !== null || metadataFill.queue !== null;
     const fill = (provider: MetadataProviderId) => ({
@@ -95,8 +95,9 @@
 <div class="flex items-start justify-between gap-4">
   <PageHeader title={t.pages.lists.title} intro={t.pages.lists.intro} />
   <MenuButton
-    label="⋯"
-    buttonLabel={t.lists.more}
+    label={t.lists.more}
+    icon="⚙"
+    caret
     menuLabel={t.lists.more}
     items={moreItems}
     onchoose={(choice) => {
