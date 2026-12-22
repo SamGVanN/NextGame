@@ -48,7 +48,7 @@ function rows(name: string): string[][] {
  * (filtered or sorted view): "4/2 Diablo" is ranked 4th and shown 2nd
  */
 function ranking(): string[] {
-  return rows(RANKING).map(([shown = '', title = '', , rank = '']) =>
+  return rows(RANKING).map(([shown = '', rank = '', title = '']) =>
     rank === shown ? `${rank} ${title}` : `${rank}/${shown} ${title}`
   );
 }
@@ -74,8 +74,8 @@ describe('Ranking page', () => {
   it('ranks both lists together, with the columns of the workbook', async () => {
     await renderPages([RankingPage], library(), ready);
     expect(ranking()).toEqual(['1 Hades', '2 Celeste', '3 Silksong', '4 Diablo', '5 Divinity', '6 Old Game']);
-    expect(rows(RANKING)[0]).toEqual(['1', 'Hades', EN.ranking.ownedValue.yes, '1', '93', '—', '—']);
-    expect(rows(RANKING)[2]).toEqual(['3', 'Silksong', EN.ranking.ownedValue.no, '3', '—', '—', '—']);
+    expect(rows(RANKING)[0]).toEqual(['1', '1', 'Hades', EN.ranking.ownedValue.yes, '93', '—', '—']);
+    expect(rows(RANKING)[2]).toEqual(['3', '3', 'Silksong', EN.ranking.ownedValue.no, '—', '—', '—']);
     expect(screen.getByText(EN.ranking.count(6, 6))).toBeTruthy();
   });
 
@@ -189,7 +189,7 @@ describe('Finished games in the ranking', () => {
     expect(screen.queryByRole('table', { name: EN.ranking.finishedTitle })).toBeNull();
     await fireEvent.click(screen.getByLabelText(EN.ranking.showFinished));
     await waitFor(() => expect(screen.getByRole('table', { name: EN.ranking.finishedTitle })).toBeTruthy());
-    expect(rows(EN.ranking.finishedTitle)).toEqual([['Portal', EN.ranking.ownedValue.yes, '—', '90', '—', '—']]);
+    expect(rows(EN.ranking.finishedTitle)).toEqual([['Portal', EN.ranking.ownedValue.yes, '90', '—', '—']]);
     expect(ranking()).toHaveLength(6);
     await fireEvent.click(screen.getByLabelText(EN.ranking.showFinished));
     await waitFor(() => expect(screen.queryByRole('table', { name: EN.ranking.finishedTitle })).toBeNull());
@@ -296,13 +296,13 @@ describe('Sort of the ranking table (issue #7)', () => {
     await sortBy(EN.ranking.columns.owned);
     expect(ranking()).toEqual(['1 Hades', '2 Celeste', '4/3 Diablo', '3/4 Silksong', '5 Divinity', '6 Old Game']);
     const { yes, no } = EN.ranking.ownedValue;
-    expect(rows(RANKING).map((cells) => cells[2])).toEqual([yes, yes, yes, no, no, no]);
+    expect(rows(RANKING).map((cells) => cells[3])).toEqual([yes, yes, yes, no, no, no]);
   });
 
   it('numbers the rows as shown in #, and keeps the rank of each game', async () => {
     await renderPages([RankingPage], library(), ready);
     await sortBy(EN.ranking.columns.metascore);
-    expect(rows(RANKING).map((cells) => [cells[0], cells[1], cells[3]])).toEqual([
+    expect(rows(RANKING).map((cells) => [cells[0], cells[2], cells[1]])).toEqual([
       ['1', 'Hades', '1'], ['2', 'Celeste', '2'], ['3', 'Divinity', '5'],
       ['4', 'Diablo', '4'], ['5', 'Old Game', '6'], ['6', 'Silksong', '3'],
     ]);

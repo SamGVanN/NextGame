@@ -2,14 +2,15 @@
  * sortRanking
  * Sorts the filtered ranking view by a column, to look at the games another way (best Metascore
  * first, shortest first…). A display computation only, like filterGames: the ranking is not
- * recomputed, positions and filtered positions do not change, and the podium keeps the ranking
+ * recomputed, positions do not change, and the podium keeps the ranking
  * order (docs/REFERENCE/ranking-rules.md, "Tri d'affichage").
  */
 
 import type { Game } from '../../domain/entities/Game';
 import { parseInput } from '../dto/parseInput';
 import { rankingSortSchema, type RankingSort, type SortDirection, type SortKey } from '../dto/rankingSort.dto';
-import type { FilteredRanking, FilteredRankedGame } from './filterGames.service';
+import type { RankedGame } from '../../domain/types/RankedGame';
+import type { FilteredRanking } from './filterGames.service';
 
 /** The ranking order: the view as filterGames gives it */
 const RANKING_ORDER: RankingSort = { key: 'position', direction: 'asc' };
@@ -95,7 +96,7 @@ function sortRanking(view: FilteredRanking, sort: RankingSort): FilteredRanking 
   const { key, direction } = parseInput(rankingSortSchema, sort);
   if (isRankingOrder({ key, direction })) return { ranked: [...view.ranked], finished: [...view.finished] };
   return {
-    ranked: sortRows<FilteredRankedGame>(view.ranked, (entry) => valueOf(entry.game, entry.position, key), direction),
+    ranked: sortRows<RankedGame>(view.ranked, (entry) => valueOf(entry.game, entry.position, key), direction),
     finished: sortRows<Game>(view.finished, (game) => valueOf(game, null, key), direction),
   };
 }

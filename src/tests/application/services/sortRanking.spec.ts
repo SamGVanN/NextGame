@@ -99,13 +99,13 @@ describe('sortRanking', () => {
     expect(titles({ key: 'position', direction: 'desc' }).finished).toEqual(['Braid', 'Outer Wilds', 'Portal']);
   });
 
-  it('never changes the positions, nor the positions in the filtered view', () => {
+  it('never changes the positions, in a filtered view too', () => {
     const filtered = filterGames({ ranked: rankGames(games()), finished: [] }, { title: 'a' });
     const sorted = sortRanking(filtered, { key: 'metascore', direction: 'desc' });
-    expect(sorted.ranked.map((entry) => [entry.game.title, entry.position, entry.filteredPosition])).toEqual([
-      ['Hades', 1, 1],
-      ['Diablo', 4, 2],
-      ['Bastion', 5, 3],
+    expect(sorted.ranked.map((entry) => [entry.game.title, entry.position])).toEqual([
+      ['Hades', 1],
+      ['Diablo', 4],
+      ['Bastion', 5],
     ]);
   });
 

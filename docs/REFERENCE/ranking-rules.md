@@ -77,7 +77,12 @@ séparée. Ils ne décalent jamais les positions des jeux classés.
   s'affiche pas ici : il se règle dans la page Lists.
 - **Owned** : une icône, coche si le jeu est possédé, croix s'il est dans la liste de souhaits.
 
-Le # est un calcul d'affichage : le classement lui-même ne change pas.
+Ordre : #, Rank, titre, Owned, Metascore, Main, Main + Extra. Les deux numéros sont côte à côte
+pour se lire ensemble (« 3e affiché, 5e du classement »). Le tableau des jeux terminés n'a ni #
+ni Rank.
+
+Le # est un calcul d'affichage : le classement lui-même ne change pas. `filterGames` ne
+calcule pas de position filtrée : c'est la place de la ligne, donnée par l'affichage.
 
 ## Tri d'affichage
 

@@ -50,12 +50,12 @@ describe('filters store', () => {
     expect(filters.criteria).toEqual({});
   });
 
-  it('applies the criteria with filterGames: positions in the filtered view', async () => {
+  it('applies the criteria with filterGames: ranking order and positions kept', async () => {
     const { filters, useCases } = setup();
     const ranking = await useCases.getRanking({ showFinished: false });
     filters.set({ title: 'game 1' });
     const filtered = filters.apply(ranking);
-    expect(filtered.ranked.map((entry) => [entry.game.title, entry.position, entry.filteredPosition])).toEqual([
+    expect(filtered.ranked.map((entry, index) => [entry.game.title, entry.position, index + 1])).toEqual([
       ['Game 1', 1, 1],
       ['Game 11', 3, 2],
       ['Game 12', 5, 3],

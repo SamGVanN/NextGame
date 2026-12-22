@@ -6,7 +6,7 @@
   follows the filters and every change at once. A click on a game opens its sheet.
 -->
 <script lang="ts">
-  import type { FilteredRankedGame } from '../../application/services/filterGames.service';
+  import type { RankedGame } from '../../domain/types/RankedGame';
   import type { Game } from '../../domain/entities/Game';
   import { thumbnailUrl } from '$presentation/format/images';
   import { metascoreTone } from '$presentation/format/metascore';
@@ -18,7 +18,7 @@
 
   interface Props {
     /** The ranked games of the view, in ranking order: the first three are shown */
-    rows: readonly FilteredRankedGame[];
+    rows: readonly RankedGame[];
     /** Filters are active: each game also gives its position in the whole ranking */
     filtered: boolean;
     onopen: (game: Game) => void;

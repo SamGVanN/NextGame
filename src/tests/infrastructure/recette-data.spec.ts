@@ -53,10 +53,10 @@ describe('expected results of the acceptance guide (R07-0 and R07-4)', () => {
     return found.id;
   };
 
-  /** "position/filtered position title" of each ranked game kept by the filter */
+  /** "position/place among those kept title" of each ranked game kept by the filter */
   async function view(filter: GameFilter): Promise<string[]> {
     const filtered = useCases.filterGames(await useCases.getRanking({ showFinished: true }), filter);
-    return filtered.ranked.map((entry) => `${entry.position}/${entry.filteredPosition} ${entry.game.title}`);
+    return filtered.ranked.map((entry, index) => `${entry.position}/${index + 1} ${entry.game.title}`);
   }
 
   it('ranks the sixteen games as R07-0 says', async () => {

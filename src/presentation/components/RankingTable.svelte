@@ -1,21 +1,21 @@
 <!--
   RankingTable
-  The ranked games of the view: # (the place of the row as shown, filtered and sorted), title,
-  owned, rank (the position in the whole ranking), Metascore, Main and Main + Extra. Finished and
-  abandoned games, when shown, come in a table of their own, without # nor rank.
+  The ranked games of the view: # (the place of the row as shown, filtered and sorted), rank (the
+  position in the whole ranking) next to it, title, owned, Metascore, Main and Main + Extra.
+  Finished and abandoned games, when shown, come in a table of their own, without # nor rank.
   A click on a column header sorts by that column (sortRanking): a display sort, the ranks do not
   change. A click on the rank header goes back to the ranking order.
 -->
 <script lang="ts">
   import type { RankingSort, SortKey } from '../../application/dto/rankingSort.dto';
-  import type { FilteredRankedGame } from '../../application/services/filterGames.service';
   import type { Game } from '../../domain/entities/Game';
+  import type { RankedGame } from '../../domain/types/RankedGame';
   import { formatDuration } from '$presentation/format/duration';
   import { t } from '$presentation/i18n/locale';
 
   interface Props {
     /** Ranked games, or finished ones for the separate section, in the order to show */
-    rows: readonly FilteredRankedGame[] | readonly Game[];
+    rows: readonly RankedGame[] | readonly Game[];
     /** The name of the table */
     label: string;
     /** The column the rows are sorted by */
@@ -28,12 +28,12 @@
   let { rows, label, sort, onsort, onopen }: Props = $props();
 
   /** The game of a row, ranked or not */
-  function gameOf(row: FilteredRankedGame | Game): Game {
+  function gameOf(row: RankedGame | Game): Game {
     return 'game' in row ? row.game : row;
   }
 
   /** The position of a row in the whole ranking; a finished game has none */
-  function rankOf(row: FilteredRankedGame | Game): number | null {
+  function rankOf(row: RankedGame | Game): number | null {
     return 'game' in row ? row.position : null;
   }
 
@@ -66,10 +66,10 @@
     <tr class="border-b border-line text-left text-ink-muted">
       {#if ranked}
         <th scope="col" class="w-12 py-2 pr-2 font-medium">{t.ranking.columns.position}</th>
+        {@render header('position', t.ranking.columns.rank, 'w-20')}
       {/if}
       {@render header('title', t.ranking.columns.title, '')}
       {@render header('owned', t.ranking.columns.owned, 'w-24')}
-      {@render header('position', t.ranking.columns.rank, 'w-20')}
       {@render header('metascore', t.ranking.columns.metascore, 'w-24')}
       {@render header('hltbMain', t.ranking.columns.main, 'w-20')}
       {@render header('hltbMainExtra', t.ranking.columns.mainExtra, 'w-28')}
@@ -78,10 +78,10 @@
   <tbody>
     {#each rows as row, index (gameOf(row).id)}
       {@const game = gameOf(row)}
-      {@const rank = rankOf(row)}
       <tr class="border-b border-line hover:bg-surface">
         {#if ranked}
           <td class="py-1.5 pr-2 text-ink-muted">{index + 1}</td>
+          <td class="py-1.5 pr-2 font-semibold">{rankOf(row)}</td>
         {/if}
         <td class="py-1.5 pr-2">
           <button
@@ -103,7 +103,6 @@
           {/if}
           <span class="sr-only">{game.owned ? t.ranking.ownedValue.yes : t.ranking.ownedValue.no}</span>
         </td>
-        <td class="py-1.5 pr-2 font-semibold">{rank ?? t.common.notSet}</td>
         <td class="py-1.5 pr-2">{game.metascore ?? t.common.notSet}</td>
         <td class="py-1.5 pr-2">{formatDuration(game.hltbMain, t)}</td>
         <td class="py-1.5">{formatDuration(game.hltbMainExtra, t)}</td>

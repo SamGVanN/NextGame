@@ -1,5 +1,5 @@
 /*
- * filterGames tests: each criterion alone, combined, and the position in the filtered view
+ * filterGames tests: each criterion alone, combined, the ranking order and positions kept
  */
 
 import { describe, it, expect } from 'vitest';
@@ -49,13 +49,13 @@ function ranking(): Ranking {
 }
 
 /**
- * Titles kept, ranked ones as [title, global position, filtered position]
+ * Titles kept, ranked ones as [title, position, place among the games kept]
  * @param filter The criteria
  */
 function kept(filter: GameFilter) {
   const result = filterGames(ranking(), filter);
   return {
-    ranked: result.ranked.map((entry) => [entry.game.title, entry.position, entry.filteredPosition]),
+    ranked: result.ranked.map((entry, index) => [entry.game.title, entry.position, index + 1]),
     finished: result.finished.map((game) => game.title),
   };
 }
@@ -66,7 +66,7 @@ function rankedTitles(filter: GameFilter): string[] {
 }
 
 describe('filterGames without criteria', () => {
-  it('keeps every game, the filtered position equal to the global one', () => {
+  it('keeps every game, each in its place', () => {
     expect(kept({})).toEqual({
       ranked: [['Élden Ring', 1, 1], ['Hades', 2, 2], ['Celeste', 3, 3], ['Hollow Knight', 4, 4]],
       finished: ['Portal'],
@@ -83,7 +83,7 @@ describe('filterGames without criteria', () => {
 });
 
 describe('filterGames, one criterion at a time', () => {
-  it('filters by source and gives the position in the filtered view', () => {
+  it('filters by source, in ranking order, positions unchanged', () => {
     expect(kept({ sourceIds: [SOURCE_STEAM] })).toEqual({
       ranked: [['Élden Ring', 1, 1], ['Hollow Knight', 4, 2]],
       finished: ['Portal'],
