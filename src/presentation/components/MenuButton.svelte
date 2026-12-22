@@ -2,6 +2,7 @@
   MenuButton
   A button that opens a menu of choices. The arrow keys move between them, Escape closes the menu
   and gives the focus back to the button, a click elsewhere closes it; closing changes nothing.
+  A choice can be a link to another page, or be greyed out for a while.
 -->
 <script lang="ts" generics="Value">
   import { tick } from 'svelte';
@@ -13,6 +14,10 @@
     label: string;
     /** Drawn apart from the choices above it, in a quieter tone: « none » kinds of choices */
     separated?: boolean;
+    /** A link to another page instead of a choice: following it closes the menu */
+    href?: string;
+    /** Greyed out: cannot be chosen for now, and the arrow keys skip it */
+    disabled?: boolean;
   }
 
   interface Props {
@@ -34,9 +39,9 @@
   let open = $state(false);
   let container = $state<HTMLDivElement>();
 
-  /** The items of the open menu, in order */
-  function menuItems(): HTMLButtonElement[] {
-    return [...(container?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
+  /** The items of the open menu that can be chosen, in order */
+  function menuItems(): HTMLElement[] {
+    return [...(container?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? [])];
   }
 
   async function show(): Promise<void> {
@@ -99,17 +104,18 @@
       class="absolute right-0 z-20 mt-1 flex min-w-44 flex-col rounded-card border border-line bg-panel py-1 shadow-panel"
     >
       {#each items as item, index (index)}
-        <button
-          type="button"
-          role="menuitem"
-          class={[
-            'px-3 py-1.5 text-left text-sm hover:bg-surface focus:bg-surface focus:outline-none',
-            item.separated && 'border-t border-line text-ink-muted',
-          ]}
-          onclick={() => choose(item.value)}
-        >
-          {item.label}
-        </button>
+        {@const classes = [
+          'px-3 py-1.5 text-left text-sm hover:bg-surface focus:bg-surface focus:outline-none',
+          'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent',
+          item.separated && 'border-t border-line text-ink-muted',
+        ]}
+        {#if item.href !== undefined}
+          <a role="menuitem" href={item.href} class={classes} onclick={() => close(false)}>{item.label}</a>
+        {:else}
+          <button type="button" role="menuitem" disabled={item.disabled} class={classes} onclick={() => choose(item.value)}>
+            {item.label}
+          </button>
+        {/if}
       {/each}
     </div>
   {/if}
