@@ -151,6 +151,8 @@ interface Dictionary {
     queueIntro: (title: string) => string;
     queueShortcuts: string;
     chooseNumber: (n: number, title: string) => string;
+    /** A result that is another game of the library: it cannot be chosen */
+    takenBy: (title: string) => string;
     skip: string;
     stopChoosing: string;
     reportTitle: (provider: string) => string;
@@ -162,8 +164,11 @@ interface Dictionary {
     completedList: string;
     toDoTitle: (count: number) => string;
     toDoIntro: string;
-    reasons: Record<'no_result' | 'id_not_found', (provider: string) => string> &
-      Record<'skipped' | 'not_reviewed' | 'choice_failed', string>;
+    reasons: Record<'no_result' | 'id_not_found' | 'all_in_library', (provider: string) => string> &
+      Record<'skipped' | 'not_reviewed' | 'choice_failed', string> & {
+        /** The result found is a game already in the library, under this title */
+        in_library: (provider: string, title: string) => string;
+      };
     failedTitle: (count: number) => string;
     openGame: (title: string) => string;
   };

@@ -70,8 +70,8 @@ describe('metadata fill', () => {
       ],
       unchanged: 0,
       toDo: [
-        { gameId: testId(4), title: 'Unknown', reason: 'no_result' },
-        { gameId: testId(3), title: 'Prey', reason: 'skipped' },
+        { gameId: testId(4), title: 'Unknown', reason: 'no_result', existingTitle: null },
+        { gameId: testId(3), title: 'Prey', reason: 'skipped', existingTitle: null },
       ],
       failed: [],
       stopped: false,
@@ -114,14 +114,14 @@ describe('metadata fill', () => {
 
     expect(fill.queue).toBeNull();
     expect(fill.summary?.toDo).toEqual([
-      { gameId: testId(1), title: 'A game', reason: 'skipped' },
-      { gameId: testId(2), title: 'B game', reason: 'not_reviewed' },
-      { gameId: testId(3), title: 'C game', reason: 'not_reviewed' },
+      { gameId: testId(1), title: 'A game', reason: 'skipped', existingTitle: null },
+      { gameId: testId(2), title: 'B game', reason: 'not_reviewed', existingTitle: null },
+      { gameId: testId(3), title: 'C game', reason: 'not_reviewed', existingTitle: null },
     ]);
     // Nothing to do once the queue is over
     fill.stopChoosing();
     fill.skip();
-    await fill.choose(candidate(1, 'Other'));
+    await fill.choose({ candidate: candidate(1, 'Other'), takenBy: null });
     expect(fill.summary?.toDo).toHaveLength(3);
   });
 
@@ -151,7 +151,7 @@ describe('metadata fill', () => {
 
     expect(fill.applying).toBe(false);
     expect(messages(notifications)).toEqual([EN.errors.unexpected.message]);
-    expect(fill.summary?.toDo).toEqual([{ gameId: testId(1), title: 'A game', reason: 'choice_failed' }]);
+    expect(fill.summary?.toDo).toEqual([{ gameId: testId(1), title: 'A game', reason: 'choice_failed', existingTitle: null }]);
   });
 
   it('shows the error that stops the filling, alone when nothing was done', async () => {
@@ -205,7 +205,7 @@ describe('metadata fill', () => {
     ]);
   });
 
-  it('lists a game whose result is another game of the library, with what to do, logged as info', async () => {
+  it('leaves to do a game whose result is another game of the library, with its title, logged as info', async () => {
     const { fill, deps, logger } = setup(
       storedGame(1, { title: 'Witcher 3', rawgId: 3328, bannerUrl: 'b.jpg', releaseDate: '2015-05-19', metascore: createMetascore(93) }),
       storedGame(2, { title: 'The Witcher 3: Wild Hunt' })
@@ -214,22 +214,92 @@ describe('metadata fill', () => {
 
     await fill.start('rawg');
 
-    expect(fill.summary?.failed).toEqual([
-      { gameId: testId(2), title: 'The Witcher 3: Wild Hunt', ...EN.errors.duplicateGame('Witcher 3', 'rawgId') },
-    ]);
+    expect(fill.summary).toMatchObject({
+      failed: [],
+      toDo: [{ gameId: testId(2), title: 'The Witcher 3: Wild Hunt', reason: 'in_library', existingTitle: 'Witcher 3' }],
+    });
     expect(logger.entries).toEqual([
-      { level: 'info', message: expect.stringMatching(/^DuplicateGameError while filling rawg metadata of "The Witcher 3: Wild Hunt": /) },
+      {
+        level: 'info',
+        message: 'Already in the library while filling rawg metadata of "The Witcher 3: Wild Hunt": the result, as "Witcher 3"',
+      },
     ]);
+    expect((await deps.games.findById(testId(2)))?.rawgId).toBeNull();
   });
 
-  it('shows a choice refused because it is another game of the library, and does not count it completed', async () => {
-    const { fill, deps, notifications, logger } = setup(
+  it('marks a result that is another game of the library, and does not apply it', async () => {
+    const { fill, deps, notifications } = setup(
       storedGame(1, { title: 'Witcher 3', rawgId: 3328, bannerUrl: 'b.jpg', releaseDate: '2015-05-19', metascore: createMetascore(93) }),
       storedGame(2, { title: 'Witcher' })
     );
     deps.rawg.willAnswer([candidate(3328, 'The Witcher 3: Wild Hunt'), candidate(20, 'The Witcher')]);
     await fill.start('rawg');
-    expect(fill.queue?.current.title).toBe('Witcher');
+    expect(fill.queue?.current.candidates.map((offer) => offer.takenBy)).toEqual(['Witcher 3', null]);
+
+    await fill.choose(fill.queue!.current.candidates[0]!);
+
+    expect(fill.applying).toBe(false);
+    expect(fill.queue).toMatchObject({ position: 1, current: { title: 'Witcher' } });
+    expect(notifications.toasts).toEqual([]);
+    expect((await deps.games.findById(testId(2)))?.rawgId).toBeNull();
+
+    await fill.choose(fill.queue!.current.candidates[1]!);
+
+    expect(fill.summary).toMatchObject({ completed: [{ gameId: testId(2) }], toDo: [] });
+    expect((await deps.games.findById(testId(2)))?.rawgId).toBe(20);
+  });
+
+  it('marks the results taken by a choice of the queue, and leaves to do a game whose results are all taken', async () => {
+    const { fill, deps, logger } = setup(
+      storedGame(1, { title: 'A game' }),
+      storedGame(2, { title: 'B game' }),
+      storedGame(3, { title: 'C game' })
+    );
+    deps.rawg.willAnswerFor('A game', [candidate(1, 'Other'), candidate(2, 'Another')]);
+    deps.rawg.willAnswerFor('B game', [candidate(1, 'Other'), candidate(2, 'Another')]);
+    deps.rawg.willAnswerFor('C game', [candidate(1, 'Other')]);
+    await fill.start('rawg');
+
+    await fill.choose(fill.queue!.current.candidates[0]!);
+
+    expect(fill.queue).toMatchObject({ position: 2, total: 3, current: { title: 'B game' } });
+    expect(fill.queue?.current.candidates.map((offer) => offer.takenBy)).toEqual(['A game', null]);
+
+    await fill.choose(fill.queue!.current.candidates[1]!);
+
+    expect(fill.queue).toBeNull();
+    expect(fill.summary).toMatchObject({
+      completed: [{ title: 'A game' }, { title: 'B game' }],
+      toDo: [{ gameId: testId(3), title: 'C game', reason: 'all_in_library', existingTitle: null }],
+    });
+    expect(logger.entries).toEqual([
+      { level: 'info', message: 'Already in the library while filling rawg metadata of "C game": every result' },
+    ]);
+  });
+
+  it('leaves to do a game whose results are all other games of the library, without showing it', async () => {
+    const complete = { bannerUrl: 'b.jpg', releaseDate: '2006-07-11', metascore: createMetascore(80) };
+    const { fill, deps, logger } = setup(
+      storedGame(1, { title: 'Prey' }),
+      storedGame(2, { title: 'Prey 2006', rawgId: 2006, ...complete }),
+      storedGame(3, { title: 'Prey 2017', rawgId: 2017, ...complete })
+    );
+    deps.rawg.willAnswer([candidate(2006, 'Prey'), candidate(2017, 'Prey')]);
+
+    await fill.start('rawg');
+
+    expect(fill.queue).toBeNull();
+    expect(fill.summary?.toDo).toEqual([{ gameId: testId(1), title: 'Prey', reason: 'all_in_library', existingTitle: null }]);
+    expect(logger.entries).toEqual([
+      { level: 'info', message: 'Already in the library while filling rawg metadata of "Prey": every result' },
+    ]);
+  });
+
+  it('shows a choice refused because another game took its id meanwhile, and does not count it completed', async () => {
+    const { fill, deps, notifications, logger } = setup(storedGame(2, { title: 'Witcher' }));
+    deps.rawg.willAnswer([candidate(3328, 'The Witcher 3: Wild Hunt'), candidate(20, 'The Witcher')]);
+    await fill.start('rawg');
+    await deps.games.save(storedGame(1, { title: 'Witcher 3', rawgId: 3328 }));
 
     await fill.choose(fill.queue!.current.candidates[0]!);
 

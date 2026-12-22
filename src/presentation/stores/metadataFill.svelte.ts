@@ -4,13 +4,19 @@
  * have several results, one at a time, and ends with a report of what is left to do by hand.
  * The results of the games to choose are kept in memory until the queue ends: a choice is applied
  * without calling the API again, and only its empty fields are filled.
+ * A result that is another game of the library (same id) cannot be chosen: the use case marks the
+ * ones taken when the search ends, the queue the ones its own choices take. A game whose results
+ * are all taken is not shown: it is left to do.
  */
 
 import type { UseCases } from '../../application/createUseCases';
 import type { Logger } from '../../application/ports/Logger';
-import type { FillReport, GameToChoose } from '../../application/use-cases/fillMissingMetadata.useCase';
+import type {
+  FillReport,
+  GameToChoose,
+  OfferedCandidate,
+} from '../../application/use-cases/fillMissingMetadata.useCase';
 import type { MetadataProviderId } from '../../domain/types/GameMetadata';
-import type { MetadataCandidate } from '../../domain/types/MetadataCandidate';
 import { describeError } from '../errors/describeError';
 import type { Dictionary } from '../i18n/Dictionary';
 import type { GamesStore } from './games.svelte';
@@ -30,7 +36,23 @@ interface MetadataFillDeps {
 }
 
 /** Why a game is left to complete by hand */
-type ToDoReason = 'no_result' | 'id_not_found' | 'skipped' | 'not_reviewed' | 'choice_failed';
+type ToDoReason =
+  | 'no_result'
+  | 'id_not_found'
+  | 'in_library'
+  | 'all_in_library'
+  | 'skipped'
+  | 'not_reviewed'
+  | 'choice_failed';
+
+/** A game left to complete by hand, and why */
+interface ToDoGame {
+  gameId: string;
+  title: string;
+  reason: ToDoReason;
+  /** For in_library: the game of the library that already has the id of the result. Else null */
+  existingTitle: string | null;
+}
 
 /** A game as the report names it */
 interface NamedGame {
@@ -48,7 +70,7 @@ interface FillSummary {
   completed: NamedGame[];
   /** Games found whose result brought nothing new */
   unchanged: number;
-  toDo: (NamedGame & { reason: ToDoReason })[];
+  toDo: ToDoGame[];
   /** Games whose filling failed, with what to do */
   failed: (NamedGame & { message: string; action: string })[];
   /** The user stopped the search before the end */
@@ -87,6 +109,8 @@ function createMetadataFill(deps: MetadataFillDeps) {
   /** The report being built while the queue runs */
   let draft: FillSummary | null = null;
   let toChoose: GameToChoose[] = [];
+  /** The ids taken by the choices of this queue, with the title of the game that took each */
+  let taken = new Map<number, string>();
 
   /**
    * Logs the failure of one game. A ProviderError was logged by the provider already; a value
@@ -97,13 +121,28 @@ function createMetadataFill(deps: MetadataFillDeps) {
     if (level !== null) logger[level](`${error.name} while filling ${provider} metadata of "${title}": ${error.message}`);
   }
 
+  /**
+   * Logs a game left to do because its result is another game of the library: shown in the report,
+   * so logged as info
+   */
+  function logInLibrary(provider: MetadataProviderId, game: ToDoGame): void {
+    const existing = game.existingTitle === null ? 'every result' : `the result, as "${game.existingTitle}"`;
+    logger.info(`Already in the library while filling ${provider} metadata of "${game.title}": ${existing}`);
+  }
+
+  /** Leaves a game to do by hand */
+  function leave(report: FillSummary, game: ToDoGame): void {
+    report.toDo.push(game);
+    if (game.reason === 'in_library' || game.reason === 'all_in_library') logInLibrary(report.provider, game);
+  }
+
   /** The summary of a report, before the queue */
   function summarize(report: FillReport): FillSummary {
     return {
       provider: report.provider,
       completed: report.filled.map(({ gameId, title }) => ({ gameId, title })),
       unchanged: report.unchanged,
-      toDo: report.skipped.map(({ gameId, title, reason }) => ({ gameId, title, reason })),
+      toDo: [],
       failed: report.failed.map(({ gameId, title, error }) => {
         const { message, action } = describeError(error, t);
         return { gameId, title, message, action };
@@ -114,23 +153,35 @@ function createMetadataFill(deps: MetadataFillDeps) {
     };
   }
 
-  /** Shows the game at this place of the queue, or the report when the queue is over */
+  /**
+   * Shows the first game from this place of the queue that still has a result to choose, or the
+   * report when the queue is over. A result taken by a choice of the queue is marked; a game whose
+   * results are all taken is left to do.
+   */
   function showChoice(report: FillSummary, index: number): void {
-    const current = toChoose[index];
-    if (current === undefined) {
-      summary = report;
-      draft = null;
-      queue = null;
-      toChoose = [];
-      return;
+    for (const [offset, game] of toChoose.slice(index).entries()) {
+      const candidates = game.candidates.map((offer) => ({
+        ...offer,
+        takenBy: offer.takenBy ?? taken.get(offer.candidate.externalId) ?? null,
+      }));
+      if (candidates.some((offer) => offer.takenBy === null)) {
+        const current = { ...game, candidates };
+        queue = { provider: report.provider, current, position: index + offset + 1, total: toChoose.length };
+        return;
+      }
+      leave(report, { gameId: game.gameId, title: game.title, reason: 'all_in_library', existingTitle: null });
     }
-    queue = { provider: report.provider, current, position: index + 1, total: toChoose.length };
+    summary = report;
+    draft = null;
+    queue = null;
+    toChoose = [];
+    taken = new Map();
   }
 
   /** Leaves the shown game to do by hand, and shows the next one */
   function pass(reason: ToDoReason): void {
     if (queue === null || draft === null) return;
-    draft.toDo.push({ gameId: queue.current.gameId, title: queue.current.title, reason });
+    draft.toDo.push({ gameId: queue.current.gameId, title: queue.current.title, reason, existingTitle: null });
     showChoice(draft, queue.position);
   }
 
@@ -193,6 +244,9 @@ function createMetadataFill(deps: MetadataFillDeps) {
       const searched = report.filled.length + report.unchanged + report.toChoose.length;
       if (searched + report.skipped.length + report.failed.length === 0) return;
       draft = summarize(report);
+      for (const { gameId, title, reason, existingTitle } of report.skipped) {
+        leave(draft, { gameId, title, reason, existingTitle });
+      }
       toChoose = report.toChoose;
       showChoice(draft, 0);
     },
@@ -206,12 +260,14 @@ function createMetadataFill(deps: MetadataFillDeps) {
 
     /**
      * Applies the chosen result to the shown game, empty fields only, then shows the next game.
-     * A failure is shown by the notifications, and the game is left to do by hand.
-     * @param candidate One of the results of the shown game
+     * A result taken by another game is not applied. A failure is shown by the notifications, and
+     * the game is left to do by hand.
+     * @param offer One of the results of the shown game
      */
-    async choose(candidate: MetadataCandidate): Promise<void> {
-      if (queue === null || draft === null || applying) return;
+    async choose(offer: OfferedCandidate): Promise<void> {
+      if (queue === null || draft === null || applying || offer.takenBy !== null) return;
       const { gameId, title } = queue.current;
+      const { candidate } = offer;
       applying = true;
       const applied = await games.applyMetadata({ gameId, candidate, replace: [] });
       applying = false;
@@ -220,6 +276,7 @@ function createMetadataFill(deps: MetadataFillDeps) {
         return;
       }
       draft.completed.push({ gameId, title });
+      taken.set(candidate.externalId, title);
       showChoice(draft, queue.position);
     },
 
@@ -232,7 +289,7 @@ function createMetadataFill(deps: MetadataFillDeps) {
     stopChoosing(): void {
       if (queue === null || draft === null || applying) return;
       for (const game of toChoose.slice(queue.position - 1)) {
-        draft.toDo.push({ gameId: game.gameId, title: game.title, reason: 'not_reviewed' });
+        draft.toDo.push({ gameId: game.gameId, title: game.title, reason: 'not_reviewed', existingTitle: null });
       }
       showChoice(draft, toChoose.length);
     },
@@ -247,4 +304,4 @@ function createMetadataFill(deps: MetadataFillDeps) {
 type MetadataFill = ReturnType<typeof createMetadataFill>;
 
 export { createMetadataFill };
-export type { ChoiceQueue, FillSummary, MetadataFill, ToDoReason };
+export type { ChoiceQueue, FillSummary, MetadataFill, ToDoGame, ToDoReason };

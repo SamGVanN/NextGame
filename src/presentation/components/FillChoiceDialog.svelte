@@ -3,6 +3,7 @@
   The queue of choices of the filling of missing metadata: one game at a time with its results,
   kept in memory. Choose applies a result (empty fields only, no API call), Skip leaves the game,
   Stop choosing ends the queue; so does closing the window. Keys 1 to 9 choose, S skips.
+  A result that is another game of the library is greyed out with its title: it cannot be chosen.
 -->
 <script lang="ts">
   import { thumbnailUrl } from '$presentation/format/images';
@@ -29,10 +30,10 @@
       fill.skip();
       return;
     }
-    const candidate = /^[1-9]$/.test(event.key) ? queue.current.candidates[Number(event.key) - 1] : undefined;
-    if (candidate === undefined) return;
+    const offer = /^[1-9]$/.test(event.key) ? queue.current.candidates[Number(event.key) - 1] : undefined;
+    if (offer === undefined) return;
     event.preventDefault();
-    void fill.choose(candidate);
+    void fill.choose(offer);
   }
 </script>
 
@@ -47,8 +48,9 @@
   <p class="text-sm text-ink-muted">{t.fill.queueIntro(queue.current.title)}</p>
   <p class="mb-3 text-xs text-ink-muted">{t.fill.queueShortcuts}</p>
   <ol class="flex flex-col divide-y divide-line">
-    {#each queue.current.candidates as candidate, index (`${queue.current.gameId}-${candidate.externalId}`)}
-      <li class="flex items-center gap-3 py-2">
+    {#each queue.current.candidates as offer, index (`${queue.current.gameId}-${offer.candidate.externalId}`)}
+      {@const candidate = offer.candidate}
+      <li class={['flex items-center gap-3 py-2', offer.takenBy !== null && 'opacity-60']}>
         <span class="w-4 text-center text-xs font-semibold text-ink-muted" aria-hidden="true">
           {index < 9 ? index + 1 : ''}
         </span>
@@ -59,12 +61,15 @@
             {candidate.releaseDate === null ? t.releaseState.tba : t.metadata.released(candidate.releaseDate)}
             {#if candidate.platformNames.length > 0}· {candidate.platformNames.join(', ')}{/if}
           </p>
+          {#if offer.takenBy !== null}
+            <p class="text-xs font-medium text-ink-muted">{t.fill.takenBy(offer.takenBy)}</p>
+          {/if}
         </div>
         <Button
           variant="primary"
-          disabled={fill.applying}
+          disabled={fill.applying || offer.takenBy !== null}
           aria-label={index < 9 ? t.fill.chooseNumber(index + 1, candidate.title) : `${t.metadata.choose} ${candidate.title}`}
-          onclick={() => void fill.choose(candidate)}>{t.metadata.choose}</Button
+          onclick={() => void fill.choose(offer)}>{t.metadata.choose}</Button
         >
       </li>
     {/each}

@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import { t } from '$presentation/i18n/locale';
-  import type { FillSummary } from '$presentation/stores/metadataFill.svelte';
+  import type { FillSummary, ToDoGame } from '$presentation/stores/metadataFill.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
 
@@ -25,6 +25,20 @@
   let leaving = false;
 
   const provider = $derived(t.providers[summary.provider]);
+
+  /** Why a game is left to do, in words */
+  function reasonText(game: ToDoGame): string {
+    switch (game.reason) {
+      case 'no_result':
+      case 'id_not_found':
+      case 'all_in_library':
+        return t.fill.reasons[game.reason](provider);
+      case 'in_library':
+        return t.fill.reasons.in_library(provider, game.existingTitle ?? '');
+      default:
+        return t.fill.reasons[game.reason];
+    }
+  }
 
   function openGame(gameId: string): void {
     leaving = true;
@@ -65,11 +79,7 @@
           {#each summary.toDo as game (game.gameId)}
             <li class="flex items-baseline justify-between gap-3 py-1.5">
               {@render gameLink(game)}
-              <span class="text-right text-xs text-ink-muted">
-                {game.reason === 'no_result' || game.reason === 'id_not_found'
-                  ? t.fill.reasons[game.reason](provider)
-                  : t.fill.reasons[game.reason]}
-              </span>
+              <span class="text-right text-xs text-ink-muted">{reasonText(game)}</span>
             </li>
           {/each}
         </ul>

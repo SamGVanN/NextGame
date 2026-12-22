@@ -144,6 +144,7 @@ const EN: Dictionary = {
       `Several results for "${title}", and none is clearly this game. Choose the right one: only its empty fields are filled.`,
     queueShortcuts: 'Keys 1 to 9 choose a result, S skips the game.',
     chooseNumber: (n, title) => `Choose ${n}: ${title}`,
+    takenBy: (title) => `Already in your lists: ${title}`,
     skip: 'Skip',
     stopChoosing: 'Stop choosing',
     reportTitle: (provider) => `Missing metadata from ${provider}`,
@@ -159,6 +160,10 @@ const EN: Dictionary = {
     reasons: {
       no_result: (provider) => `${provider} found no game with this title`,
       id_not_found: (provider) => `Its ${provider} id is not among the results for this title`,
+      in_library: (provider, title) =>
+        `Its ${provider} result is already in your lists: ${title}. If it is the same game, delete one of them`,
+      all_in_library: (provider) =>
+        `Every ${provider} result is already in your lists. If it is one of them, delete this game`,
       skipped: 'Skipped',
       not_reviewed: 'Not chosen: the choice was stopped',
       choice_failed: 'The chosen result could not be applied',

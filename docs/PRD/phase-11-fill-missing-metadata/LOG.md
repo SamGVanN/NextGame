@@ -127,6 +127,45 @@ fusion 56c9a5e), gardés. Vérifié sur la pointe de `phase/11-fill-missing-meta
 Écart trouvé : un seul, le remplissage qui contournait l'unicité des identifiants, corrigé par
 17ac7d5 (voir « Écarts »). Aucun autre bug d'intégration.
 
+### Doublons dans le remplissage : comportement choisi par le propriétaire
+
+Question du propriétaire le 2026-12-22 : que se passe-t-il si l'utilisateur choisit dans la file
+un résultat dont l'identifiant est déjà dans la bibliothèque ? Constat sur ea238c6 : aucun doublon
+n'était créé (`applyMetadata` refusait), mais le résultat restait cliquable, le refus arrivait en
+notification d'erreur derrière la fenêtre de la file, et le bilan disait seulement « The chosen
+result could not be applied », sans le jeu en cause. Un résultat pris sans demander était rangé
+dans « Failed », alors que ce n'est pas une erreur.
+
+Trois cas posés au propriétaire, réponses :
+
+| Cas | Choix |
+|---|---|
+| Dans la file, un résultat déjà dans la bibliothèque | Grisé, avec « Already in your lists: <titre> » ; ni le bouton ni la touche ne le choisissent |
+| Pris sans demander, le seul résultat qui désigne le jeu est déjà un autre jeu | « To complete by hand », avec le jeu déjà présent nommé, pas dans « Failed » |
+| Tous les résultats d'un jeu sont déjà dans la bibliothèque | Le jeu ne passe pas par la file : « To complete by hand », « Every RAWG result is already in your lists » |
+
+Réalisé :
+
+- `fillMissingMetadata` : `DuplicateGameError` donne `skipped` `in_library` (avec
+  `existingTitle`) ; les résultats à choisir sont marqués (`takenBy`) à la fin de la recherche, sur
+  la bibliothèque à jour, pour qu'un jeu complété plus tard dans la même recherche compte ; un jeu
+  dont tous les résultats sont pris devient `all_in_library`.
+- Store `metadataFill` : marque aussi les identifiants pris par les choix de la file ;
+  `choose` ignore un résultat pris ; un jeu dont tous les résultats sont pris est sauté. Ces cas
+  sont journalisés en `info` : l'utilisateur les voit dans le bilan.
+- `FillChoiceDialog` (ligne grisée, bouton désactivé, touche sans effet) et `FillSummaryDialog`
+  (motif avec le titre du jeu déjà présent).
+- `applyMetadata` garde sa vérification au moment d'enregistrer : un identifiant pris entre la
+  recherche et le choix est encore refusé (`choice_failed`, notification).
+- Tests : 4 nouveaux dans `fillMissingMetadata.spec.ts`, `metadataFill.spec.ts` réécrit pour ces
+  cas (résultat grisé non appliqué, choix de la file qui prend un identifiant, tous les résultats
+  pris, refus tardif), 1 nouveau test de page (grisé, touche 1 sans effet, motifs du bilan, aucun
+  identifiant en double en base).
+- Vérifié : `npm run check` : `COMPLETED 1520 FILES 0 ERRORS 0 WARNINGS`, `Tests 1101 passed
+  (1101)` ; `npm run test:coverage` : passe, 100 % (Statements 1495/1495, Branches 795/795,
+  Functions 566/566, Lines 1278/1278) ; `npm run build` : « Wrote site to "build" ».
+- Non essayé dans l'application lancée.
+
 Recette jouée par le propriétaire le 2026-12-22, avec `npm run tauri dev` et sa clé RAWG (dossier
 de données de l'application installée) :
 
@@ -146,7 +185,7 @@ cas restent couverts par les tests automatiques de la page Lists.
 - Les pauses de 250 ms entre deux recherches valent pour RAWG aussi, qui n'a pas de limite par
   seconde documentée. Elles pourraient passer dans l'adaptateur IGDB, seul concerné.
 - [Issue #4](https://github.com/SamGVanN/NextGame/issues/4) : simplifier la configuration d'IGDB.
-- Scénarios manuels de l'issue #6 (RI6-1 doublon de titre, RI6-2 recherche dans les listes,
-  RI6-3 doublon d'identifiant RAWG ou IGDB), retirés avec le guide : à rejouer et noter dans un
-  LOG, ou abandonner, au choix du propriétaire. Le comportement reste couvert par les tests
-  automatiques.
+- Plus de guide de recette (propriétaire, 2026-12-22) : les cas de doute sont posés au
+  propriétaire pendant le développement. Les scénarios RI6-1 à RI6-3 de l'issue #6 sont couverts
+  par les tests automatiques (blocs « Search in the lists », « Adding a game already in the
+  library », « Adding a game whose RAWG id is already in the library » et le remplissage).

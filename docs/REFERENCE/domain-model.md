@@ -278,9 +278,16 @@ d'un coup tous les jeux depuis **une** API, RAWG ou IGDB :
 - Les autres jeux qui ont des résultats passent ensuite par une file de choix, un par un ;
   l'utilisateur choisit ou passe. Leurs résultats sont gardés en mémoire jusqu'à la fin de la
   file, jamais en base.
-- Un résultat dont l'identifiant est déjà celui d'un autre jeu de la bibliothèque n'est pas
-  appliqué (règle d'unicité, `assertNotInLibrary`) : le jeu est en échec dans le bilan, avec le
-  jeu déjà présent nommé, et le traitement continue. Un choix de la file passe par
-  `applyMetadata`, qui applique la même règle.
+- Un résultat dont l'identifiant est déjà celui d'un autre jeu de la bibliothèque n'est jamais
+  appliqué (règle d'unicité, `assertNotInLibrary`, `findSameGame`). Choix du propriétaire le
+  2026-12-22 :
+  - pris sans demander, il laisse le jeu « à compléter à la main », avec le jeu déjà présent
+    nommé ; le traitement continue. Ce n'est pas un échec : c'est la règle qui protège ;
+  - dans la file de choix, il est grisé, avec le titre du jeu qui a déjà cet identifiant, et ne
+    peut pas être choisi (ni bouton ni touche). Les résultats sont marqués à la fin de la
+    recherche, puis au fil des choix de la file ;
+  - un jeu dont **tous** les résultats sont déjà dans la bibliothèque ne passe pas par la file :
+    il est « à compléter à la main », signe probable qu'il est en double.
+  Un choix passe par `applyMetadata`, qui vérifie encore la règle au moment d'enregistrer.
 
 Voir [api-providers.md](../DEVELOPMENT/api-providers.md).

@@ -6,13 +6,16 @@
  * (findCandidateForGame). The other games are handed back: with their results, for the user to
  * choose from (no API call is needed to apply one), or with the reason they were skipped.
  * Nothing is ever replaced: only empty fields are filled. An automatic backup comes first.
+ * A game is kept once in the library: a result whose id is the one of another game is never
+ * applied. Found for a game, it leaves the game to do; offered to the user, it is marked.
  */
 
 import type { z } from 'zod';
 import { createGame, type Game } from '../../domain/entities/Game';
+import { DuplicateGameError } from '../../domain/errors/DuplicateGameError';
 import { ValidationError } from '../../domain/errors/ValidationError';
 import { findCandidateForGame } from '../../domain/services/candidateMatch.service';
-import { assertNotInLibrary } from '../../domain/services/duplicateGame.service';
+import { assertNotInLibrary, findSameGame } from '../../domain/services/duplicateGame.service';
 import {
   ENRICHABLE_FIELDS,
   hasFieldToFill,
@@ -33,8 +36,11 @@ type FillMissingMetadataInput = z.input<typeof fillMissingMetadataSchema>;
 /** Pause between two searches: IGDB accepts 4 requests per second */
 const PAUSE_BETWEEN_SEARCHES_MS = 250;
 
-/** Why a game was not completed and cannot be chosen from results */
-type FillSkipReason = 'no_result' | 'id_not_found';
+/**
+ * Why a game was not completed and cannot be chosen from results: no result; its id not found
+ * again; the result found is another game of the library (same id); every result is one
+ */
+type FillSkipReason = 'no_result' | 'id_not_found' | 'in_library' | 'all_in_library';
 
 /** A game, as the report names it */
 interface ReportedGame {
@@ -47,14 +53,23 @@ interface FilledGame extends ReportedGame {
   fields: EnrichableField[];
 }
 
+/** A result offered to the user */
+interface OfferedCandidate {
+  candidate: MetadataCandidate;
+  /** The title of the game of the library that already has its id: it cannot be chosen. Null if none */
+  takenBy: string | null;
+}
+
 /** A game with several results and none that designates it: the user chooses */
 interface GameToChoose extends ReportedGame {
-  candidates: MetadataCandidate[];
+  candidates: OfferedCandidate[];
 }
 
 /** A game left as it was, and why */
 interface SkippedGame extends ReportedGame {
   reason: FillSkipReason;
+  /** For in_library: the title of the game of the library that already has the id. Else null */
+  existingTitle: string | null;
 }
 
 /** A game whose filling failed: an unexpected answer of the API, or a value the domain refused */
@@ -105,13 +120,17 @@ const defaultPause: Pause = () => new Promise((resolve) => setTimeout(resolve, P
 
 /**
  * Tells whether a failure concerns one game only, so the filling may go on: an answer the
- * application does not understand, or a value the domain refuses (a DuplicateGameError among them:
- * the result found is another game of the library, by its id). Missing or refused keys and an
+ * application does not understand, or a value the domain refuses. Missing or refused keys and an
  * API out of reach would fail for every game; any other error is a failure of the application.
  */
 function concernsOneGame(error: unknown): boolean {
   if (error instanceof ProviderError) return error.kind === 'unexpected_response';
   return error instanceof ValidationError;
+}
+
+/** The id a result would give the game, as the uniqueness of a game compares it */
+function identityOf(candidate: MetadataCandidate): { rawgId: number } | { igdbId: number } {
+  return candidate.provider === 'rawg' ? { rawgId: candidate.externalId } : { igdbId: candidate.externalId };
 }
 
 /** An error as the report keeps it */
@@ -153,7 +172,9 @@ function makeFillMissingMetadata(
    * @param options Progress and stop
    * @returns The report; a failure that stops the filling is in it, not thrown
    * @throws {ValidationError} If the input is malformed
-   * @throws {Error} If the games cannot be read or the automatic backup fails: nothing is changed
+   * @throws {Error} If the games cannot be read or the automatic backup fails: nothing is changed.
+   *   If they cannot be read at the end, to mark the results to choose, the games completed keep
+   *   what they got.
    */
   return async function fillMissingMetadata(
     input: FillMissingMetadataInput,
@@ -161,6 +182,7 @@ function makeFillMissingMetadata(
   ): Promise<FillReport> {
     const { provider } = parseInput(fillMissingMetadataSchema, input);
     const api = provider === 'rawg' ? deps.rawg : deps.igdb;
+    const idField = provider === 'rawg' ? 'rawgId' : 'igdbId';
     const targets = (await deps.games.findAll())
       .filter((game) => hasFieldToFill(game, provider))
       .sort((a, b) => a.title.localeCompare(b.title, 'fr'));
@@ -179,6 +201,7 @@ function makeFillMissingMetadata(
     if (targets.length === 0) return report;
     report.autoBackup = await createAutoBackup(deps);
     options.onProgress?.(0, targets.length);
+    const waiting: (ReportedGame & { candidates: MetadataCandidate[] })[] = [];
 
     for (const [index, target] of targets.entries()) {
       if (options.signal?.aborted === true) {
@@ -198,22 +221,41 @@ function makeFillMissingMetadata(
             const fields = await fill(game, candidate);
             if (fields.length > 0) report.filled.push({ ...named, fields });
             else report.unchanged++;
-          } else if (game[provider === 'rawg' ? 'rawgId' : 'igdbId'] !== null) {
-            report.skipped.push({ ...named, reason: 'id_not_found' });
+          } else if (game[idField] !== null) {
+            report.skipped.push({ ...named, reason: 'id_not_found', existingTitle: null });
           } else if (candidates.length === 0) {
-            report.skipped.push({ ...named, reason: 'no_result' });
+            report.skipped.push({ ...named, reason: 'no_result', existingTitle: null });
           } else {
-            report.toChoose.push({ ...named, candidates });
+            waiting.push({ ...named, candidates });
           }
         }
       } catch (caught) {
-        if (!concernsOneGame(caught)) {
+        if (caught instanceof DuplicateGameError) {
+          // The result found is another game of the library: the same game, entered twice
+          report.skipped.push({ ...named, reason: 'in_library', existingTitle: caught.existingTitle });
+        } else if (concernsOneGame(caught)) {
+          report.failed.push({ ...named, error: asError(caught) });
+        } else {
           report.error = asError(caught);
           break;
         }
-        report.failed.push({ ...named, error: asError(caught) });
       }
       options.onProgress?.(index + 1, targets.length);
+    }
+
+    // Marked once every game is searched: a game completed after this one was put aside may have
+    // taken the id of one of its results
+    const library = waiting.length === 0 ? [] : await deps.games.findAll();
+    for (const { candidates, ...named } of waiting) {
+      const offered = candidates.map((candidate) => ({
+        candidate,
+        takenBy: findSameGame(library, identityOf(candidate), named.gameId)?.game.title ?? null,
+      }));
+      if (offered.every((offer) => offer.takenBy !== null)) {
+        report.skipped.push({ ...named, reason: 'all_in_library', existingTitle: null });
+      } else {
+        report.toChoose.push({ ...named, candidates: offered });
+      }
     }
     return report;
   };
@@ -228,5 +270,6 @@ export type {
   FillSkipReason,
   FilledGame,
   GameToChoose,
+  OfferedCandidate,
   SkippedGame,
 };

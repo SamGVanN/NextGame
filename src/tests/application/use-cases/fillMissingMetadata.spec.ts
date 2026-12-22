@@ -1,7 +1,8 @@
 /*
  * fillMissingMetadata tests: empty fields filled from the result that designates the game, the
  * other games handed back with their results or the reason they were skipped, an automatic
- * backup first, and the failures that stop the filling or concern one game only
+ * backup first, the failures that stop the filling or concern one game only, and the results that
+ * are another game of the library, never applied
  */
 
 import { describe, it, expect } from 'vitest';
@@ -9,7 +10,6 @@ import { ProviderError } from '../../../application/errors/ProviderError';
 import { makeFillMissingMetadata } from '../../../application/use-cases/fillMissingMetadata.useCase';
 import type { Game } from '../../../domain/entities/Game';
 import type { MetadataCandidate } from '../../../domain/types/MetadataCandidate';
-import { DuplicateGameError } from '../../../domain/errors/DuplicateGameError';
 import { ValidationError } from '../../../domain/errors/ValidationError';
 import { createMetascore } from '../../../domain/value-objects/Metascore';
 import { BEFORE, NOW, createTestDependencies, storedGame, testId } from '../testDependencies';
@@ -34,6 +34,9 @@ function result(externalId: number, title: string, overrides: Partial<MetadataCa
     ...overrides,
   };
 }
+
+/** Results offered to the user, none taken by another game */
+const free = (candidates: MetadataCandidate[]) => candidates.map((candidate) => ({ candidate, takenBy: null }));
 
 /** A complete game for RAWG: nothing to search */
 const COMPLETE_FOR_RAWG = {
@@ -137,12 +140,12 @@ describe('fillMissingMetadata', () => {
     const report = await fill({ provider: 'rawg' });
 
     expect(report.toChoose).toEqual([
-      { gameId: testId(1), title: 'DOOM', candidates: doom },
-      { gameId: testId(4), title: 'witcher 3', candidates: witcher },
+      { gameId: testId(1), title: 'DOOM', candidates: free(doom) },
+      { gameId: testId(4), title: 'witcher 3', candidates: free(witcher) },
     ]);
     expect(report.skipped).toEqual([
-      { gameId: testId(3), title: 'Known id', reason: 'id_not_found' },
-      { gameId: testId(2), title: 'Nothing like it', reason: 'no_result' },
+      { gameId: testId(3), title: 'Known id', reason: 'id_not_found', existingTitle: null },
+      { gameId: testId(2), title: 'Nothing like it', reason: 'no_result', existingTitle: null },
     ]);
     expect(report.filled).toEqual([]);
     expect((await deps.games.findAll()).every((game) => game.updatedAt.getTime() === BEFORE.getTime())).toBe(true);
@@ -245,7 +248,7 @@ describe('fillMissingMetadata', () => {
     expect((await deps.games.findById(testId(2)))?.rawgId).toBeNull();
   });
 
-  it('notes in failure a game whose result has the id of another game, and goes on', async () => {
+  it('leaves to do a game whose result has the id of another game, without saving it, and goes on', async () => {
     const { deps, fill } = setUp(
       storedGame(1, { title: 'Witcher 3', rawgId: 3328 }),
       storedGame(2, { title: 'The Witcher 3: Wild Hunt' }),
@@ -257,27 +260,76 @@ describe('fillMissingMetadata', () => {
 
     const report = await fill({ provider: 'rawg' });
 
-    expect(report.failed).toEqual([
-      { gameId: testId(2), title: 'The Witcher 3: Wild Hunt', error: expect.any(DuplicateGameError) },
+    expect(report.skipped).toEqual([
+      { gameId: testId(2), title: 'The Witcher 3: Wild Hunt', reason: 'in_library', existingTitle: 'Witcher 3' },
     ]);
-    expect(report.failed[0]?.error).toMatchObject({ existingTitle: 'Witcher 3', by: 'rawgId' });
+    expect(report.failed).toEqual([]);
     expect(await deps.games.findById(testId(2))).toMatchObject({ rawgId: null, metascore: null, updatedAt: BEFORE });
     expect(report.filled.map((game) => game.title)).toEqual(['Hades']);
   });
 
-  it('fails the second of two games of the same filling that get the same result, without saving it', async () => {
+  it('leaves to do the second of two games of the same filling that get the same result, without saving it', async () => {
     // Stored twice before the rule of unique titles: both have exactly the title of the result
     const { deps, fill } = setUp(storedGame(1, { title: 'Prey' }), storedGame(2, { title: 'PREY' }));
     deps.rawg.willAnswer([result(480, 'Prey')]);
 
     const report = await fill({ provider: 'rawg' });
 
-    expect(report.filled.map((game) => game.gameId)).toHaveLength(1);
-    const [failed] = report.failed;
-    expect(report.failed).toHaveLength(1);
-    expect(failed?.error).toMatchObject({ name: 'DuplicateGameError', by: 'rawgId' });
+    expect(report.filled).toHaveLength(1);
+    const [first] = report.filled;
+    const [left] = report.skipped;
+    expect(report.skipped).toEqual([{ gameId: left?.gameId, title: left?.title, reason: 'in_library', existingTitle: first?.title }]);
+    expect(left?.gameId).not.toBe(first?.gameId);
     expect((await deps.games.findAll()).filter((game) => game.rawgId === 480)).toHaveLength(1);
-    expect((await deps.games.findById(failed?.gameId ?? ''))?.updatedAt).toEqual(BEFORE);
+    expect((await deps.games.findById(left?.gameId ?? ''))?.updatedAt).toEqual(BEFORE);
+  });
+
+  it('marks the results that are another game of the library, even one completed later in the filling', async () => {
+    const { deps, fill } = setUp(
+      storedGame(1, { title: 'Prey', releaseDate: null }),
+      storedGame(2, { title: 'Prey (2017)', bannerUrl: 'b.jpg', releaseDate: '2017-05-05', metascore: createMetascore(80) }),
+      storedGame(3, { title: 'Prey 2006', ...COMPLETE_FOR_RAWG, rawgId: 2006 })
+    );
+    const prey = [result(2006, 'Prey', { releaseDate: '2006-07-11' }), result(2017, 'Prey', { releaseDate: '2017-05-05' })];
+    deps.rawg.willAnswerFor('Prey', prey);
+    // Searched after « Prey »: takes the id 2017 once « Prey » is put aside
+    deps.rawg.willAnswerFor('Prey (2017)', [result(2017, 'Prey (2017)')]);
+
+    const report = await fill({ provider: 'rawg' });
+
+    expect(report.filled.map((game) => game.title)).toEqual(['Prey (2017)']);
+    expect(report.skipped).toEqual([{ gameId: testId(1), title: 'Prey', reason: 'all_in_library', existingTitle: null }]);
+    expect(report.toChoose).toEqual([]);
+  });
+
+  it('offers the results of a game with the ones taken by another game marked with its title', async () => {
+    const { deps, fill } = setUp(storedGame(1, { title: 'Prey' }), storedGame(2, { title: 'Prey 2006', ...COMPLETE_FOR_RAWG, rawgId: 2006 }));
+    const prey = [result(2006, 'Prey', { releaseDate: '2006-07-11' }), result(2017, 'Prey', { releaseDate: '2017-05-05' })];
+    deps.rawg.willAnswerFor('Prey', prey);
+
+    const report = await fill({ provider: 'rawg' });
+
+    expect(report.toChoose).toEqual([
+      {
+        gameId: testId(1),
+        title: 'Prey',
+        candidates: [
+          { candidate: prey[0], takenBy: 'Prey 2006' },
+          { candidate: prey[1], takenBy: null },
+        ],
+      },
+    ]);
+  });
+
+  it('marks the results of IGDB by their IGDB id', async () => {
+    const { deps, fill } = setUp(storedGame(1, { title: 'Prey' }), storedGame(2, { title: 'Prey 2006', igdbId: 7 }));
+    const prey = [result(7, 'Prey', { provider: 'igdb' }), result(8, 'Prey', { provider: 'igdb' })];
+    deps.igdb.willAnswerFor('Prey', prey);
+    deps.igdb.willAnswerFor('Prey 2006', []);
+
+    const report = await fill({ provider: 'igdb' });
+
+    expect(report.toChoose[0]?.candidates.map((offer) => offer.takenBy)).toEqual(['Prey 2006', null]);
   });
 
   it('keeps a thrown value that is not an Error as an error', async () => {
