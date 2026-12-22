@@ -23,7 +23,7 @@ de route.
 | 08 | [Paramètres](./phase-08-ui-settings/PRD.md) | ✅ Terminée | [LOG](./phase-08-ui-settings/LOG.md) |
 | 09 | [Recette](./phase-09-recette/PRD.md) | ✅ Terminée (37 scénarios joués ; A1 à A4 corrigées ; « Got it », page des listes de valeurs, jaquette, podium ajoutés) | [LOG](./phase-09-recette/LOG.md) |
 | 10 | [Bannière, jaquette et champs à compléter](./phase-10-banner-and-fields/PRD.md) | ✅ Terminée (version 0.2.0) | [LOG](./phase-10-banner-and-fields/LOG.md) |
-| 11 | [Compléter les métadonnées manquantes](./phase-11-fill-missing-metadata/PRD.md) | 🚧 En cours (critères vérifiés par les tests ; recette R11 à jouer par le propriétaire avant la fusion) | [LOG](./phase-11-fill-missing-metadata/LOG.md) |
+| 11 | [Compléter les métadonnées manquantes](./phase-11-fill-missing-metadata/PRD.md) | 🚧 En cours (critères vérifiés ; recette R11 jouée sauf IGDB, Échap et « Stop », voir le LOG) | [LOG](./phase-11-fill-missing-metadata/LOG.md) |
 
 États possibles : ⏳ À faire · 🚧 En cours · ✅ Terminée · 🔁 En révision (une phase terminée
 dont le périmètre a changé ; elle repasse ✅ quand son LOG documente la révision).

@@ -73,8 +73,17 @@ Lines        : 100% ( 1216/1216 )
 `npm run build` : « Wrote site to "build" ». Pas de changement dans `src-tauri/` : `cargo test`
 non relancé.
 
-Non fait : les scénarios R11 n'ont pas été joués dans l'application, faute de clés d'API dans la
-session. Ils restent à jouer par le propriétaire avant la fusion.
+Recette jouée par le propriétaire le 2026-12-22, avec `npm run tauri dev` et sa clé RAWG (dossier
+de données de l'application installée) :
+
+- R11-1 : conforme, sauf Échap sur le menu, non essayé ;
+- R11-2 et R11-3 : conformes ;
+- R11-4 : seulement la relance depuis RAWG quand tous les jeux étaient déjà remplis ; IGDB et
+  « Stop » non essayés ;
+- R11-5 : conforme.
+
+Non joué : IGDB (R11-4), Échap sur le menu (R11-1), « Stop » pendant la recherche (R11-4). Ces
+cas restent couverts par les tests automatiques de la page Lists.
 
 ## Suites
 
