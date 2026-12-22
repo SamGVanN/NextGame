@@ -205,6 +205,23 @@ describe('metadata fill', () => {
     ]);
   });
 
+  it('lists a game whose result is another game of the library, with what to do, logged as info', async () => {
+    const { fill, deps, logger } = setup(
+      storedGame(1, { title: 'Witcher 3', rawgId: 3328, bannerUrl: 'b.jpg', releaseDate: '2015-05-19', metascore: createMetascore(93) }),
+      storedGame(2, { title: 'The Witcher 3: Wild Hunt' })
+    );
+    deps.rawg.willAnswer([candidate(3328, 'The Witcher 3: Wild Hunt')]);
+
+    await fill.start('rawg');
+
+    expect(fill.summary?.failed).toEqual([
+      { gameId: testId(2), title: 'The Witcher 3: Wild Hunt', ...EN.errors.duplicateGame('Witcher 3', 'rawgId') },
+    ]);
+    expect(logger.entries).toEqual([
+      { level: 'info', message: expect.stringMatching(/^DuplicateGameError while filling rawg metadata of "The Witcher 3: Wild Hunt": /) },
+    ]);
+  });
+
   it('stops after the current game when asked, and says so in the report', async () => {
     const { fill, deps } = setup(storedGame(1, { title: 'A game' }), storedGame(2, { title: 'B game' }));
     deps.rawg.willAnswer([]);

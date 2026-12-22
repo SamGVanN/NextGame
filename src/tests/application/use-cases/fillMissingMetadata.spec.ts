@@ -9,6 +9,7 @@ import { ProviderError } from '../../../application/errors/ProviderError';
 import { makeFillMissingMetadata } from '../../../application/use-cases/fillMissingMetadata.useCase';
 import type { Game } from '../../../domain/entities/Game';
 import type { MetadataCandidate } from '../../../domain/types/MetadataCandidate';
+import { DuplicateGameError } from '../../../domain/errors/DuplicateGameError';
 import { ValidationError } from '../../../domain/errors/ValidationError';
 import { createMetascore } from '../../../domain/value-objects/Metascore';
 import { BEFORE, NOW, createTestDependencies, storedGame, testId } from '../testDependencies';
@@ -242,6 +243,26 @@ describe('fillMissingMetadata', () => {
     expect(report.filled.map((game) => game.title)).toEqual(['C game']);
     expect(report.error).toBeNull();
     expect((await deps.games.findById(testId(2)))?.rawgId).toBeNull();
+  });
+
+  it('notes in failure a game whose result has the id of another game, and goes on', async () => {
+    const { deps, fill } = setUp(
+      storedGame(1, { title: 'Witcher 3', rawgId: 3328 }),
+      storedGame(2, { title: 'The Witcher 3: Wild Hunt' }),
+      storedGame(3, { title: 'Hades' })
+    );
+    deps.rawg.willAnswerFor('Witcher 3', [result(3328, 'Witcher 3', { metascore: null, bannerUrl: null, releaseDate: null })]);
+    deps.rawg.willAnswerFor('The Witcher 3: Wild Hunt', [result(3328, 'The Witcher 3: Wild Hunt')]);
+    deps.rawg.willAnswerFor('Hades', [result(1, 'Hades')]);
+
+    const report = await fill({ provider: 'rawg' });
+
+    expect(report.failed).toEqual([
+      { gameId: testId(2), title: 'The Witcher 3: Wild Hunt', error: expect.any(DuplicateGameError) },
+    ]);
+    expect(report.failed[0]?.error).toMatchObject({ existingTitle: 'Witcher 3', by: 'rawgId' });
+    expect(await deps.games.findById(testId(2))).toMatchObject({ rawgId: null, metascore: null, updatedAt: BEFORE });
+    expect(report.filled.map((game) => game.title)).toEqual(['Hades']);
   });
 
   it('keeps a thrown value that is not an Error as an error', async () => {

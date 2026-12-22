@@ -12,6 +12,7 @@ import type { z } from 'zod';
 import { createGame, type Game } from '../../domain/entities/Game';
 import { ValidationError } from '../../domain/errors/ValidationError';
 import { findCandidateForGame } from '../../domain/services/candidateMatch.service';
+import { assertNotInLibrary } from '../../domain/services/duplicateGame.service';
 import {
   ENRICHABLE_FIELDS,
   hasFieldToFill,
@@ -104,7 +105,8 @@ const defaultPause: Pause = () => new Promise((resolve) => setTimeout(resolve, P
 
 /**
  * Tells whether a failure concerns one game only, so the filling may go on: an answer the
- * application does not understand, or a value the domain refuses. Missing or refused keys and an
+ * application does not understand, or a value the domain refuses (a DuplicateGameError among them:
+ * the result found is another game of the library, by its id). Missing or refused keys and an
  * API out of reach would fail for every game; any other error is a failure of the application.
  */
 function concernsOneGame(error: unknown): boolean {
@@ -129,12 +131,17 @@ function makeFillMissingMetadata(
   /**
    * Fills the game with the result found for it, if it brings something
    * @returns The fields filled, empty if nothing was new
+   * @throws {DuplicateGameError} If another game already has the id of the result: the same game
    * @throws {ValidationError} If a value breaks a rule of the domain
    */
   async function fill(game: Game, candidate: MetadataCandidate): Promise<EnrichableField[]> {
     const changes = pickEnrichment(game, proposeMetadata(candidate), []);
     const fields = ENRICHABLE_FIELDS.filter((field) => field in changes);
     if (fields.length === 0) return [];
+    // As in applyMetadata: the id of the result must not be the one of another game
+    if (changes.rawgId !== undefined || changes.igdbId !== undefined) {
+      assertNotInLibrary(await deps.games.findAll(), { rawgId: changes.rawgId, igdbId: changes.igdbId }, game.id);
+    }
     // Rebuilt through createGame() so that every rule is checked again on the result
     await deps.games.save(createGame({ ...game, ...changes, updatedAt: deps.now() }));
     return fields;
