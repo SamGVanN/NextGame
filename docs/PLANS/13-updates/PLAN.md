@@ -152,14 +152,14 @@ Warning ou Error.
 
 ## Critères d'acceptation
 
-- [ ] `checkForUpdate`, `installUpdate` et les préférences sont couverts par des tests (à jour,
+- [x] `checkForUpdate`, `installUpdate` et les préférences sont couverts par des tests (à jour,
       disponible, échec de recherche, échec de la sauvegarde avant installation, échec du
       téléchargement) ; `npm run test:coverage` passe.
-- [ ] `StoreUpdatePreferences` : clé absente → désactivé ; clé abîmée → erreur nommant le champ,
+- [x] `StoreUpdatePreferences` : clé absente → désactivé ; clé abîmée → erreur nommant le champ,
       sans toucher aux clés d'API ; vérifié par test.
-- [ ] La section About de Settings montre le bouton, la case (décochée sur une installation
+- [x] La section About de Settings montre le bouton, la case (décochée sur une installation
       neuve) et chacun des trois résultats ; vérifié par tests de composants.
-- [ ] La case décochée, aucun appel au plugin au démarrage ; cochée, un appel, sans retarder
+- [x] La case décochée, aucun appel au plugin au démarrage ; cochée, un appel, sans retarder
       l'ouverture ; vérifié par test.
 - [ ] Le workflow s'arrête avec un message si un secret de signature manque ; vérifié en lisant
       le workflow et par une exécution sans secret.
@@ -172,7 +172,7 @@ Warning ou Error.
 - [ ] Un installateur dont la signature ne correspond pas est refusé avec un message ; essai du
       propriétaire, noté dans le LOG.
 - [ ] Documentation listée plus haut à jour ; APP-08 à APP-10 à ✅ dans PRODUCT.md.
-- [ ] `npm run check`, `npm run test:coverage`, `npm run build` et `cargo test` passent.
+- [x] `npm run check`, `npm run test:coverage`, `npm run build` et `cargo test` passent.
 
 ## Risques
 

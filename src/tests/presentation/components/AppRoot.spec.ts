@@ -63,6 +63,15 @@ describe('AppRoot', () => {
     await waitFor(() => expect(screen.getByTestId('owned').textContent).toBe('Game 1,Game 2,Game 3'));
   });
 
+  it('shows the library without waiting for the search, even one that does not answer', async () => {
+    const started = startTestApplication(collection());
+    await started.deps.updatePreferences.save({ checkAtStartup: true });
+    started.deps.updater.hold = new Promise(() => {});
+    render(AppRootHarness, { props: { start: async () => started.app, isDesktop: true, gameId: GAME_3 } });
+    await waitFor(() => expect(screen.getByTestId('owned').textContent).toBe('Game 1,Game 2,Game 3'));
+    expect(started.deps.updater.events).toEqual(['check']);
+  });
+
   it('does not look for a newer version at the start by default', async () => {
     const started = startTestApplication(collection());
     render(AppRootHarness, { props: { start: async () => started.app, isDesktop: true, gameId: GAME_3 } });

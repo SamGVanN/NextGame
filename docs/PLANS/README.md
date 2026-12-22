@@ -70,7 +70,8 @@ Un plan à venir prend le numéro suivant ; on avance dans l'ordre, c'est un pro
    leur résultat va dans le `LOG.md`. Il n'y a plus de guide de recette : celui de la phase 09
    (`09-recette/GUIDE.md`) a été retiré le 2026-12-22, sur décision du propriétaire, car il
    ralentissait l'avancement et créait des conflits de fusion ; il reste dans l'historique Git.
-6. **Mettre à jour `PRODUCT.md`** : les exigences livrées passent à ✅.
+6. **Mettre à jour `PRODUCT.md`** : les exigences livrées passent à ✅ ; et `CHANGELOG.md` :
+   ce que l'utilisateur voit de nouveau, sous « Non publié ».
 7. **Journaliser** dans `LOG.md` (modèle ci-dessous) et mettre à jour le tableau d'avancement.
 8. **Fusionner** dans `main` seulement quand la [définition de terminé](#définition-de-terminé)
    est atteinte, et avec l'accord du propriétaire.
@@ -83,6 +84,8 @@ Un plan est terminé, et sa branche peut être fusionnée, quand **tout** ceci e
 - un critère qui ne peut pas être tenu a été retiré ou modifié par une ligne de « Changements
   de périmètre » validée par le propriétaire du projet : jamais laissé non coché ;
 - les exigences qu'il livre sont à ✅ dans [PRODUCT.md](../PRODUCT.md) ;
+- ce qu'il change pour l'utilisateur est sous « Non publié » dans
+  [CHANGELOG.md](../../CHANGELOG.md) ;
 - le `LOG.md` donne la preuve de chaque critère, les écarts et les suites ;
 - le tableau d'avancement indique ✅ ;
 - `npm run check` et `npm run test:coverage` passent sur la branche.

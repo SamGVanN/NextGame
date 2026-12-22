@@ -11,6 +11,7 @@ Rust se limite à :
 - la fenêtre et son cycle de vie ;
 - l'enregistrement des plugins Tauri ;
 - l'embarquement des migrations SQL (plugin SQL) ;
+- l'installation des mises à jour (plugin updater, qui vérifie leur signature) ;
 - la copie de la base avant l'application de migrations en attente
   (`src-tauri/src/pre_migration_backup.rs`, voir
   [data-safety.md](../DEVELOPMENT/data-safety.md#sauvegardes-automatiques)).
@@ -26,7 +27,9 @@ Cible : 90 % TypeScript, 10 % Rust. Aucune logique métier en Rust.
 | Fichiers de backup | `tauri-plugin-fs` | Lecture et écriture dans le dossier de données de l'app |
 | Choisir un fichier à importer ou exporter | `tauri-plugin-dialog` | Boîtes de dialogue natives, derrière le port `FileDialog` de l'application |
 | Paramètres et clés d'API | `tauri-plugin-store` | Fichier JSON dans le dossier de données de l'app |
-| Ouvrir une page dans le navigateur (RAWG, console Twitch, recherche HowLongToBeat) | `tauri-plugin-opener` | La fenêtre n'ouvre pas les liens externes ; seules les pages de `src/presentation/links.ts` sont autorisées (`https://rawg.io/`, `https://rawg.io/apidocs`, `https://dev.twitch.tv/console`, et la recherche `https://howlongtobeat.com/?q=*`), par le port `LinkOpener`, et le script qui ouvre seul les liens `target="_blank"` est désactivé pour qu'un échec s'affiche |
+| Ouvrir une page dans le navigateur (RAWG, console Twitch, recherche HowLongToBeat, releases de NextGame) | `tauri-plugin-opener` | La fenêtre n'ouvre pas les liens externes ; seules les pages de `src/presentation/links.ts` sont autorisées (`https://rawg.io/`, `https://rawg.io/apidocs`, `https://dev.twitch.tv/console`, la recherche `https://howlongtobeat.com/?q=*`, la page des releases et celle de chaque version, `…/releases/tag/v*`), par le port `LinkOpener`, et le script qui ouvre seul les liens `target="_blank"` est désactivé pour qu'un échec s'affiche |
+| Chercher, télécharger et installer une nouvelle version | `tauri-plugin-updater` | Lit `latest.json` de la dernière release GitHub publiée (`plugins.updater` de `tauri.conf.json`), vérifie la signature de l'installateur avec la clé publique embarquée (`requireSignedVersion` : elle doit nommer la version annoncée), puis l'installe ; c'est lui qui contacte GitHub, pas le plugin HTTP. Port `UpdateChecker` (plan 13) |
+| Redémarrer après une mise à jour | `tauri-plugin-process` | Seule la permission `process:allow-restart` est accordée |
 
 Chaque plugin n'est ajouté que dans la phase qui en a besoin, avec les permissions minimales
 dans `src-tauri/capabilities/default.json`.

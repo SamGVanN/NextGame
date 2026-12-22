@@ -1,0 +1,94 @@
+# Plan 13 — Journal
+
+> Plan en cours (🚧). Ce journal est complété à chaque session ; il ne dit que ce qui a été
+> vérifié.
+
+## Résumé
+
+Session du 2026-12-22 : le code est écrit et testé (recherche, installation après sauvegarde,
+préférence au démarrage, section About de Settings), le workflow signe les installateurs et
+joint `latest.json`, et les notes de release viennent de `CHANGELOG.md`, tenu à jour par une
+règle d'`AGENTS.md` et deux skills (`update-changelog`, `prepare-release`). Il reste à créer la
+clé de signature et à faire les essais réels.
+
+## Critères d'acceptation
+
+- [x] Use cases couverts — vérifié par `src/tests/application/use-cases/updates.spec.ts` (à
+      jour, version disponible, échec de recherche, échec de la sauvegarde : rien n'est
+      téléchargé, échec de l'installation : pas de redémarrage, la sauvegarde reste ;
+      préférences lues, enregistrées, refusées si mal formées, remplaçant des préférences
+      abîmées) et par `npm run test:coverage` (100 % partout, 1680 instructions).
+- [x] `StoreUpdatePreferences` — vérifié par `store-update-preferences.spec.ts` : clé absente →
+      `checkAtStartup: false` ; clé abîmée → `ValidationError` nommant `updates.checkAtStartup`,
+      clés d'API toujours lisibles ; les deux dépôts partagent un seul Store (une ouverture, les
+      deux clés écrites).
+- [x] Section About — vérifié par `SettingsPage.spec.ts`, « Settings page: updates » : case
+      décochée sur une installation neuve puis enregistrée, choix relu, « à jour », recherche en
+      cours (bouton désactivé), version disponible avec « What's new » (page de la version) et
+      installation après confirmation (sauvegarde, installation, redémarrage), progression en
+      pourcentage, sans pourcentage, puis installation ; échec avec cause, quoi faire et lien vers
+      les releases (journalisé en info) ; installateur refusé pour sa signature, version encore
+      installable.
+- [x] Démarrage — vérifié par `AppRoot.spec.ts` : sans la case, aucun appel ; avec la case et
+      une version disponible, un message qui mène à Settings ; avec une recherche qui ne répond
+      jamais, la bibliothèque s'affiche quand même.
+- [ ] Workflow sans secret — vérifié en lisant `release.yml` (étape « Signature des mises à jour
+      configurée » du job *Vérifier*) ; **pas encore exécuté** sans secret.
+- [ ] Release brouillon avec `latest.json` et `.sig` — pas encore : attend la clé de signature.
+- [ ] Mise à jour de bout en bout sous Windows — pas encore : attend la clé ; essai du
+      propriétaire (procédure dans development.md, « Essayer une mise à jour en local »).
+- [ ] Signature refusée — pas encore : essai du propriétaire.
+- [ ] Documentation et PRODUCT.md — documentation à jour (PRODUCT.md, architecture.md,
+      data-safety.md, development.md, git.md, AGENTS.md, plans) ; APP-08 à APP-10 restent ⏳
+      jusqu'aux essais réels.
+- [x] Vérifications — `npm run check` (svelte-check 0 erreur, 85 fichiers, 1217 tests),
+      `npm run test:coverage` (100 %), `npm run build`, `cargo test` (5 tests) passent le
+      2026-12-22. À relancer avant la fusion.
+
+## Écarts avec le plan
+
+- `requireSignedVersion: true`, et `createUpdaterArtifacts` déplacé dans
+  `src-tauri/tauri.updater.conf.json` : voir « Changements de périmètre » du PLAN.md.
+- `CHANGELOG.md`, la règle 10 d'`AGENTS.md` et les skills `update-changelog` et
+  `prepare-release` : demandés par le propriétaire pendant le plan (même section).
+- La clé publique (`plugins.updater.pubkey`) est **vide** dans `tauri.conf.json` tant que le
+  propriétaire n'a pas créé la clé : la recherche marche, mais toute installation serait
+  refusée, et le workflow refuse de construire une release.
+- Les notifications ont deux nouveautés pour l'interface des mises à jour : un message qui mène
+  à une page de l'application (il reste jusqu'à ce qu'on le ferme ou le suive), et
+  `report`/`show` pour afficher dans la page une erreur décrite et journalisée une seule fois.
+
+## Vérifications
+
+- Dépendances (skill `dependency-compatibility`) : `@tauri-apps/plugin-updater` 2.14.1 et
+  `@tauri-apps/plugin-process` 2.4.0 (npm), `tauri-plugin-updater` 2.14.1 et
+  `tauri-plugin-process` 2.4.0 (Rust), sur `@tauri-apps/api` 2.13.0 et `tauri` 2.13.0 ; les
+  versions 3.0.0-alpha publiées ne sont pas prises. `npm audit` identique avant et après :
+  9 en dev (1 critique, 1 haute, 6 modérées, 1 basse), 1 modérée en production, aucune
+  introduite. `cargo check` sans avertissement une fois les plugins enregistrés.
+- `requireSignedVersion` : la CLI enregistre la version dans la signature depuis
+  `@tauri-apps/cli` 2.12.0 (changelog de la CLI) ; le projet est en 2.13.0.
+- `--config src-tauri/tauri.updater.conf.json` : un fichier volontairement invalide passé ainsi
+  depuis la racine est lu et fusionné (erreur `identifier: 5 is not of type "string"`), un
+  chemin absent est refusé : le chemin du workflow est bon.
+- `node scripts/release-notes.mjs 0.3.0` refuse tant que « Non publié » a des entrées
+  (attendu : la version n'est pas encore préparée).
+- Skill `update-developer-docs` : `check-docs-drift.mjs` → « No drift detected ».
+
+## Reste à faire
+
+1. Le propriétaire crée la clé (development.md, « Clé de signature des mises à jour »), met la
+   clé privée et son mot de passe dans les secrets GitHub, et donne la clé publique.
+2. Clé publique dans `tauri.conf.json`, et un test qui vérifie que c'est une clé minisign.
+3. Essais réels : workflow sans secret, release brouillon, mise à jour de bout en bout en local
+   sous Windows, signature refusée.
+4. APP-08 à APP-10 à ✅, LOG complet, tableau d'avancement à ✅, fusion avec l'accord du
+   propriétaire.
+5. Puis la v0.3.0 avec le skill `prepare-release` ; la branche `chore/release-0.3.0` est
+   remplacée par ce travail et peut être supprimée.
+
+## Suites
+
+- Une installation faite avec le `.msi` puis mise à jour par l'installateur NSIS pourrait
+  laisser deux entrées dans la liste des programmes de Windows (risque du plan) : à vérifier
+  pendant l'essai de bout en bout.
