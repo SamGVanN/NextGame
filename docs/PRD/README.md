@@ -63,10 +63,11 @@ En pratique, on avance dans l'ordre numérique : c'est un projet mené seul.
    commandes. Un critère vérifié est **coché dans le `PRD.md`** tout de suite ; sa preuve
    (commande, résultat) va dans le `LOG.md`. Un critère non vérifié reste non coché, et le
    `LOG.md` dit pourquoi.
-   Les essais à la main dans l'application (`npm run tauri dev`) ne sont pas faits pendant les
-   phases 04 à 08 : chaque phase écrit ses scénarios dans le
-   [guide de recette](./phase-09-recette/GUIDE.md), joué en phase 09 sur l'application finale.
-   Ce qui peut être vérifié par un test automatique l'est.
+   Ce qui peut être vérifié par un test automatique l'est. Les essais à la main dans
+   l'application (`npm run tauri dev`) sont faits par le propriétaire quand il le juge utile, et
+   leur résultat va dans le `LOG.md`. Il n'y a plus de guide de recette : celui de la phase 09
+   (`phase-09-recette/GUIDE.md`) a été retiré le 2026-12-22, sur décision du propriétaire, car il
+   ralentissait l'avancement et créait des conflits de fusion ; il reste dans l'historique Git.
 5. **Journaliser** dans `LOG.md` (modèle ci-dessous) et mettre à jour le tableau d'avancement.
 6. **Fusionner** dans `main` seulement quand la [définition de terminé](#définition-de-terminé)
    est atteinte.
@@ -123,8 +124,7 @@ Ce qui a été fait autrement que prévu, et pourquoi.
 
 ## Vérifications
 Sortie réelle de `npm run check`, `npm run test:coverage`, `npm run build`,
-et `cargo test` si la phase touche `src-tauri/`. Les essais dans `npm run tauri dev` vont au
-guide de recette de la phase 09.
+et `cargo test` si la phase touche `src-tauri/`, et les essais faits dans `npm run tauri dev`.
 
 ## Suites
 Idées et problèmes repérés, hors périmètre.

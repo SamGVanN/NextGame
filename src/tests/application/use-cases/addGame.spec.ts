@@ -4,6 +4,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { makeAddGame, type AddGameInput } from '../../../application/use-cases/addGame.useCase';
+import { DuplicateGameError } from '../../../domain/errors/DuplicateGameError';
 import { NotFoundError } from '../../../domain/errors/NotFoundError';
 import { ValidationError } from '../../../domain/errors/ValidationError';
 import { expectContiguous } from '../../helpers/expectContiguous';
@@ -36,11 +37,12 @@ describe('addGame', () => {
     expectContiguous(stored);
   });
 
-  it('puts a new wish-list game at the end of the wish list', async () => {
+  it('puts a new wish-list game at the top of the wish list, the others one rank lower', async () => {
     const deps = createTestDependencies(collection());
     const added = await makeAddGame(deps)(input({ owned: false }));
-    expect(added.manualRank).toBe(3);
-    expect(rankedIds(deps.games.all(), false)).toEqual([testId(11), testId(12), generatedId(1)]);
+    expect(added.manualRank).toBe(1);
+    expect(rankedIds(deps.games.all(), false)).toEqual([generatedId(1), testId(11), testId(12)]);
+    expect(rankedIds(deps.games.all(), true)).toEqual([testId(1), testId(2), testId(3)]);
     expectContiguous(deps.games.all());
   });
 
@@ -48,7 +50,7 @@ describe('addGame', () => {
     const deps = createTestDependencies(collection());
     const { platformId: _left, ...withoutPlatform } = input();
     expect((await makeAddGame(deps)(withoutPlatform)).platformId).toBeNull();
-    expect((await makeAddGame(deps)(input({ platformId: null }))).platformId).toBeNull();
+    expect((await makeAddGame(deps)(input({ title: 'Celeste', platformId: null }))).platformId).toBeNull();
   });
 
   it('ranks the first game of an empty collection first', async () => {
@@ -119,6 +121,46 @@ describe('addGame', () => {
     const adding = makeAddGame(deps)(input(overrides as Partial<AddGameInput>));
     await expect(adding).rejects.toThrow(ValidationError);
     expect(deps.games.all()).toEqual(collection());
+  });
+
+  it.each([
+    { name: 'its exact title', title: 'Game 2' },
+    { name: 'its title in another case, with punctuation', title: '  GAME-2! ' },
+    { name: 'the title of a wish-list game', title: 'game 11' },
+    { name: 'the title of a finished game', title: 'Game 20' },
+  ])('refuses a game already in the library under $name, and saves nothing', async ({ title }) => {
+    const deps = createTestDependencies(collection());
+    const adding = makeAddGame(deps)(input({ title }));
+    await expect(adding).rejects.toThrow(DuplicateGameError);
+    await expect(makeAddGame(deps)(input({ title }))).rejects.toThrow(ValidationError);
+    expect(deps.games.all()).toEqual(collection());
+  });
+
+  it('names the game already there', async () => {
+    const deps = createTestDependencies(collection());
+    await expect(makeAddGame(deps)(input({ title: 'game 11' }))).rejects.toMatchObject({ existingTitle: 'Game 11' });
+  });
+
+  it.each([
+    { by: 'rawgId', overrides: { title: 'Another title', rawgId: 3328 }, existing: 'Game 2' },
+    { by: 'igdbId', overrides: { title: 'Another title', igdbId: 1942 }, existing: 'Game 12' },
+  ])('refuses a game whose $by is the one of a game already there, and saves nothing', async ({ by, overrides, existing }) => {
+    const games = collection().map((game) =>
+      game.id === testId(2) ? { ...game, rawgId: 3328 } : game.id === testId(12) ? { ...game, igdbId: 1942 } : game
+    );
+    const deps = createTestDependencies(games);
+    await expect(makeAddGame(deps)(input(overrides))).rejects.toMatchObject({ name: 'DuplicateGameError', by, existingTitle: existing });
+    expect(deps.games.all()).toEqual(games);
+  });
+
+  it('accepts a game without ids next to other games without ids', async () => {
+    const deps = createTestDependencies(collection());
+    expect((await makeAddGame(deps)(input({ rawgId: null, igdbId: null }))).rawgId).toBeNull();
+  });
+
+  it('accepts a title that only contains the one of a game already there', async () => {
+    const deps = createTestDependencies(collection());
+    expect((await makeAddGame(deps)(input({ title: 'Game 2 Remastered' }))).title).toBe('Game 2 Remastered');
   });
 
   it('tells how to use an archived entry', async () => {

@@ -89,6 +89,10 @@ const EN: Dictionary = {
     durationsHint: 'In hours, as HowLongToBeat gives them: 12.5 for 12 h 30.',
     sourceNeedsOwned: 'Only an owned game has a source.',
     required: 'Fill in the title to save.',
+    sameGame: (title, by) =>
+      by === 'title'
+        ? `${title} is already in your lists: give this game another title to save it.`
+        : `${title} is already in your lists with this ${by === 'rawgId' ? 'RAWG' : 'IGDB'} id: clear it, or pick another result, to save this game.`,
     added: (title) => `${title} added.`,
     saved: 'Changes saved.',
     delete: 'Delete',
@@ -103,6 +107,7 @@ const EN: Dictionary = {
     intro: 'Type the title, then search it on RAWG to fill in the banner, the Metascore and the release date.',
     search: 'Search RAWG',
     byHand: 'Enter by hand',
+    alreadyThere: (title) => `${title} is already in your lists. Search it on the Lists page to open it.`,
   },
   metadata: {
     searchRawg: 'Search RAWG',
@@ -165,6 +170,10 @@ const EN: Dictionary = {
     addGame: 'Add a game',
     empty: 'No game in this list yet.',
     dragHint: 'Drag a game to change its rank.',
+    search: 'Search a title',
+    searchPlaceholder: 'Part of a title',
+    searchDragHint: 'Clear the search to change the ranks by drag and drop.',
+    noMatch: 'No game of this list matches the search.',
     finished: (count) => `Finished and abandoned (${count})`,
     coverAlt: (title) => `Cover of ${title}`,
     bannerAlt: (title) => `Banner of ${title}`,
@@ -329,6 +338,16 @@ const EN: Dictionary = {
       message: 'This change was refused: some values are not valid.',
       action: 'Check the values against the details below, correct them, then try again.',
     },
+    duplicateGame: (title, by) =>
+      by === 'title'
+        ? {
+            message: `${title} is already in your lists.`,
+            action: 'Open it from the Lists page to change it, or give this game another title if it is a different one.',
+          }
+        : {
+            message: `${title} is already in your lists, with the same ${by === 'rawgId' ? 'RAWG' : 'IGDB'} id.`,
+            action: 'Open it from the Lists page to change it. If this is a different game, pick another result, or clear the id of this one.',
+          },
     notFound: {
       message: 'This item no longer exists.',
       action: 'It may have been removed in the meantime: check the current data, then try again.',

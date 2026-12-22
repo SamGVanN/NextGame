@@ -10,7 +10,7 @@ import { createMinutes } from '../../../domain/value-objects/Minutes';
 import { EN } from '../../../presentation/i18n/en';
 import { RAWG_HOME } from '../../../presentation/links';
 import ListsPage from '../../../presentation/pages/ListsPage.svelte';
-import { GENRE_RPG, PLATFORM_PC, SOURCE_STEAM } from '../../domain/gameFactory';
+import { GENRE_RPG, PLATFORM_PC, SOURCE_STEAM, rank } from '../../domain/gameFactory';
 import {
   GENRE_ARCHIVED,
   PLATFORM_ARCHIVED,
@@ -328,5 +328,67 @@ describe('Link to RAWG', () => {
     links.failNext(new Error('Could not open https://rawg.io/ in the browser: no browser'));
     await fireEvent.click(screen.getByRole('link', { name: 'RAWG' }));
     expect((await screen.findByRole('alert')).textContent).toContain('no browser');
+  });
+});
+
+describe('Title or id of another game', () => {
+  it('cannot be given to a game: the sheet says so and does not save', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.input(within(sheet).getByRole('textbox', { name: /Title/ }), { target: { value: 'GAME 11' } });
+    expect(within(sheet).getByText(EN.gameSheet.sameGame('Game 11', 'title'))).toBeTruthy();
+    expect(within(sheet).getByRole<HTMLButtonElement>('button', { name: EN.common.save }).disabled).toBe(true);
+    expect(stored(deps, 1)).toMatchObject({ title: 'Game 1' });
+  });
+
+  it('is not the own title of the game, written another way', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.input(within(sheet).getByRole('textbox', { name: /Title/ }), { target: { value: 'GAME 1' } });
+    expect(within(sheet).queryByText(/already in your lists/)).toBeNull();
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(stored(deps, 1)).toMatchObject({ title: 'GAME 1' }));
+  });
+
+  it('leaves editable two games stored with the same title before the rule', async () => {
+    const twins = [storedGame(1, { title: 'Hades' }), storedGame(2, { title: 'hades', manualRank: rank(2) })];
+    const { deps } = await renderPages([ListsPage], twins, ready);
+    const sheet = await openSheet('hades');
+    expect(within(sheet).queryByText(/already in your lists/)).toBeNull();
+    await fireEvent.input(within(sheet).getByLabelText(EN.fields.notes), { target: { value: 'Duplicate' } });
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(stored(deps, 2)).toMatchObject({ notes: 'Duplicate' }));
+  });
+});
+
+describe('RAWG or IGDB id of another game', () => {
+  const library = () => [
+    storedGame(1, { rawgId: 3328 }),
+    storedGame(2, { manualRank: rank(2), igdbId: 1942 }),
+    storedGame(3, { manualRank: rank(3) }),
+  ];
+
+  it.each([
+    { field: EN.fields.rawgId, value: '3328', other: 'Game 1', by: 'rawgId' as const },
+    { field: EN.fields.igdbId, value: '1942', other: 'Game 2', by: 'igdbId' as const },
+  ])('cannot be given to a game by hand: $by', async ({ field, value, other, by }) => {
+    const { deps } = await renderPages([ListsPage], library(), ready);
+    const sheet = await openSheet('Game 3');
+    await fireEvent.input(within(sheet).getByLabelText(field), { target: { value } });
+    expect(within(sheet).getByText(EN.gameSheet.sameGame(other, by))).toBeTruthy();
+    expect(within(sheet).getByRole<HTMLButtonElement>('button', { name: EN.common.save }).disabled).toBe(true);
+    expect(stored(deps, 3)).toMatchObject({ rawgId: null, igdbId: null });
+  });
+
+  it('is refused when it comes with a search result, and the game is left unchanged', async () => {
+    const { deps } = await renderPages([ListsPage], library(), ready);
+    deps.rawg.willAnswer([candidate(3328, 'Game 3')]);
+    const sheet = await openSheet('Game 3');
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.metadata.searchRawg }));
+    const review = await screen.findByRole('dialog', { name: EN.metadata.reviewTitle('RAWG', 'Game 3') });
+    await fireEvent.click(within(review).getByRole('button', { name: EN.metadata.apply }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(EN.errors.duplicateGame('Game 1', 'rawgId').message);
+    expect(stored(deps, 3)).toMatchObject({ rawgId: null, bannerUrl: null });
   });
 });

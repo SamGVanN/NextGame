@@ -3,6 +3,7 @@
  * Filters the ranking view and gives each ranked game its position in the filtered view
  * (the "real-time ranking" column of the Excel workbook). A display computation only: the
  * ranking itself is not recomputed and global positions do not change.
+ * Also the search in the titles of the Lists page, with the same comparison.
  */
 
 import type { z } from 'zod';
@@ -11,6 +12,7 @@ import type { RankedGame } from '../../domain/types/RankedGame';
 import { gameFilterSchema, type GameFilter } from '../dto/gameFilter.dto';
 import { parseInput } from '../dto/parseInput';
 import type { Ranking } from '../use-cases/getRanking.useCase';
+import type { GameList, GameLists } from '../use-cases/listGames.useCase';
 
 /** A ranked game with its position among the games kept by the filter */
 interface FilteredRankedGame extends RankedGame {
@@ -66,7 +68,6 @@ function isWithin(metascore: number | null, min: number | null | undefined, max:
  * Tells whether a game meets every criterion
  */
 function matches(game: Game, criteria: Criteria): boolean {
-  const search = normalized(criteria.title ?? '').trim();
   return (
     isOneOf(criteria.sourceIds, game.sourceId) &&
     isOneOf(criteria.statuses, game.status) &&
@@ -75,8 +76,31 @@ function matches(game: Game, criteria: Criteria): boolean {
     isWithin(game.metascore, criteria.metascoreMin, criteria.metascoreMax) &&
     hasOneOf(criteria.gameModes, game.gameModes) &&
     hasOneOf(criteria.genreIds, game.genreIds) &&
-    (search === '' || normalized(game.title).includes(search))
+    titleContains(game.title, criteria.title ?? '')
   );
+}
+
+/**
+ * Tells whether a title contains the search, case and accents ignored; an empty search keeps all
+ */
+function titleContains(title: string, search: string): boolean {
+  const wanted = normalized(search).trim();
+  return wanted === '' || normalized(title).includes(wanted);
+}
+
+/**
+ * Keeps, in both lists of the Lists page, the games whose title contains the search. Each list
+ * keeps its order; the ranks are not changed. Pure function.
+ * @param lists The output of listGames
+ * @param search Part of a title, case and accents ignored; empty keeps every game
+ * @returns The games kept, in the same lists
+ */
+function searchGameLists(lists: GameLists, search: string): GameLists {
+  const keep = (list: GameList): GameList => ({
+    ranked: list.ranked.filter((game) => titleContains(game.title, search)),
+    unranked: list.unranked.filter((game) => titleContains(game.title, search)),
+  });
+  return { owned: keep(lists.owned), wishlist: keep(lists.wishlist) };
 }
 
 /**
@@ -96,5 +120,5 @@ function filterGames(ranking: Ranking, filter: GameFilter): FilteredRanking {
   };
 }
 
-export { filterGames };
+export { filterGames, searchGameLists };
 export type { FilteredRankedGame, FilteredRanking };

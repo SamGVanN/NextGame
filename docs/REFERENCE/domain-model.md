@@ -16,7 +16,7 @@ ni de bibliothèque externe (Zod compris). Voir [architecture.md](./architecture
 | Champ | Type | Obligatoire | Règles |
 |---|---|---|---|
 | `id` | `string` | oui | UUID v4 (format vérifié) |
-| `title` | `string` | oui | Espaces de début et de fin retirés, non vide |
+| `title` | `string` | oui | Espaces de début et de fin retirés, non vide, **unique dans la bibliothèque** (voir [Unicité d'un jeu](#unicité-dun-jeu)) |
 | `owned` | `boolean` | oui | `true` = possédé, `false` = liste de souhaits |
 | `manualRank` | `ManualRank \| null` | oui | Entier ≥ 1. **`null` si et seulement si le jeu n'est pas classable** (voir [Statut et classement](#statut-et-classement)) |
 | `platformId` | `string \| null` | non | UUID v4 d'une entrée de la liste **Plateformes**. `null` : plateforme pas encore choisie (facultative depuis la phase 10) |
@@ -35,8 +35,8 @@ ni de bibliothèque externe (Zod compris). Voir [architecture.md](./architecture
 | `coverUrl` | `string \| null` | non | URL de la **jaquette**, image en portrait (IGDB). Format non vérifié |
 | `bannerUrl` | `string \| null` | non | URL de la **bannière**, image en paysage (RAWG ou IGDB). Format non vérifié (ajouté en phase 10) |
 | `releaseDate` | `string \| null` | non | Date ISO `YYYY-MM-DD` qui existe au calendrier (`2025-02-30` refusé) |
-| `rawgId` | `number \| null` | non | Identifiant RAWG, pour réinterroger l'API. Entier ≥ 1 |
-| `igdbId` | `number \| null` | non | Identifiant IGDB. Entier ≥ 1 |
+| `rawgId` | `number \| null` | non | Identifiant RAWG, pour réinterroger l'API. Entier ≥ 1, **unique dans la bibliothèque** |
+| `igdbId` | `number \| null` | non | Identifiant IGDB. Entier ≥ 1, **unique dans la bibliothèque** |
 | `createdAt` | `Date` | oui | |
 | `updatedAt` | `Date` | oui | |
 
@@ -57,6 +57,32 @@ domaine : ce sont les clés étrangères de la base qui la garantissent (phase 0
 Les durées et le temps de jeu sont stockés **en minutes entières**. Les trois durées reprennent
 les catégories de HowLongToBeat, mais se saisissent à la main : le site n'a pas d'API
 utilisable (décision du 2026-12-12, phase 05). Une durée inconnue est `null`.
+
+### Unicité d'un jeu
+
+Un jeu n'est suivi qu'une fois dans la bibliothèque (issue #6), quelle que soit sa liste. Deux
+jeux sont le même quand ils ont :
+
+- le même titre, sans tenir compte des majuscules, des accents et de la ponctuation
+  (`comparableTitle`, la comparaison de `findExactMatch`) : « Okami » et « Ōkami » sont le
+  même jeu ; « Hades » et « Hades II » sont deux jeux ;
+- ou le même `rawgId` ;
+- ou le même `igdbId`.
+
+Un identifiant `null` n'est pas un identifiant : deux jeux sans `rawgId` ne sont pas le même jeu.
+
+- `addGame` refuse un jeu déjà présent ; `updateGame` refuse un titre ou un identifiant pris
+  par un autre jeu ; `applyMetadata` refuse un résultat dont l'identifiant est celui d'un autre
+  jeu. L'erreur est une `DuplicateGameError` (une `ValidationError`), qui nomme le jeu déjà là
+  et le champ commun (`src/domain/services/duplicateGame.service.ts`, `assertNotInLibrary`).
+  L'interface le signale dès la saisie, et le message d'erreur dit quoi faire.
+- Un jeu peut garder son propre titre, écrit autrement (« GAME 1 » pour « Game 1 »), et ses
+  propres identifiants.
+- Tout traitement qui écrit un titre ou un identifiant passe par `assertNotInLibrary`.
+- La règle ne répare rien : deux jeux enregistrés comme un seul avant elle restent
+  modifiables tant que leur titre et leurs identifiants ne changent pas, et l'import d'une sauvegarde ne la vérifie
+  pas (une sauvegarde ancienne doit toujours pouvoir être restaurée). Le doublon se retire à
+  la main, en supprimant l'un des deux jeux.
 
 ---
 
@@ -166,6 +192,10 @@ Insérées à la création de la base (phase 02). Ce sont les listes du classeur
   (`src/domain/services/rankOrder.service.ts`, couverte à 100 % comme le classement) ; les use
   cases l'appellent puis enregistrent le résultat. Elle part de l'ordre des rangs existants
   (puis du titre) : des rangs incohérents lus en base reviennent ainsi à 1..N.
+- Un nouveau jeu classable (`addGame`, fonction `insertGame`) arrive **en tête** de la liste de
+  souhaits (un jeu qu'on vient de repérer est un jeu qu'on veut), ou **à la fin** des possédés.
+  « Add a game » propose la liste de souhaits par défaut (décision du propriétaire, 2026-12-22,
+  branche `feature/add-game-to-wishlist-top`).
 - Passer un jeu à `finished` ou `abandoned` lui retire son rang et renumérote sa liste.
   Le repasser dans un statut classable le place **à la fin** de sa liste.
 - Changer `owned` déplace le jeu dans l'autre liste et renumérote les deux : un jeu classable
