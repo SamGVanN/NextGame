@@ -8,8 +8,9 @@
 Session du 2026-12-22 : le code est écrit et testé (recherche, installation après sauvegarde,
 préférence au démarrage, section About de Settings), le workflow signe les installateurs et
 joint `latest.json`, et les notes de release viennent de `CHANGELOG.md`, tenu à jour par une
-règle d'`AGENTS.md` et deux skills (`update-changelog`, `prepare-release`). Il reste à créer la
-clé de signature et à faire les essais réels.
+règle d'`AGENTS.md` et deux skills (`update-changelog`, `prepare-release`). La clé de signature
+est créée et dans les secrets GitHub ; la mise à jour de bout en bout et le refus d'une
+mauvaise signature sont vérifiés en local sous Windows. Il reste les essais sur GitHub.
 
 ## Critères d'acceptation
 
@@ -35,9 +36,28 @@ clé de signature et à faire les essais réels.
 - [ ] Workflow sans secret — vérifié en lisant `release.yml` (étape « Signature des mises à jour
       configurée » du job *Vérifier*) ; **pas encore exécuté** sans secret.
 - [ ] Release brouillon avec `latest.json` et `.sig` — pas encore : attend la clé de signature.
-- [ ] Mise à jour de bout en bout sous Windows — pas encore : attend la clé ; essai du
-      propriétaire (procédure dans development.md, « Essayer une mise à jour en local »).
-- [ ] Signature refusée — pas encore : essai du propriétaire.
+- [x] Mise à jour de bout en bout sous Windows — essai du propriétaire le 2026-12-22, sur sa
+      vraie installation (NSIS, par utilisateur, 0.2.0 avec sa bibliothèque ; dossier de
+      données copié à part avant l'essai) :
+      1. 0.2.0 d'essai construite avec `--bundles nsis` et un point d'accès local
+         (`http://localhost:8000/latest.json`), sans clé (elle n'a pas à être signée), installée
+         par-dessus la 0.2.0 ;
+      2. 0.2.1 construite par le propriétaire avec la clé dans l'environnement : la CLI produit
+         `NextGame_0.2.1_x64-setup.exe` et son `.sig`, dont le commentaire de confiance porte
+         `version:0.2.1` (`requireSignedVersion`) ;
+      3. `latest.json` servi en local ; *Settings > About > Check for updates* annonce 0.2.1,
+         *Install* : sauvegarde `auto_2026-12-22T23-39-37.json` créée à la seconde du
+         téléchargement (journal du serveur), installation passive, redémarrage seul ;
+      4. après le redémarrage : *About* affiche 0.2.1, la bibliothèque est intacte (constat du
+         propriétaire), Windows et `nextgame.exe` indiquent 0.2.1, une seule entrée NextGame
+         dans la liste des programmes.
+- [x] Signature refusée — essai du propriétaire le 2026-12-22 : le même installateur, renommé
+      0.2.2 et signé avec une clé jetable (`tauri signer sign --app-version 0.2.2`, donc seule la
+      clé est fausse), annoncé par `latest.json` ; *Install* télécharge l'installateur (journal du
+      serveur) puis affiche « The downloaded installer was refused: it is not signed for
+      NextGame. Nothing was installed. » ; pas de redémarrage, toujours 0.2.1. NextGame n'a pas
+      de fichier de journal (console de la webview) : la journalisation en erreur est vérifiée
+      par `describeError.spec.ts`, pas par cet essai.
 - [ ] Documentation et PRODUCT.md — documentation à jour (PRODUCT.md, architecture.md,
       data-safety.md, development.md, git.md, AGENTS.md, plans) ; APP-08 à APP-10 restent ⏳
       jusqu'aux essais réels.
@@ -77,9 +97,10 @@ clé de signature et à faire les essais réels.
 
 ## Reste à faire
 
-1. Le propriétaire met la clé privée et son mot de passe dans les secrets GitHub.
-2. Essais réels : workflow sans secret, release brouillon, mise à jour de bout en bout en local
-   sous Windows, signature refusée.
+1. ~~Secrets GitHub~~ : `TAURI_SIGNING_PRIVATE_KEY` et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
+   ajoutés par le propriétaire le 2026-12-22 (`gh secret list`).
+2. Essais réels restants : workflow sans secret, release brouillon (`latest.json`, `.sig`,
+   notes tirées de `CHANGELOG.md`).
 3. APP-08 à APP-10 à ✅, LOG complet, tableau d'avancement à ✅, fusion avec l'accord du
    propriétaire.
 4. Puis la v0.3.0 avec le skill `prepare-release` ; la branche `chore/release-0.3.0` est
@@ -88,5 +109,6 @@ clé de signature et à faire les essais réels.
 ## Suites
 
 - Une installation faite avec le `.msi` puis mise à jour par l'installateur NSIS pourrait
-  laisser deux entrées dans la liste des programmes de Windows (risque du plan) : à vérifier
-  pendant l'essai de bout en bout.
+  laisser deux entrées dans la liste des programmes de Windows (risque du plan). Non vérifié :
+  l'essai de bout en bout partait d'une installation NSIS (une seule entrée après la mise à
+  jour). Les notes de release recommandent déjà le `-setup.exe`.

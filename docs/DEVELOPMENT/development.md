@@ -246,20 +246,42 @@ la clé, et ne produit pas d'artefacts de mise à jour.
 La vraie chaîne ne s'essaie qu'entre deux versions publiées. Pour l'essayer avant, sous
 Windows :
 
-1. Installer la version courante, construite avec la clé (`TAURI_SIGNING_PRIVATE_KEY` et
-   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` dans l'environnement) et un point d'accès local :
-   ```bash
-   npm run tauri build -- --config src-tauri/tauri.updater.conf.json --config '{"plugins":{"updater":{"endpoints":["http://localhost:8000/latest.json"],"dangerousInsecureTransportProtocol":true}}}'
+0. Les versions d'essai partagent le dossier de données de NextGame installé : copier
+   `%APPDATA%\com.nextgame.app` à part avant. Choisir des numéros inférieurs à la prochaine
+   vraie version (par exemple `0.2.0` → `0.2.1` avant une `0.3.0`), pour qu'elle s'installe
+   ensuite normalement.
+1. Écrire le point d'accès local dans un fichier, par exemple `local-endpoint.conf.json` hors du
+   dépôt :
+   ```json
+   {"plugins":{"updater":{"endpoints":["http://localhost:8000/latest.json"],"dangerousInsecureTransportProtocol":true}}}
    ```
-2. Monter la version (par exemple `0.3.1`), reconstruire de la même façon, puis écrire
-   `latest.json` dans un dossier servi par `npx http-server -p 8000` : la version, l'URL de
-   l'installateur `-setup.exe` servi par le même serveur, et le contenu de son `.sig`
-   (format : [documentation du plugin](https://v2.tauri.app/plugin/updater/#static-json-file)).
-3. Dans la version installée : *Settings > About > Check for updates*, puis *Install and
-   restart*.
+2. Construire et installer la version « ancienne ». Elle n'a pas besoin de la clé :
+   ```bash
+   npm run tauri build -- --config chemin/vers/local-endpoint.conf.json --bundles nsis
+   ```
+   Garder son `-setup.exe` ailleurs : la construction suivante l'écrase.
+3. Monter la version dans les fichiers qui la portent, sans commiter. Puis construire la version
+   « nouvelle » avec la clé dans l'environnement (PowerShell : `$env:TAURI_SIGNING_PRIVATE_KEY =
+   Get-Content <clé> -Raw`, et le mot de passe saisi avec `Read-Host -AsSecureString`) :
+   ```bash
+   npm run tauri build -- --config src-tauri/tauri.updater.conf.json --config chemin/vers/local-endpoint.conf.json --bundles nsis
+   ```
+   La sortie doit lister le `-setup.exe` et son `.sig`. Retirer ensuite les deux variables et
+   remettre la version (`git checkout --` des fichiers de version).
+4. Dans un dossier servi sur le port 8000 (`python -m http.server 8000`), mettre le
+   `-setup.exe` et un `latest.json` : la version, l'URL de l'installateur sur le même serveur,
+   et le contenu de son `.sig` sous `platforms.windows-x86_64` (format :
+   [documentation du plugin](https://v2.tauri.app/plugin/updater/#static-json-file)).
+5. Dans la version installée : *Settings > About > Check for updates*, puis *Install*.
+6. Refus d'une signature : signer une copie de l'installateur avec une clé jetable
+   (`npx tauri signer generate -w jetable.key -p essai --ci`, puis `npx tauri signer sign -f
+   jetable.key -p essai --app-version <version annoncée> <installateur>`), l'annoncer dans
+   `latest.json` avec une version plus haute : NextGame doit refuser sans rien installer.
+7. Réinstaller ensuite une vraie version : celle d'essai cherche ses mises à jour sur
+   `localhost`.
 
-`dangerousInsecureTransportProtocol` n'est que dans la commande d'essai : la configuration du
-dépôt n'accepte que `https` (vérifié par `tauri-config.spec.ts`).
+`dangerousInsecureTransportProtocol` n'est que dans la configuration d'essai : celle du dépôt
+n'accepte que `https` (vérifié par `tauri-config.spec.ts`).
 
 ## Dépannage
 

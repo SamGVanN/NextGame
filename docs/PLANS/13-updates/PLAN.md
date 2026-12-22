@@ -165,11 +165,11 @@ Warning ou Error.
       le workflow et par une exécution sans secret.
 - [ ] Une release brouillon produite par le workflow contient `latest.json`, une signature
       `.sig` par installateur, et ses notes viennent de `CHANGELOG.md` ; vérifié sur GitHub.
-- [ ] Mise à jour de bout en bout sous Windows : une version installée trouve une version plus
+- [x] Mise à jour de bout en bout sous Windows : une version installée trouve une version plus
       récente servie par un `latest.json` local (point d'accès de test), l'installe après la
       sauvegarde, redémarre, et la bibliothèque est intacte ; essai du propriétaire, noté dans le
       LOG.
-- [ ] Un installateur dont la signature ne correspond pas est refusé avec un message ; essai du
+- [x] Un installateur dont la signature ne correspond pas est refusé avec un message ; essai du
       propriétaire, noté dans le LOG.
 - [ ] Documentation listée plus haut à jour ; APP-08 à APP-10 à ✅ dans PRODUCT.md.
 - [x] `npm run check`, `npm run test:coverage`, `npm run build` et `cargo test` passent.
