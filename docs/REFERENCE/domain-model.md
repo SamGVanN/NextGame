@@ -56,7 +56,9 @@ domaine : ce sont les clés étrangères de la base qui la garantissent (phase 0
 
 Les durées et le temps de jeu sont stockés **en minutes entières**. Les trois durées reprennent
 les catégories de HowLongToBeat, mais se saisissent à la main : le site n'a pas d'API
-utilisable (décision du 2026-12-12, phase 05). Une durée inconnue est `null`.
+utilisable (décision du 2026-12-12, phase 05). La fiche du jeu offre un lien vers la recherche
+du site sur son titre ([api-providers.md](../DEVELOPMENT/api-providers.md#howlongtobeat)). Une
+durée inconnue est `null`.
 
 ### Unicité d'un jeu
 

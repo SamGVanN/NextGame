@@ -87,6 +87,7 @@ const EN: Dictionary = {
     },
     hoursUnit: 'h',
     durationsHint: 'In hours, as HowLongToBeat gives them: 12.5 for 12 h 30.',
+    searchHltb: 'Search on HowLongToBeat',
     sourceNeedsOwned: 'Only an owned game has a source.',
     required: 'Fill in the title to save.',
     sameGame: (title, by) =>
