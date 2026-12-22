@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { DB_URL } from '../../infrastructure/database/connection';
-import { EXTERNAL_LINKS } from '../../presentation/links';
+import { EXTERNAL_LINKS, HLTB_SEARCH_SCOPE } from '../../presentation/links';
 
 function read(path: string): string {
   return readFileSync(new URL(`../../../src-tauri/${path}`, import.meta.url), 'utf8');
@@ -115,11 +115,16 @@ describe('capabilities', () => {
   });
 
   it('let the browser open the pages the interface links to, and no other', () => {
-    // RAWG home (the link its terms require), its API key page, and the Twitch console for IGDB
+    // RAWG home (the link its terms require), its API key page, the Twitch console for IGDB, and
+    // the HowLongToBeat search of a title (its durations are copied by hand)
     expect(scoped('opener:')).toEqual([
-      { identifier: 'opener:allow-open-url', allow: EXTERNAL_LINKS.map((url) => ({ url })) },
+      {
+        identifier: 'opener:allow-open-url',
+        allow: [...EXTERNAL_LINKS, HLTB_SEARCH_SCOPE].map((url) => ({ url })),
+      },
     ]);
     expect(EXTERNAL_LINKS).toEqual(['https://rawg.io/', 'https://rawg.io/apidocs', 'https://dev.twitch.tv/console']);
+    expect(HLTB_SEARCH_SCOPE).toBe('https://howlongtobeat.com/?q=*');
     expect(named('opener:')).toEqual([]);
   });
 

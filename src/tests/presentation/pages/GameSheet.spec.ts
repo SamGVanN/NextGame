@@ -1,6 +1,7 @@
 /*
  * Game sheet, opened from the Lists page: saving what changed, the verdict of a finished game,
- * the choices of the reference lists, metadata from RAWG and IGDB, deletion and the RAWG link.
+ * the choices of the reference lists, metadata from RAWG and IGDB, deletion, the RAWG link and the
+ * HowLongToBeat search.
  */
 
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
@@ -8,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { createMetascore } from '../../../domain/value-objects/Metascore';
 import { createMinutes } from '../../../domain/value-objects/Minutes';
 import { EN } from '../../../presentation/i18n/en';
-import { RAWG_HOME } from '../../../presentation/links';
+import { RAWG_HOME, hltbSearchUrl } from '../../../presentation/links';
 import ListsPage from '../../../presentation/pages/ListsPage.svelte';
 import { GENRE_RPG, PLATFORM_PC, SOURCE_STEAM, rank } from '../../domain/gameFactory';
 import {
@@ -327,6 +328,44 @@ describe('Link to RAWG', () => {
     const { links } = await renderPages([ListsPage], collection(), ready);
     links.failNext(new Error('Could not open https://rawg.io/ in the browser: no browser'));
     await fireEvent.click(screen.getByRole('link', { name: 'RAWG' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('no browser');
+  });
+});
+
+describe('Link to the HowLongToBeat search', () => {
+  it('searches the title of the game on HowLongToBeat, in the browser', async () => {
+    const { links } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.click(within(sheet).getByRole('link', { name: EN.gameSheet.searchHltb }));
+    expect(links.opened).toEqual(['https://howlongtobeat.com/?q=Game%201']);
+  });
+
+  it('searches the title as typed, before it is saved', async () => {
+    const { links } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.input(within(sheet).getByRole('textbox', { name: /Title/ }), { target: { value: "  Baldur's Gate 3 " } });
+    await fireEvent.click(within(sheet).getByRole('link', { name: EN.gameSheet.searchHltb }));
+    expect(links.opened).toEqual([hltbSearchUrl("Baldur's Gate 3")]);
+  });
+
+  it('is not offered without a title', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.input(within(sheet).getByRole('textbox', { name: /Title/ }), { target: { value: '   ' } });
+    expect(within(sheet).queryByRole('link', { name: EN.gameSheet.searchHltb })).toBeNull();
+  });
+
+  it('encodes the title, so that it stays one search', () => {
+    expect(hltbSearchUrl(' Ratchet & Clank: Rift Apart? ')).toBe(
+      'https://howlongtobeat.com/?q=Ratchet%20%26%20Clank%3A%20Rift%20Apart%3F'
+    );
+  });
+
+  it('shows why the page could not be opened', async () => {
+    const { links } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    links.failNext(new Error('Could not open https://howlongtobeat.com/?q=Game%201 in the browser: no browser'));
+    await fireEvent.click(within(sheet).getByRole('link', { name: EN.gameSheet.searchHltb }));
     expect((await screen.findByRole('alert')).textContent).toContain('no browser');
   });
 });

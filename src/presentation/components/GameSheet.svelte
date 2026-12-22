@@ -4,7 +4,8 @@
   saves what changed, searches metadata and deletes the game; for a new one it adds it.
   Rating and time played come first once the game is finished or abandoned. The banner runs across
   the top with the cover on it; a platform, or the source of an owned game, still to fill in is
-  pointed out.
+  pointed out. The durations come with a link to the HowLongToBeat search for the title, opened in
+  the browser: the site has no API, the user copies the durations.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -25,12 +26,14 @@
   import type { MetadataField } from '$presentation/forms/metadataReview';
   import { enumOptions, referenceOptions } from '$presentation/forms/options';
   import { t } from '$presentation/i18n/locale';
+  import { hltbSearchUrl } from '$presentation/links';
   import { getAppState } from '$presentation/stores/appState.svelte';
   import { createMetadataSearch } from '$presentation/stores/metadataSearch.svelte';
   import Button from './Button.svelte';
   import CandidatePicker from './CandidatePicker.svelte';
   import Checkbox from './Checkbox.svelte';
   import ConfirmDialog from './ConfirmDialog.svelte';
+  import ExternalLink from './ExternalLink.svelte';
   import GameBanner from './GameBanner.svelte';
   import GameCover from './GameCover.svelte';
   import MetadataReview from './MetadataReview.svelte';
@@ -263,7 +266,13 @@
 
       <section aria-labelledby="durations-title">
         <h3 id="durations-title" class="text-sm font-semibold">{t.gameSheet.sections.durations}</h3>
-        <p class="mb-2 text-xs text-ink-muted">{t.gameSheet.durationsHint}</p>
+        <p class="mb-2 text-xs text-ink-muted">
+          {t.gameSheet.durationsHint}
+          <!-- The search follows the title as typed; without a title there is nothing to search -->
+          {#if values.title.trim() !== ''}
+            <ExternalLink href={hltbSearchUrl(values.title)}>{t.gameSheet.searchHltb}</ExternalLink>
+          {/if}
+        </p>
         <div class="grid grid-cols-3 gap-3">
           <NumberField label={t.fields.hltbMain} bind:value={values.hltbMain} min={0} step={0.5} unit={t.gameSheet.hoursUnit} />
           <NumberField

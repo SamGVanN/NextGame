@@ -99,6 +99,8 @@ interface Dictionary {
     sections: { game: string; verdict: string; durations: string; metadata: string };
     hoursUnit: string;
     durationsHint: string;
+    /** Opens the HowLongToBeat search for the title in the browser */
+    searchHltb: string;
     sourceNeedsOwned: string;
     required: string;
     /** The title, RAWG id or IGDB id is the one of another game of the library, given as stored */

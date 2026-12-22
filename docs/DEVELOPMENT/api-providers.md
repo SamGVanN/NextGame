@@ -22,8 +22,8 @@ Images (phase 10) : la **bannière** est en paysage (`bannerUrl`), la **jaquette
 (`coverUrl`). RAWG n'a pas d'image en portrait : sa seule image va dans la bannière.
 
 Sans clé ni connexion, l'application reste entièrement utilisable : tout se saisit à la main.
-Les durées (Main, Main + Extra, Completionist) se saisissent toujours à la main : voir
-[HowLongToBeat](#howlongtobeat).
+Les durées (Main, Main + Extra, Completionist) se saisissent toujours à la main, avec un lien
+vers la recherche du site : voir [HowLongToBeat](#howlongtobeat).
 
 ## Erreurs et secrets
 
@@ -88,9 +88,24 @@ Les durées (Main, Main + Extra, Completionist) se saisissent toujours à la mai
 officielle, et depuis fin 2024 sa recherche interne est protégée par un jeton anti-robots
 (`/api/search/site/init`, puis `POST /api/search/site` avec l'en-tête `x-auth-token`, constaté
 dans le code du site). Reproduire ce parcours contournerait une protection voulue par le site
-et casserait à chacun de ses changements. Les durées se saisissent donc à la main. Pas de lien vers
-le site non plus (décision du 2026-12-13, phase 07) : il refuse d'être affiché dans l'application
-(`x-frame-options: deny`), et ce lien n'était qu'une option.
+et casserait à chacun de ses changements. Les durées se saisissent donc à la main.
+
+Pour les copier plus vite, la fiche d'un jeu offre un lien « Search on HowLongToBeat » à côté
+des durées (décision du 2026-12-22, branche `feature/hltb-search-link`). Il ouvre dans le
+navigateur par défaut la recherche du site sur le titre tel qu'il est saisi,
+`https://howlongtobeat.com/?q=<titre encodé>` ; sans titre, pas de lien. Le site refuse d'être
+affiché dans l'application (`x-frame-options: deny`, raison de l'absence de lien décidée le
+2026-12-13 en phase 07), mais le navigateur l'affiche normalement. Aucune donnée n'est lue par
+l'application : c'est l'utilisateur qui consulte le site.
+
+Durées d'IGDB (`game_time_to_beats`), essayées le 2026-12-22 sur les 77 jeux du classeur Excel,
+écartées pour l'instant :
+- couverture : 56 des 65 jeux qui ont des durées HLTB, plus 6 que HLTB n'avait pas ;
+- trouver le bon jeu demande de choisir, parmi les candidats de la recherche, celui qui a le
+  plus de contributions (`count`) : plusieurs entrées portent le même titre ;
+- écart médian avec HLTB de 12 à 19 % selon la durée, mais des valeurs absurdes quand peu de
+  joueurs ont répondu (Baldur's Gate 3 : 5 650 h en 100 %, durée rapide plus longue que la
+  normale pour Rayman Legends).
 
 ## Remplissage en masse
 

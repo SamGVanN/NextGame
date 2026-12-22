@@ -13,7 +13,22 @@ const RAWG_API_KEY_PAGE = 'https://rawg.io/apidocs';
 /** Where the Twitch application that gives the IGDB Client ID and Client Secret is created */
 const TWITCH_CONSOLE = 'https://dev.twitch.tv/console';
 
-/** Every page the interface opens */
+/** Every fixed page the interface opens */
 const EXTERNAL_LINKS = [RAWG_HOME, RAWG_API_KEY_PAGE, TWITCH_CONSOLE] as const;
 
-export { EXTERNAL_LINKS, RAWG_API_KEY_PAGE, RAWG_HOME, TWITCH_CONSOLE };
+/** The search page of HowLongToBeat, followed by the searched title */
+const HLTB_SEARCH = 'https://howlongtobeat.com/?q=';
+
+/** The opener pattern (a glob, where ? is any one character) that allows the HowLongToBeat searches */
+const HLTB_SEARCH_SCOPE = `${HLTB_SEARCH}*`;
+
+/**
+ * The HowLongToBeat search for a title: the site has no API, the user copies the durations
+ * (api-providers.md)
+ * @param title The title of the game, not empty
+ */
+function hltbSearchUrl(title: string): string {
+  return HLTB_SEARCH + encodeURIComponent(title.trim());
+}
+
+export { EXTERNAL_LINKS, HLTB_SEARCH_SCOPE, RAWG_API_KEY_PAGE, RAWG_HOME, TWITCH_CONSOLE, hltbSearchUrl };
