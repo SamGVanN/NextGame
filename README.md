@@ -25,7 +25,7 @@ npm run tauri dev    # lance l'application
 
 ## Avancement
 
-Voir le tableau d'avancement dans [docs/PRD/README.md](docs/PRD/README.md).
+Ce que fait NextGame, livré et prévu : [docs/PRODUCT.md](docs/PRODUCT.md). Avancement des plans : [docs/PLANS/README.md](docs/PLANS/README.md).
 
 ## Documentation
 

@@ -1,7 +1,7 @@
 /*
  * The migrations as delivered build the same database as the ones they replaced. Before the first
  * delivery, migration 3 of phase 10 (banner, optional platform) was folded into migration 1
- * (docs/PRD/phase-10-banner-and-fields/PRD.md). The fixture is the structure that migrations 1, 2
+ * (docs/PLANS/10-banner-and-fields/PLAN.md). The fixture is the structure that migrations 1, 2
  * and 3 built, recorded just before the folding.
  */
 

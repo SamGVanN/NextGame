@@ -1,5 +1,5 @@
 /*
- * The test data of the phase 09 acceptance (docs/PRD/phase-09-recette/recette-20-jeux.json) stay a valid
+ * The test data of the phase 09 acceptance (docs/PLANS/09-recette/recette-20-jeux.json) stay a valid
  * backup file: the owner imports it to try the application on a known library.
  */
 
@@ -10,7 +10,7 @@ import type { GameFilter } from '../../application/dto/gameFilter.dto';
 import { parseBackup } from '../../infrastructure/backup/backupSchema';
 import { createTestDependencies } from '../application/testDependencies';
 
-const FILE = new URL('../../../docs/PRD/phase-09-recette/recette-20-jeux.json', import.meta.url);
+const FILE = new URL('../../../docs/PLANS/09-recette/recette-20-jeux.json', import.meta.url);
 
 /** The data, read as an import reads them */
 function read() {
