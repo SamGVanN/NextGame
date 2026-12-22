@@ -6,6 +6,7 @@
  */
 
 import type { ReferenceListName } from '../../application/dependencies';
+import type { SortKey } from '../../application/dto/rankingSort.dto';
 import type { ConnectionTestResult } from '../../application/use-cases/testProviderConnection.useCase';
 import type { SameGameField } from '../../domain/errors/DuplicateGameError';
 import type { MetadataProviderId } from '../../domain/types/GameMetadata';
@@ -207,13 +208,28 @@ interface Dictionary {
   };
   ranking: {
     columns: {
+      /** The place of the row in the table as shown, filtered and sorted */
       position: string;
-      filteredPosition: string;
       title: string;
-      manualRank: string;
+      owned: string;
+      /** The position in the whole ranking */
+      rank: string;
       metascore: string;
       main: string;
       mainExtra: string;
+    };
+    /** What the icon of the Owned column says to a screen reader */
+    ownedValue: { yes: string; no: string };
+    /** The sort of the table by a column: a display sort, the ranking does not change */
+    sort: {
+      /** Each column as the notice names it: "Sorted by …" */
+      names: Record<SortKey, string>;
+      /** Above the table while it is not in ranking order */
+      notice: (column: string) => string;
+      /** Back to the ranking order */
+      back: string;
+      /** The games of the view without the value of the column, which come last */
+      missing: (count: number, column: string) => string;
     };
     showFinished: string;
     finishedTitle: string;
@@ -227,6 +243,8 @@ interface Dictionary {
       vacant: string;
       /** The position in the whole ranking, shown when filters are active */
       overall: (position: number) => string;
+      /** Under the podium when filters are active: it follows them, in ranking order */
+      filtered: string;
     };
     empty: string;
     noMatch: string;

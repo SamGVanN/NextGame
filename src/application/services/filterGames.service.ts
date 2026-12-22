@@ -1,8 +1,8 @@
 /*
  * filterGames
- * Filters the ranking view and gives each ranked game its position in the filtered view
- * (the "real-time ranking" column of the Excel workbook). A display computation only: the
- * ranking itself is not recomputed and global positions do not change.
+ * Filters the ranking view. A display computation only: the ranking itself is not recomputed
+ * and positions do not change. The place of a game among those kept (the "real-time ranking"
+ * column of the Excel workbook) is its row in the table, the # column.
  * Also the search in the titles of the Lists page, with the same comparison.
  */
 
@@ -14,17 +14,13 @@ import { parseInput } from '../dto/parseInput';
 import type { Ranking } from '../use-cases/getRanking.useCase';
 import type { GameList, GameLists } from '../use-cases/listGames.useCase';
 
-/** A ranked game with its position among the games kept by the filter */
-interface FilteredRankedGame extends RankedGame {
-  filteredPosition: number; // 1-based
-}
-
 /**
  * The filtered ranking view
  * @interface
  */
 interface FilteredRanking {
-  ranked: FilteredRankedGame[];
+  /** Ranked games kept by the filter, in ranking order, with their position in the whole ranking */
+  ranked: RankedGame[];
   /** Finished and abandoned games kept by the filter; they have no position */
   finished: Game[];
 }
@@ -107,18 +103,16 @@ function searchGameLists(lists: GameLists, search: string): GameLists {
  * Filters the ranking view. Pure function: the ranking given is never modified.
  * @param ranking The output of getRanking
  * @param filter The criteria; values of one criterion are alternatives, criteria combine
- * @returns The games kept, ranked ones with their position in the filtered view
+ * @returns The games kept, in the same order and with the same positions
  * @throws {ValidationError} If the filter is malformed
  */
 function filterGames(ranking: Ranking, filter: GameFilter): FilteredRanking {
   const criteria = parseInput(gameFilterSchema, filter);
   return {
-    ranked: ranking.ranked
-      .filter((entry) => matches(entry.game, criteria))
-      .map((entry, index) => ({ ...entry, filteredPosition: index + 1 })),
+    ranked: ranking.ranked.filter((entry) => matches(entry.game, criteria)),
     finished: ranking.finished.filter((game) => matches(game, criteria)),
   };
 }
 
 export { filterGames, searchGameLists };
-export type { FilteredRankedGame, FilteredRanking };
+export type { FilteredRanking };

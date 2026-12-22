@@ -6,6 +6,7 @@
 
 import type { UseCaseDependencies } from './dependencies';
 import { filterGames, searchGameLists } from './services/filterGames.service';
+import { countMissing, sortRanking } from './services/sortRanking.service';
 import { findSameGame } from '../domain/services/duplicateGame.service';
 import { makeAddGame } from './use-cases/addGame.useCase';
 import { makeApplyMetadata } from './use-cases/applyMetadata.useCase';
@@ -48,6 +49,10 @@ function createUseCases(deps: UseCaseDependencies) {
     // Pure: filters the output of getRanking, or of listGames by title
     filterGames,
     searchGameLists,
+    // Pure: sorts the filtered view by a column, positions unchanged, and counts the games
+    // without the value of that column
+    sortRanking,
+    countMissing,
     // Pure: the game already in the library under a title, RAWG id or IGDB id, which addGame,
     // updateGame and applyMetadata refuse
     findSameGame,

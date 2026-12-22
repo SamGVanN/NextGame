@@ -198,12 +198,27 @@ const EN: Dictionary = {
   ranking: {
     columns: {
       position: '#',
-      filteredPosition: 'In view',
       title: 'Title',
-      manualRank: 'List rank',
+      owned: 'Owned',
+      rank: 'Rank',
       metascore: 'Metascore',
       main: 'Main',
       mainExtra: 'Main + Extra',
+    },
+    ownedValue: { yes: 'Yes', no: 'No' },
+    sort: {
+      names: {
+        position: 'rank',
+        title: 'title',
+        owned: 'owned',
+        metascore: 'Metascore',
+        hltbMain: 'Main',
+        hltbMainExtra: 'Main + Extra',
+      },
+      notice: (column) => `Sorted by ${column}: your ranking and the podium are unchanged.`,
+      back: 'Back to ranking',
+      missing: (count, column) =>
+        count === 1 ? `1 game without ${column}, shown last.` : `${count} games without ${column}, shown last.`,
     },
     showFinished: 'Show finished',
     finishedTitle: 'Finished and abandoned',
@@ -213,6 +228,7 @@ const EN: Dictionary = {
       open: (place, title) => `${place}: open ${title}`,
       vacant: 'N/A',
       overall: (position) => `#${position} overall`,
+      filtered: 'Your top 3 among the filtered games',
     },
     empty: 'No game to rank yet: add games in Lists.',
     noMatch: 'No game matches these filters.',

@@ -15,6 +15,7 @@ describe('createUseCases', () => {
       'addReferenceItem',
       'applyMetadata',
       'archiveReferenceItem',
+      'countMissing',
       'deleteGame',
       'exportBackup',
       'fillMissingMetadata',
@@ -36,6 +37,7 @@ describe('createUseCases', () => {
       'searchMetadata',
       'setOwned',
       'setStatus',
+      'sortRanking',
       'testProviderConnection',
       'unarchiveReferenceItem',
       'updateGame',
@@ -48,7 +50,7 @@ describe('createUseCases', () => {
       title: 'Hades', owned: true, platformId: PLATFORM_PC, status: 'todo', releaseState: 'released',
     });
     const ranking = useCases.filterGames(await useCases.getRanking({ showFinished: false }), { title: 'had' });
-    expect(ranking.ranked.map((entry) => [entry.game.id, entry.filteredPosition])).toEqual([[generatedId(1), 1]]);
+    expect(ranking.ranked.map((entry) => [entry.game.id, entry.position])).toEqual([[generatedId(1), 1]]);
     expect((await useCases.listGames()).owned.ranked).toHaveLength(1);
   });
 });
