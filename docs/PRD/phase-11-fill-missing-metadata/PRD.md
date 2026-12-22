@@ -115,7 +115,9 @@ PRD y ajoute le cas du remplissage en masse, décrit d'abord dans `domain-model.
 - [x] Page Lists : le menu lance le traitement sur l'API choisie, la progression et « Stop »
   s'affichent, puis le bilan ; un clic sur un jeu du bilan ouvre sa fiche et le bilan revient à
   sa fermeture ; le menu de « Got it » fonctionne comme avant (tests de la page Lists).
-- [x] Les scénarios de la phase 11 sont écrits dans le [guide de recette](../phase-09-recette/GUIDE.md).
+- [x] Les scénarios de la phase 11 sont écrits, puis joués par le propriétaire (résultat dans le
+  `LOG.md`). Le guide de recette qui les contenait a été retiré depuis : voir « Changements de
+  périmètre ».
 - [x] `npm run check` et `npm run test:coverage` (100 % sur le classement) passent.
 
 ## Risques
@@ -132,3 +134,5 @@ PRD y ajoute le cas du remplissage en masse, décrit d'abord dans `domain-model.
 
 | Date | Changement | Raison |
 |---|---|---|
+| 2026-12-22 | Le guide de recette (`phase-09-recette/GUIDE.md`) est retiré, avec les scénarios R11 qui y avaient été écrits ; leur résultat reste dans le `LOG.md`. Décision du propriétaire. | Le guide ralentissait l'avancement et créait des conflits de fusion. |
+| 2026-12-22 | Un résultat dont l'identifiant RAWG ou IGDB est déjà celui d'un autre jeu n'est pas appliqué : le jeu est en échec dans le bilan, le traitement continue. | Règle d'unicité des identifiants arrivée dans `main` (`fix/duplicate-external-ids`) pendant la phase ; sans elle, le remplissage la contournerait. Appliqué à la fusion avec `main`, signalé au propriétaire. |

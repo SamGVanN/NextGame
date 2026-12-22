@@ -39,7 +39,9 @@ le composant `MenuButton`.
   IGDB, une seule API appelée, progression et Stop, file puis bilan, fiche ouverte depuis le bilan
   et bilan revenu à sa fermeture, message quand rien n'est à remplir. Les tests de « Got it »
   passent inchangés sur `MenuButton`.
-- [x] Scénarios R11-1 à R11-5 écrits dans le [guide de recette](../phase-09-recette/GUIDE.md).
+- [x] Scénarios R11-1 à R11-5 écrits dans le guide de recette, puis joués par le propriétaire
+  (ci-dessous). Le guide a été retiré le 2026-12-22 (voir « Écarts ») ; il reste dans
+  l'historique Git.
 - [x] `npm run check` et `npm run test:coverage` passent (sorties ci-dessous).
 
 ## Écarts avec le PRD
@@ -49,6 +51,15 @@ le composant `MenuButton`.
   recherche, pas pendant) et départage par l'année. Le texte initial ne prévoyait qu'un bilan.
 - Bilan : les jeux complétés sont listés dans un bloc repliable, en plus de leur nombre, pour
   pouvoir ouvrir leur fiche.
+- Guide de recette retiré sur décision du propriétaire (branche `docs/remove-acceptance-guide`) :
+  les scénarios R11 n'existent plus que par leur résultat, ci-dessous.
+- Fusion avec `main` avant la clôture : `main` avait reçu `fix/duplicate-titles` (recherche dans
+  les listes, titres uniques), `fix/duplicate-external-ids` (identifiants RAWG et IGDB uniques)
+  et `feature/add-game-to-wishlist-top`. Conflits résolus sur `ListsPage.svelte` et son test
+  (les deux côtés gardés). Le remplissage contournait la règle des identifiants uniques : il
+  l'applique désormais, un jeu dont le résultat est un autre jeu de la bibliothèque est en échec
+  dans le bilan (tests « notes in failure a game whose result has the id of another game » du
+  use case et « lists a game whose result is another game of the library » du store).
 
 ## Vérifications
 
@@ -72,6 +83,11 @@ Lines        : 100% ( 1216/1216 )
 
 `npm run build` : « Wrote site to "build" ». Pas de changement dans `src-tauri/` : `cargo test`
 non relancé.
+
+Après la fusion avec `main` (même jour, même branche) : `npm run check` donne
+`COMPLETED 1520 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS`, `Test Files 78 passed (78)`,
+`Tests 1091 passed (1091)` ; couverture 100 % (Statements 1464/1464, Branches 775/775,
+Functions 557/557, Lines 1252/1252) ; `npm run build` : « Wrote site to "build" ».
 
 Recette jouée par le propriétaire le 2026-12-22, avec `npm run tauri dev` et sa clé RAWG (dossier
 de données de l'application installée) :
