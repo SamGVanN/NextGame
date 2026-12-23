@@ -14,6 +14,14 @@ Règles (détail dans le skill [update-changelog](.claude/skills/update-changelo
 
 ## Non publié
 
+### Améliorations
+
+- La fiche d'un jeu est plus lisible : les titres de section (*Game*, *Your verdict*,
+  *Durations*, *Metadata*) ressortent mieux, et un trait sépare chaque section.
+- En haut de la fiche, la jaquette descend un peu sur la bannière et seul le titre est à côté
+  d'elle, à mi-hauteur ; les champs suivants (*List*, *Status*, *Platform*, *Source*) prennent
+  toute la largeur.
+
 ## v0.3.1 — 2026-12-23
 
 ### Nouveautés
