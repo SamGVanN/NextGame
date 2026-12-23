@@ -11,6 +11,9 @@ après un import ou sur une autre machine.
 Origine : [issue #15](https://github.com/SamGVanN/NextGame/issues/15), sortie du dernier point
 de l'[issue #12](https://github.com/SamGVanN/NextGame/issues/12).
 
+Plan validé par le propriétaire le 2026-12-23 ; le développement viendra plus tard, sur la
+branche `plan/14-banner-framing`.
+
 ## Exigences livrées
 
 JEU-10.
