@@ -26,7 +26,7 @@ const EN: Dictionary = {
     settings: 'Settings',
   },
   pages: {
-    lists: { title: 'Lists', intro: 'Owned games and wish list, in your order. Drag a game to change its rank.' },
+    lists: { title: 'Lists', intro: 'Owned games and wish list, in your order. Drag a game, or click its rank to type a new one.' },
     values: {
       title: 'Platforms, sources & genres',
       intro:
@@ -186,6 +186,9 @@ const EN: Dictionary = {
     coverAlt: (title) => `Cover of ${title}`,
     bannerAlt: (title) => `Banner of ${title}`,
     open: (title) => `Open ${title}`,
+    changeRank: (title, rank) => `Rank ${rank} of ${title}: type a new rank`,
+    changeRankHint: 'Click to type a new rank',
+    newRank: (title, count) => `New rank of ${title}, from 1 to ${count}`,
     missing: { platform: 'No platform', source: 'No source' },
     manageValues: 'Platforms, sources & genres',
     gotIt: 'Got it',

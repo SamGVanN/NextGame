@@ -34,7 +34,7 @@ describe('Lists page', () => {
     expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']);
     expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12']);
     const card = screen.getByRole('button', { name: EN.lists.open('Game 2') });
-    expect(within(card).getByTestId('rank').textContent).toBe('2');
+    expect(screen.getByRole('button', { name: EN.lists.changeRank('Game 2', 2) }).textContent).toBe('2');
     expect(card.textContent).toContain('PC');
     expect(card.textContent).toContain(EN.playStatus.todo);
   });
@@ -77,6 +77,83 @@ describe('Lists page', () => {
     dragInList(OWNED, 0, 2);
     expect((await screen.findByRole('alert')).textContent).toContain('Simulated saveAll failure');
     // The card showed at its new place at once, then comes back once the lists are read again
+    await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']));
+  });
+
+  /**
+   * Clicks the rank of a game and returns the field that replaces it
+   * @param title The game
+   * @param rank Its rank now
+   */
+  async function openRank(title: string, rank: number): Promise<HTMLInputElement> {
+    await fireEvent.click(screen.getByRole('button', { name: EN.lists.changeRank(title, rank) }));
+    const field = screen.getByRole('spinbutton', { name: new RegExp(`^New rank of ${title},`) });
+    return field as HTMLInputElement;
+  }
+
+  it('moves a game to the rank typed on its card, as a drag and drop: the others shift by one', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const field = await openRank('Game 3', 3);
+    // The field has the focus and the rank selected, so that a number typed replaces it
+    expect(document.activeElement).toBe(field);
+    expect(field.value).toBe('3');
+    expect(field.getAttribute('aria-label')).toBe(EN.lists.newRank('Game 3', 3));
+    await fireEvent.input(field, { target: { value: '1' } });
+    await fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 3', 'Game 1', 'Game 2']));
+    expect(screen.getAllByTestId('rank').slice(0, 3).map((rank) => rank.textContent)).toEqual(['1', '2', '3']);
+    expect(rankedIds(deps.games.all(), true)).toEqual([testId(3), testId(1), testId(2)]);
+    expect(cardTitles(WISHLIST)).toEqual(['Game 11', 'Game 12']);
+    // The sheet did not open
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('moves a game down to the rank typed, and keeps the move once the field is left', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const field = await openRank('Game 1', 1);
+    await fireEvent.input(field, { target: { value: '2' } });
+    await fireEvent.blur(field);
+    await waitFor(() => expect(rankedIds(deps.games.all(), true)).toEqual([testId(2), testId(1), testId(3)]));
+    expect(cardTitles(OWNED)).toEqual(['Game 2', 'Game 1', 'Game 3']);
+  });
+
+  it('puts the game last for a rank past the end of its list, and first for a rank below 1', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    let field = await openRank('Game 1', 1);
+    await fireEvent.input(field, { target: { value: '99' } });
+    await fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 2', 'Game 3', 'Game 1']));
+    field = await openRank('Game 1', 3);
+    await fireEvent.input(field, { target: { value: '0' } });
+    await fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']));
+    expect(rankedIds(deps.games.all(), true)).toEqual([testId(1), testId(2), testId(3)]);
+  });
+
+  it('moves nothing on Escape, on an empty field or on the same rank', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const before = deps.games.all();
+    let field = await openRank('Game 2', 2);
+    await fireEvent.input(field, { target: { value: '1' } });
+    await fireEvent.keyDown(field, { key: 'Escape' });
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+    for (const typed of ['', '2']) {
+      field = await openRank('Game 2', 2);
+      await fireEvent.input(field, { target: { value: typed } });
+      await fireEvent.keyDown(field, { key: 'Enter' });
+      expect(screen.queryByRole('spinbutton')).toBeNull();
+    }
+    expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']);
+    expect(deps.games.all()).toEqual(before);
+  });
+
+  it('shows a failed move by rank and keeps the stored order', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    deps.games.failNext('saveAll');
+    const field = await openRank('Game 1', 1);
+    await fireEvent.input(field, { target: { value: '3' } });
+    await fireEvent.keyDown(field, { key: 'Enter' });
+    expect((await screen.findByRole('alert')).textContent).toContain('Simulated saveAll failure');
     await waitFor(() => expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3']));
   });
 
@@ -613,12 +690,16 @@ describe('Search in the lists', () => {
     await typeSearch('game');
     expect(banner()?.textContent).toContain(EN.lists.searchDragOff);
     expect(screen.queryAllByTestId('grip')).toEqual([]);
+    // The ranks show, but cannot be typed
+    expect(screen.getAllByTestId('rank').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: /: type a new rank$/ })).toBeNull();
     expect(Sortable.get(screen.getByRole('list', { name: OWNED }))).toBeFalsy();
     expect(Sortable.get(screen.getByRole('list', { name: WISHLIST }))).toBeFalsy();
     await typeSearch('');
     expect(cardTitles(OWNED)).toEqual(['Game 1', 'Game 2', 'Game 3', 'Hadès']);
     expect(banner()).toBeNull();
     expect(within(screen.getByRole('list', { name: OWNED })).getAllByTestId('grip')).toHaveLength(4);
+    expect(screen.getByRole('button', { name: EN.lists.changeRank('Hadès', 4) })).toBeTruthy();
     dragInList(OWNED, 2, 0);
     await waitFor(() => expect(rankedIds(deps.games.all(), true)).toEqual([testId(3), testId(1), testId(2), testId(4)]));
   });

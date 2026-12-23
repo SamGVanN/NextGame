@@ -67,7 +67,7 @@ Une idée que le propriétaire n'a pas encore retenue n'est pas une exigence : e
 | ID | Exigence | Statut |
 |---|---|---|
 | LST-01 | La bibliothèque a deux listes : les jeux **possédés** et la **liste de souhaits**. Chaque jeu est dans l'une ou l'autre. | ✅ |
-| LST-02 | Chaque liste a son ordre de priorité, choisi par l'utilisateur : il change le rang d'un jeu en le glissant à une autre place de sa liste. Un jeu ne se glisse pas d'une liste à l'autre. | ✅ |
+| LST-02 | Chaque liste a son ordre de priorité, choisi par l'utilisateur : il change le rang d'un jeu en le glissant à une autre place de sa liste, ou en tapant son nouveau rang sur sa carte (clic sur le numéro ; au-delà de la fin de la liste, le jeu passe en dernier). Les autres jeux se décalent d'un rang. Un jeu ne se glisse pas d'une liste à l'autre. Origine du rang tapé : [issue #10](https://github.com/SamGVanN/NextGame/issues/10). | ✅ |
 | LST-03 | Les jeux terminés ou abandonnés sortent de l'ordre de leur liste et restent consultables, repliés sous la liste. Les règles de placement (ajout, changement de statut ou de liste) sont dans [domain-model.md](./REFERENCE/domain-model.md#statut-et-classement). | ✅ |
 | LST-04 | Un jeu de la liste de souhaits qu'on vient d'acheter passe dans les possédés **en une action**, depuis sa carte, avec sa source choisie au même moment (ou aucune). Il arrive en tête des possédés, et un message le confirme. | ✅ |
 | LST-05 | Chaque jeu se montre sous forme de carte : jaquette (ou bannière à défaut, ou l'initiale du titre), titre, plateforme, statut, Metascore et durée « Main + Extra ». Une plateforme manquante, ou la source manquante d'un jeu possédé, est signalée sur la carte. | ✅ |

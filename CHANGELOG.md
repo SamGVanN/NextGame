@@ -14,6 +14,13 @@ Règles (détail dans le skill [update-changelog](.claude/skills/update-changelo
 
 ## Non publié
 
+### Nouveautés
+
+- **Nouveau** : sur la page *Lists*, un clic sur le numéro d'un jeu permet de taper son
+  nouveau rang (Entrée ou clic ailleurs pour valider, Échap pour annuler). Les autres jeux se
+  décalent comme avec le glisser-déposer : plus besoin de faire glisser un jeu tout le long
+  d'une longue liste. Un rang au-delà de la fin de la liste met le jeu en dernier.
+
 ## v0.3.0 — 2026-12-23
 
 Première version publiée de NextGame (les versions précédentes n'ont jamais quitté le

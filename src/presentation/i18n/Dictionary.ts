@@ -194,6 +194,10 @@ interface Dictionary {
     coverAlt: (title: string) => string;
     bannerAlt: (title: string) => string;
     open: (title: string) => string;
+    /** The rank of a card that can move: a click opens a field to type the new rank */
+    changeRank: (title: string, rank: number) => string;
+    changeRankHint: string;
+    newRank: (title: string, count: number) => string;
     /** Marks of a card whose platform, or source for an owned game, is still to fill in */
     missing: { platform: string; source: string };
     /** The link to the page of the lists of values */
