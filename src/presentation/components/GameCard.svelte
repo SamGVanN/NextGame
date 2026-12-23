@@ -3,7 +3,8 @@
   A game in a list: cover (or banner), title, platform, status, Metascore and Main + Extra
   duration, and a mark for a platform or a source still to fill in. A click opens its sheet. A
   wish-list card can also have "Got it", which moves the game to the owned games with its source.
-  A card that can be dragged to another rank shows a grip on its left.
+  A card that can be dragged to another rank shows a grip on its left, and its rank can be typed:
+  a click on the number opens a field for the new rank.
 -->
 <script lang="ts">
   import type { Game } from '../../domain/entities/Game';
@@ -18,6 +19,7 @@
   import GameCover from './GameCover.svelte';
   import GotItMenu from './GotItMenu.svelte';
   import MissingMarks from './MissingMarks.svelte';
+  import RankEditor from './RankEditor.svelte';
 
   interface Props {
     game: Game;
@@ -29,9 +31,19 @@
     onowned?: ((game: Game, sourceId: string | null) => void) | undefined;
     /** The card can be dragged to another rank: it shows a grip */
     movable?: boolean;
+    /** Number of ranked games in its list: the last rank that can be typed */
+    count?: number;
+    /**
+     * Given with movable: a new rank was typed on the card
+     * @param newRank Its new rank, from 1
+     */
+    onrank?: ((newRank: number) => void) | undefined;
   }
 
-  let { game, onopen, onowned, movable = false }: Props = $props();
+  let { game, onopen, onowned, movable = false, count = 0, onrank }: Props = $props();
+
+  /** The rank to type a new one, out of the button that opens the sheet; null to only show it */
+  const editableRank = $derived(movable && onrank !== undefined ? game.manualRank : null);
 
   const { referenceLists } = getAppState();
 
@@ -71,13 +83,16 @@
       </svg>
     </span>
   {/if}
+  {#if editableRank !== null && onrank !== undefined}
+    <RankEditor title={game.title} rank={editableRank} {count} {onrank} />
+  {/if}
   <button
     type="button"
     aria-label={t.lists.open(game.title)}
     onclick={() => onopen(game)}
     class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-card p-2 text-left"
   >
-    {#if game.manualRank !== null}
+    {#if game.manualRank !== null && editableRank === null}
       <span data-testid="rank" class="w-6 shrink-0 text-center text-sm font-semibold text-ink-muted">{game.manualRank}</span>
     {/if}
     <GameCover url={thumbnailUrl(game)} title={game.title} />

@@ -1,9 +1,9 @@
 <!--
   GameColumn
-  One list of games: the ranked ones in their order, sortable by drag and drop inside the list,
-  then the finished and abandoned ones, folded and not sortable. On the wish list, each card can
-  move its game to the owned games. While a search keeps only some games, the drag and drop is
-  off: a position among the games shown is not a rank.
+  One list of games: the ranked ones in their order, sortable by drag and drop inside the list or
+  by typing a new rank on a card, then the finished and abandoned ones, folded and not sortable. On
+  the wish list, each card can move its game to the owned games. While a search keeps only some
+  games, both are off: a position among the games shown is not a rank.
 -->
 <script lang="ts">
   import type { GameList } from '../../application/use-cases/listGames.useCase';
@@ -20,7 +20,7 @@
     /** False while a search keeps only some games of the list: the drag and drop is off */
     complete?: boolean;
     /**
-     * A game was dropped at another place
+     * A game was dropped at another place, or its new rank typed
      * @param gameId The game
      * @param newRank Its new rank, from 1
      */
@@ -51,7 +51,14 @@
   >
     {#each list.ranked as game (game.id)}
       <li data-id={game.id}>
-        <GameCard {game} {onopen} {onowned} movable={complete} />
+        <GameCard
+          {game}
+          {onopen}
+          {onowned}
+          movable={complete}
+          count={list.ranked.length}
+          onrank={(newRank) => onmove(game.id, newRank)}
+        />
       </li>
     {/each}
   </ol>
