@@ -218,16 +218,8 @@
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-4 items-start gap-3">
           <Select label={t.fields.list} options={listOptions} value={values.owned ? 'owned' : 'wishlist'} onchange={setList} />
-          <Select
-            label={t.fields.status}
-            options={statusOptions}
-            value={values.status}
-            onchange={(value) => {
-              if (values !== null && value !== null && isPlayStatus(value)) values.status = value;
-            }}
-          />
           <Select
             label={t.fields.platform}
             options={platformOptions}
@@ -248,6 +240,14 @@
               <p class="text-xs text-ink-muted">{t.gameSheet.sourceNeedsOwned}</p>
             {/if}
           </div>
+          <Select
+            label={t.fields.status}
+            options={statusOptions}
+            value={values.status}
+            onchange={(value) => {
+              if (values !== null && value !== null && isPlayStatus(value)) values.status = value;
+            }}
+          />
         </div>
       </section>
 
