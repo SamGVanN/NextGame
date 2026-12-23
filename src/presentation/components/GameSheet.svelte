@@ -84,6 +84,9 @@
     return useCases.findSameGame(games.all, { title, rawgId, igdbId }, gameId);
   });
 
+  /** A section after the first one: a line above it sets it apart */
+  const SECTION = 'border-t border-line pt-5';
+
   const statusOptions = enumOptions(PLAY_STATUSES, t.playStatus);
   const releaseOptions = enumOptions(RELEASE_STATES, t.releaseState);
   const modeOptions = enumOptions(GAME_MODES, t.gameMode);
@@ -173,45 +176,50 @@
     {/if}
   {/snippet}
 
+  {#snippet heading(id: string, text: string)}
+    <h3 {id} class="flex items-center gap-2 text-xs font-bold tracking-wider text-accent-strong uppercase">
+      <span aria-hidden="true" class="h-4 w-1 rounded-full bg-accent"></span>
+      {text}
+    </h3>
+  {/snippet}
+
   <Modal bind:open title={game === null ? t.gameSheet.addTitle : t.gameSheet.editTitle(game.title)} size="xl" {onclose}>
 
     <form
-      class="flex flex-col gap-5"
+      class="flex flex-col gap-6"
       onsubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
       {#if finished}
-        <section aria-labelledby="verdict-title" class="rounded-card border border-accent/30 bg-accent-soft p-3">
-          <h3 id="verdict-title" class="mb-2 text-sm font-semibold text-accent-strong">{t.gameSheet.sections.verdict}</h3>
+        <section aria-labelledby="verdict-title" class="flex flex-col gap-3 rounded-card border border-accent/30 bg-accent-soft p-3">
+          {@render heading('verdict-title', t.gameSheet.sections.verdict)}
           {@render verdict()}
         </section>
       {/if}
 
-      <section>
-        <div class="relative mb-3">
+      <section class="flex flex-col gap-4">
+        <div>
           <GameBanner url={values.bannerUrl === '' ? null : values.bannerUrl} title={values.title} class="h-40 w-full" />
-          <div class="absolute bottom-0 left-4 translate-y-1/3 rounded border-4 border-panel bg-panel">
-            <GameCover url={values.coverUrl === '' ? null : values.coverUrl} title={values.title} class="h-36 w-24" />
+          <!-- The cover overlaps the bottom of the banner; the title sits beside it, on its middle -->
+          <div class="-mt-9 flex items-center gap-4 px-4">
+            <div class="relative shrink-0 rounded border-4 border-panel bg-panel">
+              <GameCover url={values.coverUrl === '' ? null : values.coverUrl} title={values.title} class="h-36 w-24" />
+            </div>
+            <div class="relative min-w-0 flex-1">
+              <TextField label={t.fields.title} bind:value={values.title} required />
+              <!-- Below the field without moving it: the title stays on the middle of the cover -->
+              {#if sameGame !== null}
+                <p role="status" class="absolute inset-x-0 top-full mt-1 text-xs text-danger">
+                  {t.gameSheet.sameGame(sameGame.game.title, sameGame.by)}
+                </p>
+              {/if}
+            </div>
           </div>
         </div>
-        <div class="ml-32 grid grid-cols-2 gap-3">
-          <div class="col-span-2">
-            <TextField label={t.fields.title} bind:value={values.title} required />
-            {#if sameGame !== null}
-              <p role="status" class="mt-1 text-xs text-danger">{t.gameSheet.sameGame(sameGame.game.title, sameGame.by)}</p>
-            {/if}
-          </div>
+        <div class="grid grid-cols-4 items-start gap-3">
           <Select label={t.fields.list} options={listOptions} value={values.owned ? 'owned' : 'wishlist'} onchange={setList} />
-          <Select
-            label={t.fields.status}
-            options={statusOptions}
-            value={values.status}
-            onchange={(value) => {
-              if (values !== null && value !== null && isPlayStatus(value)) values.status = value;
-            }}
-          />
           <Select
             label={t.fields.platform}
             options={platformOptions}
@@ -232,11 +240,19 @@
               <p class="text-xs text-ink-muted">{t.gameSheet.sourceNeedsOwned}</p>
             {/if}
           </div>
+          <Select
+            label={t.fields.status}
+            options={statusOptions}
+            value={values.status}
+            onchange={(value) => {
+              if (values !== null && value !== null && isPlayStatus(value)) values.status = value;
+            }}
+          />
         </div>
       </section>
 
-      <section aria-labelledby="game-title" class="grid grid-cols-2 gap-3">
-        <h3 id="game-title" class="col-span-2 text-sm font-semibold">{t.gameSheet.sections.game}</h3>
+      <section aria-labelledby="game-title" class={['grid grid-cols-2 gap-3', SECTION]}>
+        <div class="col-span-2">{@render heading('game-title', t.gameSheet.sections.game)}</div>
         <MultiSelect label={t.fields.genres} options={genreOptions} bind:values={values.genreIds} />
         <MultiSelect
           label={t.fields.gameModes}
@@ -258,15 +274,15 @@
       </section>
 
       {#if !finished}
-        <section aria-labelledby="verdict-title">
-          <h3 id="verdict-title" class="mb-2 text-sm font-semibold">{t.gameSheet.sections.verdict}</h3>
+        <section aria-labelledby="verdict-title" class={['flex flex-col gap-3', SECTION]}>
+          {@render heading('verdict-title', t.gameSheet.sections.verdict)}
           {@render verdict()}
         </section>
       {/if}
 
-      <section aria-labelledby="durations-title">
-        <h3 id="durations-title" class="text-sm font-semibold">{t.gameSheet.sections.durations}</h3>
-        <p class="mb-2 text-xs text-ink-muted">
+      <section aria-labelledby="durations-title" class={['flex flex-col gap-3', SECTION]}>
+        {@render heading('durations-title', t.gameSheet.sections.durations)}
+        <p class="-mt-1 text-xs text-ink-muted">
           {t.gameSheet.durationsHint}
           <!-- The search follows the title as typed; without a title there is nothing to search -->
           {#if values.title.trim() !== ''}
@@ -292,8 +308,8 @@
         </div>
       </section>
 
-      <section aria-labelledby="metadata-title" class="flex flex-col gap-3">
-        <h3 id="metadata-title" class="text-sm font-semibold">{t.gameSheet.sections.metadata}</h3>
+      <section aria-labelledby="metadata-title" class={['flex flex-col gap-3', SECTION]}>
+        {@render heading('metadata-title', t.gameSheet.sections.metadata)}
         {#if game !== null}
           <div class="flex flex-wrap items-center gap-2">
             <Button disabled={dirty || search.searching !== null} onclick={() => searchMetadata('rawg')}>
@@ -319,7 +335,9 @@
         <RawgCredit />
       </section>
 
-      <TextArea label={t.fields.notes} bind:value={values.notes} />
+      <div class={SECTION}>
+        <TextArea label={t.fields.notes} bind:value={values.notes} />
+      </div>
       <!-- Enter in a field saves, as the Save button does -->
       <button type="submit" hidden aria-hidden="true" tabindex="-1"></button>
     </form>
