@@ -41,6 +41,7 @@ propriétaire du projet.
 | 11 | [Compléter les métadonnées manquantes](./11-fill-missing-metadata/PLAN.md) | MET-05 à MET-07 | ✅ Terminé (recette jouée sauf IGDB, Échap et « Stop », voir le LOG) | [LOG](./11-fill-missing-metadata/LOG.md) |
 | 12 | [Synchronisation entre machines](./12-sync/PLAN.md) | SYN | ⏳ À faire (validé le 2026-12-22) | — |
 | 13 | [Mises à jour depuis GitHub](./13-updates/PLAN.md) | APP-08 à APP-10 | ✅ Terminé (mené avant le plan 12 ; mise à jour 0.2.1 → 0.3.0 depuis GitHub vérifiée sous Windows et Linux) | [LOG](./13-updates/LOG.md) |
+| 14 | [Cadrage de la bannière](./14-banner-framing/PLAN.md) | JEU-10 | ⏳ À faire (à valider) | — |
 
 États possibles : ⏳ À faire · 🚧 En cours · ✅ Terminé · 🔁 En révision (un plan terminé dont
 le périmètre a changé ; il repasse ✅ quand son LOG documente la révision).

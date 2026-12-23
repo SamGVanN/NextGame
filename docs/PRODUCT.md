@@ -88,6 +88,7 @@ Une idée que le propriétaire n'a pas encore retenue n'est pas une exigence : e
 | JEU-07 | Les durées se saisissent à la main, en heures ; la fiche ouvre dans le navigateur la recherche du titre sur HowLongToBeat, qui n'a pas d'API utilisable. | ✅ |
 | JEU-08 | Un jeu se supprime depuis sa fiche, après une confirmation qui dit que c'est définitif. | ✅ |
 | JEU-09 | Une plateforme, une source ou un genre qui manque peut être créé depuis la fiche du jeu, au moment de le choisir. Origine : [LOG de la phase 09](./PLANS/09-recette/LOG.md#suites), retenu pour après la V1. | ⏳ |
+| JEU-10 | Le cadrage de la bannière se règle dans la fiche : l'utilisateur choisit la partie de l'image affichée en hauteur, à la souris ou au clavier, et peut la recentrer. Le réglage est gardé avec le jeu (sauvegardes et export compris) et revient au centre quand la bannière change. Origine : [issue #15](https://github.com/SamGVanN/NextGame/issues/15). Conception : [plan 14](./PLANS/14-banner-framing/PLAN.md). | ⏳ |
 
 ## CLS — Le classement
 
