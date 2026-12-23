@@ -14,6 +14,8 @@ Règles (détail dans le skill [update-changelog](.claude/skills/update-changelo
 
 ## Non publié
 
+## v0.3.1 — 2026-12-23
+
 ### Nouveautés
 
 - **Nouveau** : sur la page *Lists*, un clic sur le numéro d'un jeu permet de taper son
