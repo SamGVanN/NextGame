@@ -200,6 +200,11 @@ GitHub **en brouillon**. Rien n'est publié sans une relecture sur GitHub.
    **dès la publication, les copies installées peuvent se mettre à jour** (*Settings > About >
    Check for updates*). Un brouillon n'est jamais proposé.
 
+Le dépôt GitHub doit rester **public** : les copies installées lisent
+`releases/latest/download/latest.json` et téléchargent les installateurs sans être connectées.
+Sur un dépôt privé, GitHub répond 404 et toute recherche de mise à jour échoue (constaté avec la
+v0.3.0, voir le [LOG du plan 13](../PLANS/13-updates/LOG.md)).
+
 Le workflow commence par le job *Vérifier*, qui arrête tout si :
 
 - les trois versions diffèrent, ou si le tag poussé n'est pas `v` suivi de la version ;
