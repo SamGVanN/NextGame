@@ -10,8 +10,9 @@ joint `latest.json`, et les notes de release viennent de `CHANGELOG.md`, tenu à
 règle d'`AGENTS.md` et deux skills (`update-changelog`, `prepare-release`). La clé de signature
 est créée et dans les secrets GitHub ; la mise à jour de bout en bout et le refus d'une
 mauvaise signature sont vérifiés en local sous Windows, et le workflow a produit une release
-brouillon signée (v0.2.1, installée par le propriétaire depuis GitHub). Seule la première mise
-à jour téléchargée depuis GitHub reste à voir : elle se fera avec la v0.3.0 (voir « Suites »).
+brouillon signée (v0.2.1, installée par le propriétaire depuis GitHub). Le 2026-12-23, la
+v0.3.0 publiée a été trouvée et installée depuis GitHub par ces copies 0.2.1, sous Windows et
+sous Linux (AppImage), une fois le dépôt rendu public (voir « Vérification finale »).
 
 ## Critères d'acceptation
 
@@ -93,9 +94,31 @@ brouillon signée (v0.2.1, installée par le propriétaire depuis GitHub). Seule
   vraie clé, release brouillon produite et signée par le workflow) sauf le téléchargement
   depuis l'URL de l'API GitHub écrite dans `latest.json` (voir « Suites »). Un défaut à cet
   endroit se corrigerait dans le `latest.json` de la release, sans changer l'application.
+  Ce point a marché ; le défaut est venu d'ailleurs, du dépôt privé, corrigé sans changer
+  l'application non plus (voir « Vérification finale »).
 - Les notifications ont deux nouveautés pour l'interface des mises à jour : un message qui mène
   à une page de l'application (il reste jusqu'à ce qu'on le ferme ou le suive), et
   `report`/`show` pour afficher dans la page une erreur décrite et journalisée une seule fois.
+
+## Vérification finale : 0.2.1 → 0.3.0 depuis GitHub
+
+- 2026-12-23, v0.3.0 publiée (run [51199828954](https://github.com/SamGVanN/NextGame/actions/runs/51199828954),
+  5 jobs réussis ; brouillon vérifié avant publication : `latest.json` à 0.3.0 pour 11
+  plateformes, signatures `version:0.3.0`, `windows-x86_64` → `-setup.exe`).
+- **Premier essai : échec.** Depuis la 0.2.1, *Check for updates* affichait « Could not look
+  for a newer version ». Cause : le dépôt était **privé**. GitHub répond alors 404 à toute
+  requête non connectée, `releases/latest/download/latest.json` compris, même pour une release
+  publiée. Le plan supposait un dépôt public sans l'avoir vérifié.
+- Le propriétaire a rendu le dépôt public le 2026-12-23 (en gardant l'historique tel quel).
+  Vérifié sans être connecté : `latest.json` → 200, version 0.3.0 ; l'installateur Windows et
+  l'AppImage, par les URL de l'API GitHub écrites dans `latest.json` avec
+  `Accept: application/octet-stream`, → 200 (3,1 Mo et 83 Mo).
+- **Windows** (poste du propriétaire, 0.2.1 installée depuis le brouillon) : la recherche
+  annonce 0.3.0, l'installation la met en place ; sauvegarde `auto_2026-12-23T01-29-46.json`
+  créée juste avant ; Windows et `nextgame.exe` indiquent 0.3.0 (vérifié sur le poste).
+- **Linux** (Fedora 45, Wayland, AppImage importée avec GearLever) : mise à jour en 0.3.0
+  depuis l'application (constat du propriétaire).
+- `development.md` (« Publier une version ») dit désormais que le dépôt doit rester public.
 
 ## Vérifications
 
@@ -129,18 +152,16 @@ brouillon signée (v0.2.1, installée par le propriétaire depuis GitHub). Seule
 ## Suites
 
 - Dans `latest.json`, les URL des installateurs sont celles de l'API GitHub
-  (`https://api.github.com/repos/SamGVanN/NextGame/releases/assets/<id>`), pas
-  `releases/download/…` : c'est ce qu'écrit tauri-action. Le plugin les télécharge avec
-  `Accept: application/octet-stream` (source de `tauri-plugin-updater` 2.14.1), ce que l'API
-  demande pour renvoyer le fichier. Non encore vu en vrai : la première mise à jour depuis
-  GitHub (0.2.1 installée depuis le brouillon → 0.3.0 publiée) le vérifiera : le noter ici.
-- Tant qu'aucune release n'est publiée, l'échec de la recherche conseille de vérifier la
-  connexion internet, ce qui ne s'applique pas à ce cas ; il disparaît avec la v0.3.0.
+  (`https://api.github.com/repos/SamGVanN/NextGame/releases/assets/<id>`) : c'est ce qu'écrit
+  tauri-action. Elles marchent sans connexion à GitHub (vérification finale), mais l'API limite
+  les requêtes anonymes (60 par heure et par adresse IP) : sans effet pour un usage personnel.
+- Quand GitHub répond 404 (aucune release publiée, ou dépôt privé), l'échec de la recherche
+  conseille de vérifier la connexion internet, ce qui ne s'applique pas à ces cas. Ils ne se
+  produisent plus tant qu'une release est publiée et le dépôt public.
 - Linux : le propriétaire a installé l'AppImage 0.2.1 du brouillon sous Fedora 45 (Wayland),
   importée avec GearLever, le 2026-12-23 : l'application marche sans réglage particulier
-  (APP-01). La mise à jour 0.2.1 → 0.3.0 de cette AppImage se vérifie avec la publication de la
-  0.3.0, comme sous Windows : le noter ici. macOS, `.deb` et `.rpm` : artefacts signés produits
-  et listés dans `latest.json`, mise à jour non essayée.
+  (APP-01), et s'est mise à jour en 0.3.0 (vérification finale). macOS, `.deb` et `.rpm` :
+  artefacts signés produits et listés dans `latest.json`, mise à jour non essayée.
 - Une installation faite avec le `.msi` puis mise à jour par l'installateur NSIS pourrait
   laisser deux entrées dans la liste des programmes de Windows (risque du plan). Non vérifié :
   l'essai de bout en bout partait d'une installation NSIS (une seule entrée après la mise à
