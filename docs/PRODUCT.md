@@ -105,11 +105,12 @@ Une idée que le propriétaire n'a pas encore retenue n'est pas une exigence : e
 
 | ID | Exigence | Statut |
 |---|---|---|
-| FLT-01 | Le classement se filtre par source (« sans source » compris), statut, état de sortie, plateforme (« sans plateforme » compris), Metascore minimum et maximum, mode de jeu, genre et partie du titre. Plusieurs valeurs d'un critère s'additionnent ; les critères se combinent. | ✅ |
+| FLT-01 | Le classement se filtre par plateforme (« sans plateforme » compris), source (« sans source » compris), statut, état de sortie, mode de jeu, genre, Metascore minimum et maximum et partie du titre. Plusieurs valeurs d'un critère s'additionnent ; les critères se combinent. Parmi les listes de choix, la plateforme vient en premier, avant la source. | ✅ |
 | FLT-02 | Un jeu sans Metascore est écarté dès qu'une borne de Metascore est fixée. | ✅ |
 | FLT-03 | Filtrer ne change ni le classement ni les positions : seule la place dans la vue suit le filtre. | ✅ |
 | FLT-04 | Une valeur archivée reste proposée dans les filtres tant qu'un jeu l'utilise. | ✅ |
 | FLT-05 | Les filtres restent en place quand on change de page, et s'effacent d'un clic. Ils ne survivent pas à un redémarrage. | ✅ |
+| FLT-06 | Une case « Show owned only » ne garde que les jeux possédés et écarte la liste de souhaits. Elle se combine avec les autres filtres et s'efface avec eux. | ✅ |
 
 ## VAL — Plateformes, sources et genres
 

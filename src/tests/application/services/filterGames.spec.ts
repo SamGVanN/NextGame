@@ -76,13 +76,20 @@ describe('filterGames without criteria', () => {
   it('ignores empty lists, null bounds and a blank title', () => {
     const empty: GameFilter = {
       sourceIds: [], statuses: [], releaseStates: [], platformIds: [], gameModes: [], genreIds: [],
-      metascoreMin: null, metascoreMax: null, title: '   ',
+      metascoreMin: null, metascoreMax: null, title: '   ', ownedOnly: false,
     };
     expect(kept(empty)).toEqual(kept({}));
   });
 });
 
 describe('filterGames, one criterion at a time', () => {
+  it('keeps the owned games only, leaving out the wish list, positions unchanged', () => {
+    expect(kept({ ownedOnly: true })).toEqual({
+      ranked: [['Élden Ring', 1, 1], ['Hades', 2, 2], ['Hollow Knight', 4, 3]],
+      finished: ['Portal'],
+    });
+  });
+
   it('filters by source, in ranking order, positions unchanged', () => {
     expect(kept({ sourceIds: [SOURCE_STEAM] })).toEqual({
       ranked: [['Élden Ring', 1, 1], ['Hollow Knight', 4, 2]],

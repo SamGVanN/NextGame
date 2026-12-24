@@ -65,10 +65,11 @@ function isWithin(metascore: number | null, min: number | null | undefined, max:
  */
 function matches(game: Game, criteria: Criteria): boolean {
   return (
+    (criteria.ownedOnly !== true || game.owned) &&
+    isOneOf(criteria.platformIds, game.platformId) &&
     isOneOf(criteria.sourceIds, game.sourceId) &&
     isOneOf(criteria.statuses, game.status) &&
     isOneOf(criteria.releaseStates, game.releaseState) &&
-    isOneOf(criteria.platformIds, game.platformId) &&
     isWithin(game.metascore, criteria.metascoreMin, criteria.metascoreMax) &&
     hasOneOf(criteria.gameModes, game.gameModes) &&
     hasOneOf(criteria.genreIds, game.genreIds) &&

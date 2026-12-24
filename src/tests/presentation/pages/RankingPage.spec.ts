@@ -91,6 +91,30 @@ describe('Ranking page', () => {
 });
 
 describe('Filters of the ranking', () => {
+  it('put the platform first, then the source', async () => {
+    await renderPages([RankingPage], library(), ready);
+    const platform = filters().getByRole('group', { name: EN.fields.platform });
+    const source = filters().getByRole('group', { name: EN.fields.source });
+    const firstChoice = filters().getAllByRole('group').find((group) => group.tagName === 'FIELDSET');
+    expect(firstChoice).toBe(platform);
+    expect(platform.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('keep the owned games only, leaving out the wish list, until unticked or cleared', async () => {
+    await renderPages([RankingPage], library(), ready);
+    const ownedOnly = filters().getByLabelText<HTMLInputElement>(EN.ranking.filters.ownedOnly);
+    expect(ownedOnly.checked).toBe(false);
+    await fireEvent.click(ownedOnly);
+    expect(ranking()).toEqual(['1 Hades', '2 Celeste', '4/3 Diablo']);
+    expect(screen.getByText(EN.ranking.count(3, 6))).toBeTruthy();
+    await fireEvent.click(ownedOnly);
+    expect(ranking()).toHaveLength(6);
+    await fireEvent.click(ownedOnly);
+    await fireEvent.click(filters().getByRole('button', { name: EN.ranking.filters.reset }));
+    expect(ranking()).toHaveLength(6);
+    expect(filters().getByLabelText<HTMLInputElement>(EN.ranking.filters.ownedOnly).checked).toBe(false);
+  });
+
   it('keep the games of a source, and give their position in the filtered view', async () => {
     await renderPages([RankingPage], library(), ready);
     await tick(EN.fields.source, 'Steam');

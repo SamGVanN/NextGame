@@ -24,6 +24,7 @@ describe('filters store', () => {
     ['an empty title', { title: '   ' }],
     ['a null bound', { metascoreMin: null }],
     ['an undefined criterion', { title: undefined }],
+    ['the owned games box unticked', { ownedOnly: false }],
   ])('is not active with %s', (_name, patch) => {
     const { filters } = setup();
     filters.set(patch);
@@ -35,6 +36,7 @@ describe('filters store', () => {
     ['a title', { title: 'zel' }],
     ['a bound', { metascoreMin: 0 }],
     ['the "no source" choice', { sourceIds: [null] }],
+    ['the owned games box ticked', { ownedOnly: true }],
   ])('is active with %s', (_name, patch) => {
     const { filters } = setup();
     filters.set(patch);

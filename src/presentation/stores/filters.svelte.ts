@@ -17,10 +17,11 @@ interface FiltersDeps {
 }
 
 /**
- * Tells whether a criterion keeps only some games: an empty list or an empty text does not
+ * Tells whether a criterion keeps only some games: an empty list, an empty text or an unticked
+ * box does not
  */
 function isSet(value: GameFilter[keyof GameFilter]): boolean {
-  if (value === undefined || value === null) return false;
+  if (value === undefined || value === null || value === false) return false;
   if (Array.isArray(value)) return value.length > 0;
   if (typeof value === 'string') return value.trim() !== '';
   return true;

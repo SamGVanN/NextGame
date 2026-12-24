@@ -263,6 +263,7 @@ interface Dictionary {
       metascoreMin: string;
       metascoreMax: string;
       search: string;
+      ownedOnly: string;
       noSource: string;
       noPlatform: string;
       reset: string;

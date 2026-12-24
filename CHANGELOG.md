@@ -14,7 +14,14 @@ Règles (détail dans le skill [update-changelog](.claude/skills/update-changelo
 
 ## Non publié
 
+### Nouveautés
+
+- **Nouveau** : dans les filtres du classement, la case *Show owned only* ne garde que les
+  jeux possédés et écarte la liste de souhaits.
+
 ### Améliorations
+
+- Dans les filtres du classement, *Platform* passe en premier, avant *Source*.
 
 - La fiche d'un jeu est plus lisible : les titres de section (*Game*, *Your verdict*,
   *Durations*, *Metadata*) ressortent mieux, et un trait sépare chaque section.
