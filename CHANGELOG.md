@@ -22,7 +22,6 @@ Règles (détail dans le skill [update-changelog](.claude/skills/update-changelo
 ### Améliorations
 
 - Dans les filtres du classement, *Platform* passe en premier, avant *Source*.
-
 - La fiche d'un jeu est plus lisible : les titres de section (*Game*, *Your verdict*,
   *Durations*, *Metadata*) ressortent mieux, et un trait sépare chaque section.
 - En haut de la fiche, la jaquette descend un peu sur la bannière et seul le titre est à côté
