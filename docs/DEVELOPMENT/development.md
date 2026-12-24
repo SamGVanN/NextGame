@@ -7,7 +7,7 @@ décrit dans [docs/PLANS/README.md](../PLANS/README.md).
 
 | Outil | Minimum | Sert à |
 |---|---|---|
-| Node.js | 22.12 | SvelteKit, Vite, Vitest |
+| Node.js | 22.12+ en 22.x, 24.x ou 26+ (ni 23 ni 25) | SvelteKit, Vite, Vitest |
 | npm | 10 | Dépendances et scripts |
 | Rust (stable) + cargo | 1.94 | Fenêtre Tauri, plugin SQL |
 | Dépendances système Tauri | — | WebView, éditeur de liens (build desktop uniquement) |

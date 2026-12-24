@@ -1,5 +1,25 @@
 # Architecture — NextGame
 
+## Pile technique
+
+| Rôle | Outil | Détails |
+|---|---|---|
+| Fenêtre native | Tauri 2, avec un peu de Rust (fenêtre, plugins, migrations), sans logique métier | [Où tourne le code](#où-tourne-le-code) |
+| Langage | TypeScript strict, exécuté dans la webview | [Où tourne le code](#où-tourne-le-code) |
+| Interface | SvelteKit en SPA + Svelte 5 (runes) | [SvelteKit](#sveltekit) |
+| Style | Tailwind CSS v4 (configuration dans le CSS, pas de `tailwind.config.js`) | |
+| Base | SQLite via `tauri-plugin-sql`, Drizzle ORM (`sqlite-proxy`), migrations `drizzle-kit` | [Accès à la base](#accès-à-la-base) |
+| Validation | Zod, dans `application/` et `infrastructure/` uniquement | [Rôle de chaque couche](#rôle-de-chaque-couche) |
+| Glisser-déposer | SortableJS | |
+| HTTP, fichiers, paramètres, mises à jour | Plugins Tauri | [Plugins Tauri utilisés](#plugins-tauri-utilisés) |
+
+Les versions sont dans `package.json` et `src-tauri/Cargo.toml`. Les outils de développement
+(Node, Vite, `svelte-check`, release) et leurs commandes sont dans
+[development.md](../DEVELOPMENT/development.md), ceux des tests (Vitest, Testing Library,
+`happy-dom`, `better-sqlite3`) dans [testing.md](../DEVELOPMENT/testing.md).
+
+---
+
 ## Où tourne le code
 
 NextGame est une application Tauri 2. **Tout le code applicatif est en TypeScript et s'exécute
@@ -98,18 +118,3 @@ dépendance circulaire.
   traduction prévue après la V1 (voir [coding-standards.md](./coding-standards.md#textes-de-linterface)).
   Les erreurs des use cases ont un message technique en anglais ; la présentation les traduit
   en un message qui dit quoi faire, et ne les masque jamais.
-
----
-
-## Pile technique
-
-| Rôle | Outil |
-|---|---|
-| Fenêtre native | Tauri 2 |
-| Interface | SvelteKit (SPA) + Svelte 5 |
-| Style | Tailwind CSS v4 (configuration dans le CSS, pas de `tailwind.config.js`) |
-| Langage | TypeScript strict |
-| Base | SQLite via `tauri-plugin-sql`, Drizzle ORM (`sqlite-proxy`) |
-| Validation | Zod (application et infrastructure uniquement) |
-| Tests | Vitest |
-| Glisser-déposer | SortableJS |
