@@ -27,6 +27,12 @@ Règles (détail dans le skill [update-changelog](.claude/skills/update-changelo
 - En haut de la fiche, la jaquette descend un peu sur la bannière et seul le titre est à côté
   d'elle, à mi-hauteur. En dessous, *List*, *Platform*, *Source* et *Status* tiennent sur une
   seule ligne, dans cet ordre.
+- Les listes à choix multiples (*Genres* et *Game modes* dans la fiche, les filtres du
+  classement) affichent les valeurs choisies au lieu de leur nombre, en entier au survol.
+  Ouvertes, elles passent par-dessus la page sans décaler les autres champs, se referment d'un
+  clic ailleurs ou avec Échap, et un champ de recherche en haut ne garde que les choix qui
+  contiennent le texte tapé (« rp » trouve *RPG*), sans tenir compte des majuscules ni des
+  accents.
 
 ## v0.3.1 — 2026-12-23
 

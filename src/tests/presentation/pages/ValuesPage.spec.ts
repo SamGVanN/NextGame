@@ -12,6 +12,7 @@ import RankingPage from '../../../presentation/pages/RankingPage.svelte';
 import ValuesPage from '../../../presentation/pages/ValuesPage.svelte';
 import { PLATFORM_PC } from '../../domain/gameFactory';
 import { PLATFORM_SWITCH, collection, storedGame } from '../../application/testDependencies';
+import { choiceLabels } from '../multiSelect';
 import { dragInList, renderPages } from './pageTest';
 
 const L = EN.values;
@@ -54,11 +55,9 @@ function optionLabels(sheet: HTMLElement, label: string): string[] {
 }
 
 /** The values offered by a filter of the ranking */
-function filterChoices(group: string): string[] {
+async function filterChoices(group: string): Promise<string[]> {
   const filters = within(screen.getByRole('region', { name: EN.ranking.filters.label }));
-  return within(filters.getByRole('group', { name: group }))
-    .getAllByRole('checkbox')
-    .map((box) => box.closest('label')?.textContent?.trim() ?? '');
+  return choiceLabels(filters.getByRole('group', { name: group }));
 }
 
 describe('Values page', () => {
@@ -122,7 +121,7 @@ describe('Values page: lists of values', () => {
     expect(screen.getByText(L.renamed('Windows'))).toBeTruthy();
     expect((await deps.platforms.findById(PLATFORM_PC))?.label).toBe('Windows');
     expect(card('Game 1').textContent).toContain('Windows');
-    expect(filterChoices(EN.fields.platform)).toEqual([EN.ranking.filters.noPlatform, 'Windows', 'Switch']);
+    expect(await filterChoices(EN.fields.platform)).toEqual([EN.ranking.filters.noPlatform, 'Windows', 'Switch']);
     const sheet = await openSheet('Game 1');
     expect(optionLabels(sheet, EN.fields.platform)).toEqual(['Windows', 'Switch']);
   });
@@ -154,7 +153,7 @@ describe('Values page: lists of values', () => {
     expect(values(L.archivedTitle(L.names.platforms, 2))).toEqual(['Switch', 'Dreamcast']);
     expect((await deps.platforms.findById(PLATFORM_SWITCH))?.archived).toBe(true);
     // Still used by "On Switch": the filter keeps it, marked archived
-    expect(filterChoices(EN.fields.platform)).toEqual([EN.ranking.filters.noPlatform, 'PC', EN.common.archived('Switch')]);
+    expect(await filterChoices(EN.fields.platform)).toEqual([EN.ranking.filters.noPlatform, 'PC', EN.common.archived('Switch')]);
     expect(optionLabels(await openSheet('Game 2'), EN.fields.platform)).toEqual(['PC']);
     await fireEvent.click(screen.getByRole('button', { name: EN.common.cancel }));
     expect(optionLabels(await openSheet('On Switch'), EN.fields.platform)).toEqual(['PC', EN.common.archived('Switch')]);
@@ -180,8 +179,7 @@ describe('Values page: lists of values', () => {
       ['Zombies', 2],
     ]);
     const sheet = await openSheet('Game 2');
-    const genres = within(within(sheet).getByRole('group', { name: EN.fields.genres })).getAllByRole('checkbox');
-    expect(genres.map((box) => box.closest('label')?.textContent?.trim())).toEqual(['Action', 'RPG']);
+    expect(await choiceLabels(within(sheet).getByRole('group', { name: EN.fields.genres }))).toEqual(['Action', 'RPG']);
   });
 
   it('says when a list has no active value', async () => {

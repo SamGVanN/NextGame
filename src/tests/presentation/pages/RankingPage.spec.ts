@@ -12,6 +12,7 @@ import ListsPage from '../../../presentation/pages/ListsPage.svelte';
 import RankingPage from '../../../presentation/pages/RankingPage.svelte';
 import { GENRE_ACTION, GENRE_RPG, SOURCE_STEAM, rank } from '../../domain/gameFactory';
 import { GENRE_ARCHIVED, PLATFORM_ARCHIVED, PLATFORM_SWITCH, storedGame } from '../../application/testDependencies';
+import { openChoices, toggleChoice } from '../multiSelect';
 import { dragInList, renderPages, restartOn } from './pageTest';
 
 const RANKING = EN.pages.ranking.title;
@@ -67,7 +68,12 @@ function podium(): string[] {
 }
 
 async function tick(group: string, option: string): Promise<void> {
-  await fireEvent.click(within(filters().getByRole('group', { name: group })).getByLabelText(option));
+  await toggleChoice(filters().getByRole('group', { name: group }), option);
+}
+
+/** A filter of the ranking, opened to show its choices */
+async function filterGroup(group: string) {
+  return within(await openChoices(filters().getByRole('group', { name: group })));
 }
 
 describe('Ranking page', () => {
@@ -199,9 +205,9 @@ describe('Filters of the ranking', () => {
 
   it('offer an archived value while a game uses it, marked, and not the unused ones', async () => {
     await renderPages([RankingPage], library(), ready);
-    expect(within(filters().getByRole('group', { name: EN.fields.platform })).getByLabelText('Dreamcast (archived)')).toBeTruthy();
-    expect(within(filters().getByRole('group', { name: EN.fields.genres })).getByLabelText('Zombies (archived)')).toBeTruthy();
-    expect(within(filters().getByRole('group', { name: EN.fields.source })).queryByLabelText(/Origin/)).toBeNull();
+    expect((await filterGroup(EN.fields.platform)).getByLabelText('Dreamcast (archived)')).toBeTruthy();
+    expect((await filterGroup(EN.fields.genres)).getByLabelText('Zombies (archived)')).toBeTruthy();
+    expect((await filterGroup(EN.fields.source)).queryByLabelText(/Origin/)).toBeNull();
     await tick(EN.fields.platform, 'Dreamcast (archived)');
     expect(ranking()).toEqual(['6/1 Old Game']);
   });

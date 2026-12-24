@@ -21,6 +21,7 @@ import {
   storedGame,
   testId,
 } from '../../application/testDependencies';
+import { openChoices } from '../multiSelect';
 import { candidate, cardTitles, renderPages } from './pageTest';
 
 const ready = () => screen.getByRole('list', { name: EN.gameLists.owned });
@@ -188,7 +189,10 @@ describe('Archived values in the sheet', () => {
     expect(optionLabels(sheet, EN.fields.platform)).toEqual([EN.common.noSelection, 'PC', 'Switch', 'Dreamcast (archived)']);
     expect(within(sheet).getByLabelText<HTMLSelectElement>(EN.fields.platform).value).toBe(PLATFORM_ARCHIVED);
     expect(optionLabels(sheet, EN.fields.source)).toEqual([EN.common.noSelection, 'Steam', 'Origin (archived)']);
-    expect(within(sheet).getByLabelText<HTMLInputElement>('Zombies (archived)').checked).toBe(true);
+    const genres = within(sheet).getByRole('group', { name: EN.fields.genres });
+    expect(within(genres).getByRole('button').textContent).toContain('Zombies (archived)');
+    await openChoices(genres);
+    expect(within(genres).getByLabelText<HTMLInputElement>('Zombies (archived)').checked).toBe(true);
   });
 
   it('are not offered to the other games', async () => {
@@ -196,7 +200,9 @@ describe('Archived values in the sheet', () => {
     const sheet = await openSheet('Game 2');
     expect(optionLabels(sheet, EN.fields.platform)).toEqual([EN.common.noSelection, 'PC', 'Switch']);
     expect(optionLabels(sheet, EN.fields.source)).toEqual([EN.common.noSelection, 'Steam']);
-    expect(within(sheet).queryByLabelText(/Zombies/)).toBeNull();
+    const genres = await openChoices(within(sheet).getByRole('group', { name: EN.fields.genres }));
+    expect(within(genres).getByLabelText('RPG')).toBeTruthy();
+    expect(within(genres).queryByLabelText(/Zombies/)).toBeNull();
   });
 
   it('are not offered to a new game', async () => {
