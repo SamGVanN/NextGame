@@ -10,6 +10,8 @@ import { PLAY_STATUSES } from '../../domain/value-objects/PlayStatus';
 import { RELEASE_STATES } from '../../domain/value-objects/ReleaseState';
 
 const gameFilterSchema = z.strictObject({
+  /** True keeps the owned games only and leaves out the wish list; false or missing keeps both */
+  ownedOnly: z.boolean().optional(),
   /** Source ids; null stands for "no source", which covers the wish list */
   sourceIds: z.array(z.string().nullable()).optional(),
   statuses: z.array(z.enum(PLAY_STATUSES)).optional(),

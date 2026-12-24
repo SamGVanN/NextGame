@@ -1,7 +1,8 @@
 <!--
   RankingFilters
-  The criteria of the ranking view: source, status, release, platform, Metascore bounds, game
-  mode, genre and a search in the titles. The filtering itself is the filterGames use case.
+  The criteria of the ranking view: a search in the titles, owned games only, platform, source,
+  status, release, game mode, genre and Metascore bounds. The filtering itself is the
+  filterGames use case.
 -->
 <script lang="ts">
   import { GAME_MODES, isGameMode } from '../../domain/value-objects/GameMode';
@@ -12,6 +13,7 @@
   import { t } from '$presentation/i18n/locale';
   import { getAppState } from '$presentation/stores/appState.svelte';
   import Button from './Button.svelte';
+  import Checkbox from './Checkbox.svelte';
   import MultiSelect from './MultiSelect.svelte';
   import NumberField from './NumberField.svelte';
   import TextField from './TextField.svelte';
@@ -56,9 +58,22 @@
         oninput={(title) => filters.set({ title })}
       />
     </div>
+    <div class="flex h-9 items-center">
+      <Checkbox
+        label={t.ranking.filters.ownedOnly}
+        checked={criteria.ownedOnly ?? false}
+        onchange={(ownedOnly) => filters.set({ ownedOnly })}
+      />
+    </div>
     <Button variant="ghost" disabled={!filters.isActive} onclick={() => filters.reset()}>{t.ranking.filters.reset}</Button>
   </div>
   <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <MultiSelect
+      label={t.fields.platform}
+      options={platformOptions}
+      values={platformValues}
+      onchange={(values) => filters.set({ platformIds: values.map((id) => (id === NO_PLATFORM ? null : id)) })}
+    />
     <MultiSelect
       label={t.fields.source}
       options={sourceOptions}
@@ -76,12 +91,6 @@
       options={releaseOptions}
       values={criteria.releaseStates ?? []}
       onchange={(values) => filters.set({ releaseStates: values.filter(isReleaseState) })}
-    />
-    <MultiSelect
-      label={t.fields.platform}
-      options={platformOptions}
-      values={platformValues}
-      onchange={(values) => filters.set({ platformIds: values.map((id) => (id === NO_PLATFORM ? null : id)) })}
     />
     <MultiSelect
       label={t.fields.gameModes}

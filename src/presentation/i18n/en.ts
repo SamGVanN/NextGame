@@ -243,6 +243,7 @@ const EN: Dictionary = {
       metascoreMin: 'Metascore from',
       metascoreMax: 'Metascore to',
       search: 'Search in titles',
+      ownedOnly: 'Show owned only',
       noSource: 'No source',
       noPlatform: 'No platform',
       reset: 'Clear filters',
