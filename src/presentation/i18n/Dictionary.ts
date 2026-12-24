@@ -53,7 +53,11 @@ interface Dictionary {
     dismiss: string;
     details: string;
     noSelection: string;
-    selected: (count: number) => string;
+    /** Accessible name of the search field of a multiple-choice list */
+    searchChoices: (label: string) => string;
+    searchPlaceholder: string;
+    /** No choice of a multiple-choice list matches the search */
+    noMatch: string;
     notifications: string;
     cancel: string;
     save: string;

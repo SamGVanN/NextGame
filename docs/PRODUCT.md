@@ -179,6 +179,7 @@ Plan : [12 — Synchronisation](./PLANS/12-sync/PLAN.md).
 | APP-08 | Settings cherche, sur demande, une version plus récente parmi les releases GitHub publiées du projet, sans passer par un autre site. Le résultat dit que l'application est à jour, ou donne la version disponible avec un lien vers ses nouveautés ; un échec dit pourquoi et comment mettre à jour à la main. Plan : [13 — Mises à jour](./PLANS/13-updates/PLAN.md). | ✅ |
 | APP-09 | Une option de Settings, **désactivée par défaut**, fait cette recherche à chaque démarrage, sans le retarder. Une version disponible, comme un échec, est signalée sans bloquer l'application. | ✅ |
 | APP-10 | Une version disponible s'installe depuis l'application, après confirmation et une sauvegarde automatique de la bibliothèque, puis l'application redémarre. Seul un installateur signé pour NextGame est accepté. | ✅ |
+| APP-11 | Une liste à choix multiples (genres et modes de jeu de la fiche, filtres du classement) montre, fermée, les libellés choisis dans l'ordre de la liste, en entier au survol. Ouverte, elle passe par-dessus la page comme une liste déroulante classique, sans décaler les autres champs. Elle se ferme d'un clic en dehors, avec Échap (sans fermer la fenêtre autour), quand la page défile ou que la fenêtre change de taille. Un champ de recherche ne garde que les choix qui contiennent le texte tapé, sans tenir compte des majuscules ni des accents ; les valeurs déjà choisies le restent. Origine : [issue #14](https://github.com/SamGVanN/NextGame/issues/14). | ✅ |
 
 ---
 
