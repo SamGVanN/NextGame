@@ -14,6 +14,8 @@ Règles (détail dans le skill [update-changelog](.claude/skills/update-changelo
 
 ## Non publié
 
+## v0.4.0 — 2026-12-24
+
 ### Nouveautés
 
 - **Nouveau** : dans les filtres du classement, la case *Show owned only* ne garde que les
