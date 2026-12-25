@@ -8,7 +8,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { DB_URL } from '../../infrastructure/database/connection';
-import { EXTERNAL_LINKS, HLTB_SEARCH_SCOPE, RELEASES_PAGE, RELEASE_NOTES_SCOPE, releaseNotesUrl } from '../../presentation/links';
+import {
+  EXTERNAL_LINKS,
+  HLTB_SEARCH_SCOPE,
+  METACRITIC_SEARCH_SCOPE,
+  RELEASES_PAGE,
+  RELEASE_NOTES_SCOPE,
+  releaseNotesUrl,
+} from '../../presentation/links';
 
 function read(path: string): string {
   return readFileSync(new URL(`../../../src-tauri/${path}`, import.meta.url), 'utf8');
@@ -117,11 +124,12 @@ describe('capabilities', () => {
 
   it('let the browser open the pages the interface links to, and no other', () => {
     // RAWG home (the link its terms require), its API key page, the Twitch console for IGDB, and
-    // the HowLongToBeat search of a title (its durations are copied by hand)
+    // the HowLongToBeat search of a title (its durations are copied by hand), and the Metacritic
+    // search of a title (the reviews behind the Metascore)
     expect(scoped('opener:')).toEqual([
       {
         identifier: 'opener:allow-open-url',
-        allow: [...EXTERNAL_LINKS.slice(0, 3), HLTB_SEARCH_SCOPE, RELEASES_PAGE, RELEASE_NOTES_SCOPE].map((url) => ({ url })),
+        allow: [...EXTERNAL_LINKS.slice(0, 3), HLTB_SEARCH_SCOPE, METACRITIC_SEARCH_SCOPE, RELEASES_PAGE, RELEASE_NOTES_SCOPE].map((url) => ({ url })),
       },
     ]);
     expect(EXTERNAL_LINKS).toEqual([
@@ -131,6 +139,7 @@ describe('capabilities', () => {
       'https://github.com/SamGVanN/NextGame/releases',
     ]);
     expect(HLTB_SEARCH_SCOPE).toBe('https://howlongtobeat.com/?q=*');
+    expect(METACRITIC_SEARCH_SCOPE).toBe('https://www.metacritic.com/search/*');
     // The release page of a version, which the "What's new" link opens
     expect(RELEASE_NOTES_SCOPE).toBe('https://github.com/SamGVanN/NextGame/releases/tag/v*');
     expect(releaseNotesUrl('0.4.0')).toBe('https://github.com/SamGVanN/NextGame/releases/tag/v0.4.0');

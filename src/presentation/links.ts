@@ -25,6 +25,12 @@ const HLTB_SEARCH = 'https://howlongtobeat.com/?q=';
 /** The opener pattern (a glob, where ? is any one character) that allows the HowLongToBeat searches */
 const HLTB_SEARCH_SCOPE = `${HLTB_SEARCH}*`;
 
+/** The game search of Metacritic: the search page, then the title, then the games category */
+const METACRITIC_SEARCH = 'https://www.metacritic.com/search/';
+
+/** The opener pattern that allows the Metacritic searches */
+const METACRITIC_SEARCH_SCOPE = `${METACRITIC_SEARCH}*`;
+
 /** The release page of a version, whose tag is v followed by the version (release.yml) */
 const RELEASE_NOTES = `${RELEASES_PAGE}/tag/v`;
 
@@ -48,14 +54,25 @@ function hltbSearchUrl(title: string): string {
   return HLTB_SEARCH + encodeURIComponent(title.trim());
 }
 
+/**
+ * The Metacritic search for a title, among games only: its page has the reviews behind the
+ * Metascore. Nothing is read by the application (api-providers.md).
+ * @param title The title of the game, not empty
+ */
+function metacriticSearchUrl(title: string): string {
+  return `${METACRITIC_SEARCH}${encodeURIComponent(title.trim())}/?category=13`;
+}
+
 export {
   EXTERNAL_LINKS,
   HLTB_SEARCH_SCOPE,
+  METACRITIC_SEARCH_SCOPE,
   RAWG_API_KEY_PAGE,
   RAWG_HOME,
   RELEASES_PAGE,
   RELEASE_NOTES_SCOPE,
   TWITCH_CONSOLE,
   hltbSearchUrl,
+  metacriticSearchUrl,
   releaseNotesUrl,
 };

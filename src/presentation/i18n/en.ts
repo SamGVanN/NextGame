@@ -85,7 +85,12 @@ const EN: Dictionary = {
       game: 'Game',
       verdict: 'Your verdict',
       durations: 'Durations',
-      metadata: 'Metadata',
+      externalData: 'External data',
+    },
+    metascore: {
+      value: (score) => `Metascore ${score}`,
+      none: 'No Metascore yet',
+      search: (label) => `${label}: search the reviews on Metacritic`,
     },
     hoursUnit: 'h',
     durationsHint: 'In hours, as HowLongToBeat gives them: 12.5 for 12 h 30.',
