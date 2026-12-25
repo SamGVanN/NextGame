@@ -101,7 +101,9 @@ interface Dictionary {
   gameSheet: {
     addTitle: string;
     editTitle: (title: string) => string;
-    sections: { game: string; verdict: string; durations: string; metadata: string };
+    sections: { game: string; verdict: string; durations: string; externalData: string };
+    /** Below the Metascore, opens the Metacritic search for the title in the browser */
+    searchMetacritic: string;
     hoursUnit: string;
     durationsHint: string;
     /** Opens the HowLongToBeat search for the title in the browser */

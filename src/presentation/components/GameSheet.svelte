@@ -2,10 +2,11 @@
   GameSheet
   The sheet of a game, in a modal window: every field of domain-model.md. For a stored game it
   saves what changed, searches metadata and deletes the game; for a new one it adds it.
-  Rating and time played come first once the game is finished or abandoned. The banner runs across
-  the top with the cover on it; a platform, or the source of an owned game, still to fill in is
-  pointed out. The durations come with a link to the HowLongToBeat search for the title, opened in
-  the browser: the site has no API, the user copies the durations.
+  The verdict (rating, time played and notes) closes the sheet, and comes up right below the
+  banner and the title once the game is finished or abandoned. The banner runs across the top with
+  the cover on it, the Metascore field beside the title; a platform, or the source of an owned
+  game, still to fill in is pointed out. The durations come with a link to the HowLongToBeat search
+  for the title, opened in the browser: the site has no API, the user copies the durations.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -14,7 +15,7 @@
   import { GAME_MODES, isGameMode } from '../../domain/value-objects/GameMode';
   import { PLAY_STATUSES, isPlayStatus, isRankableStatus } from '../../domain/value-objects/PlayStatus';
   import { RELEASE_STATES, isReleaseState } from '../../domain/value-objects/ReleaseState';
-  import { MAX_METASCORE, MAX_PERSONAL_RATING, MIN_METASCORE, MIN_PERSONAL_RATING, PERSONAL_RATING_STEP } from '../../domain/constants';
+  import { MAX_PERSONAL_RATING, MIN_PERSONAL_RATING, PERSONAL_RATING_STEP } from '../../domain/constants';
   import {
     formFromGame,
     gameEdit,
@@ -37,6 +38,7 @@
   import GameBanner from './GameBanner.svelte';
   import GameCover from './GameCover.svelte';
   import MetadataReview from './MetadataReview.svelte';
+  import MetascoreTile from './MetascoreTile.svelte';
   import Modal from './Modal.svelte';
   import MultiSelect from './MultiSelect.svelte';
   import NumberField from './NumberField.svelte';
@@ -173,6 +175,7 @@
         />
         <NumberField label={t.fields.timePlayed} bind:value={values.timePlayed} min={0} step={0.5} unit={t.gameSheet.hoursUnit} />
       </div>
+      <TextArea label={t.fields.notes} bind:value={values.notes} />
     {/if}
   {/snippet}
 
@@ -192,13 +195,6 @@
         void save();
       }}
     >
-      {#if finished}
-        <section aria-labelledby="verdict-title" class="flex flex-col gap-3 rounded-card border border-accent/30 bg-accent-soft p-3">
-          {@render heading('verdict-title', t.gameSheet.sections.verdict)}
-          {@render verdict()}
-        </section>
-      {/if}
-
       <section class="flex flex-col gap-4">
         <div>
           <GameBanner url={values.bannerUrl === '' ? null : values.bannerUrl} title={values.title} class="h-40 w-full" />
@@ -216,6 +212,7 @@
                 </p>
               {/if}
             </div>
+            <MetascoreTile bind:score={values.metascore} title={values.title} />
           </div>
         </div>
         <div class="grid grid-cols-4 items-start gap-3">
@@ -251,6 +248,14 @@
         </div>
       </section>
 
+      <!-- Once the game is finished, the verdict comes right below the banner and the title -->
+      {#if finished}
+        <section aria-labelledby="verdict-title" class="flex flex-col gap-3 rounded-card border border-accent/30 bg-accent-soft p-3">
+          {@render heading('verdict-title', t.gameSheet.sections.verdict)}
+          {@render verdict()}
+        </section>
+      {/if}
+
       <section aria-labelledby="game-title" class={['grid grid-cols-2 gap-3', SECTION]}>
         <div class="col-span-2">{@render heading('game-title', t.gameSheet.sections.game)}</div>
         <MultiSelect label={t.fields.genres} options={genreOptions} bind:values={values.genreIds} />
@@ -272,13 +277,6 @@
         />
         <TextField label={t.fields.releaseDate} type="date" bind:value={values.releaseDate} />
       </section>
-
-      {#if !finished}
-        <section aria-labelledby="verdict-title" class={['flex flex-col gap-3', SECTION]}>
-          {@render heading('verdict-title', t.gameSheet.sections.verdict)}
-          {@render verdict()}
-        </section>
-      {/if}
 
       <section aria-labelledby="durations-title" class={['flex flex-col gap-3', SECTION]}>
         {@render heading('durations-title', t.gameSheet.sections.durations)}
@@ -308,8 +306,8 @@
         </div>
       </section>
 
-      <section aria-labelledby="metadata-title" class={['flex flex-col gap-3', SECTION]}>
-        {@render heading('metadata-title', t.gameSheet.sections.metadata)}
+      <section aria-labelledby="external-data-title" class={['flex flex-col gap-3', SECTION]}>
+        {@render heading('external-data-title', t.gameSheet.sections.externalData)}
         {#if game !== null}
           <div class="flex flex-wrap items-center gap-2">
             <Button disabled={dirty || search.searching !== null} onclick={() => searchMetadata('rawg')}>
@@ -323,8 +321,7 @@
             {/if}
           </div>
         {/if}
-        <div class="grid grid-cols-3 gap-3">
-          <NumberField label={t.fields.metascore} bind:value={values.metascore} min={MIN_METASCORE} max={MAX_METASCORE} />
+        <div class="grid grid-cols-2 gap-3">
           <NumberField label={t.fields.rawgId} bind:value={values.rawgId} min={1} />
           <NumberField label={t.fields.igdbId} bind:value={values.igdbId} min={1} />
         </div>
@@ -335,9 +332,12 @@
         <RawgCredit />
       </section>
 
-      <div class={SECTION}>
-        <TextArea label={t.fields.notes} bind:value={values.notes} />
-      </div>
+      {#if !finished}
+        <section aria-labelledby="verdict-title" class={['flex flex-col gap-3', SECTION]}>
+          {@render heading('verdict-title', t.gameSheet.sections.verdict)}
+          {@render verdict()}
+        </section>
+      {/if}
       <!-- Enter in a field saves, as the Save button does -->
       <button type="submit" hidden aria-hidden="true" tabindex="-1"></button>
     </form>

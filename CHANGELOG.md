@@ -14,6 +14,23 @@ Règles (détail dans le skill [update-changelog](.claude/skills/update-changelo
 
 ## Non publié
 
+### Nouveautés
+
+- **Nouveau** : dans la fiche d'un jeu, le Metascore s'affiche et se saisit en grand à côté
+  du titre, en vert, jaune ou rouge selon la note. Le lien *Metacritic* en dessous cherche le
+  jeu sur Metacritic, dans le navigateur, pour lire les critiques.
+
+### Améliorations
+
+- Dans la fiche d'un jeu, *Your verdict* regroupe la note, le temps passé et les notes, en bas
+  de la fiche ; pour un jeu terminé ou abandonné, tout le groupe remonte juste sous la bannière
+  et le titre.
+- La section *Metadata* de la fiche devient *External data* : identifiants RAWG et IGDB, URLs
+  des images et recherches RAWG et IGDB.
+- Un jeu cherché sur RAWG dont la date de sortie est à venir est proposé en *TBA*, et un jeu
+  déjà sorti en *Released*. Un état déjà choisi (*Early Access*, *Demo*…) ne change que si sa
+  case est cochée.
+
 ## v0.4.0 — 2026-12-24
 
 ### Nouveautés

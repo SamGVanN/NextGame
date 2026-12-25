@@ -1,7 +1,7 @@
 /*
  * Game sheet, opened from the Lists page: saving what changed, the verdict of a finished game,
- * the choices of the reference lists, metadata from RAWG and IGDB, deletion, the RAWG link and the
- * HowLongToBeat search.
+ * the choices of the reference lists, metadata from RAWG and IGDB, deletion, the RAWG link, the
+ * HowLongToBeat search and the Metascore beside the title, which searches Metacritic.
  */
 
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { createMetascore } from '../../../domain/value-objects/Metascore';
 import { createMinutes } from '../../../domain/value-objects/Minutes';
 import { EN } from '../../../presentation/i18n/en';
-import { RAWG_HOME, hltbSearchUrl } from '../../../presentation/links';
+import { RAWG_HOME, hltbSearchUrl, metacriticSearchUrl } from '../../../presentation/links';
 import ListsPage from '../../../presentation/pages/ListsPage.svelte';
 import { GENRE_RPG, PLATFORM_PC, SOURCE_STEAM, rank } from '../../domain/gameFactory';
 import {
@@ -124,7 +124,7 @@ describe('Game sheet', () => {
     expect(stored(deps, 2)).toEqual(before);
   });
 
-  it('puts the rating and time played first once the game is finished, then moves it out of the ranked games', async () => {
+  it('brings the verdict up below the banner and the title once the game is finished, then moves it out of the ranked games', async () => {
     const { deps } = await renderPages([ListsPage], collection(), ready);
     const sheet = await openSheet('Game 2');
     const title = within(sheet).getByRole('textbox', { name: /Title/ });
@@ -132,13 +132,42 @@ describe('Game sheet', () => {
     expect(title.compareDocumentPosition(verdictBefore) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await fireEvent.change(within(sheet).getByLabelText(EN.fields.status), { target: { value: 'finished' } });
     const verdict = within(sheet).getByRole('region', { name: EN.gameSheet.sections.verdict });
-    expect(title.compareDocumentPosition(verdict) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    // Below the banner and the title, above the rest of the sheet
+    expect(title.compareDocumentPosition(verdict) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const game = within(sheet).getByRole('region', { name: EN.gameSheet.sections.game });
+    expect(verdict.compareDocumentPosition(game) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(sheet).getByTestId('banner-placeholder').compareDocumentPosition(verdict) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await fireEvent.input(within(verdict).getByLabelText(EN.fields.rating), { target: { value: '8.5' } });
     await fireEvent.input(within(verdict).getByLabelText(EN.fields.timePlayed), { target: { value: '40' } });
     await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
     await waitFor(() => expect(cardTitles(EN.gameLists.owned)).toEqual(['Game 1', 'Game 3']));
     expect(stored(deps, 2)).toMatchObject({ status: 'finished', manualRank: null, rating: 8.5, timePlayed: 2400 });
     expect(screen.getByText(EN.lists.finished(2))).toBeTruthy();
+  });
+
+  it('groups the notes with the rating and time played, at the end of the sheet, and brings them up together', async () => {
+    await renderPages([ListsPage], [storedGame(1, { notes: 'Great' })], ready);
+    const sheet = await openSheet('Game 1');
+    const verdict = within(sheet).getByRole('region', { name: EN.gameSheet.sections.verdict });
+    expect(within(verdict).getByLabelText<HTMLTextAreaElement>(EN.fields.notes).value).toBe('Great');
+    const external = within(sheet).getByRole('region', { name: EN.gameSheet.sections.externalData });
+    expect(external.compareDocumentPosition(verdict) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await fireEvent.change(within(sheet).getByLabelText(EN.fields.status), { target: { value: 'abandoned' } });
+    const first = within(sheet).getByRole('region', { name: EN.gameSheet.sections.verdict });
+    expect(within(first).getByLabelText<HTMLTextAreaElement>(EN.fields.notes).value).toBe('Great');
+    expect(within(first).getByLabelText(EN.fields.rating)).toBeTruthy();
+    expect(within(sheet).getAllByLabelText(EN.fields.notes)).toHaveLength(1);
+  });
+
+  it('keeps the ids, the image URLs and the searches of RAWG and IGDB in the external data, the Metascore beside the title', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    const external = within(sheet).getByRole('region', { name: EN.gameSheet.sections.externalData });
+    for (const label of [EN.fields.rawgId, EN.fields.igdbId, EN.fields.coverUrl, EN.fields.bannerUrl]) {
+      expect(within(external).getByLabelText(label)).toBeTruthy();
+    }
+    expect(within(external).getByRole('button', { name: EN.metadata.searchRawg })).toBeTruthy();
+    expect(within(sheet).getAllByLabelText(EN.fields.metascore)).toEqual([within(sheet).getByTestId('metascore-tile')]);
   });
 
   it('moves a game to the wish list and drops its source', async () => {
@@ -372,6 +401,63 @@ describe('Link to the HowLongToBeat search', () => {
     const sheet = await openSheet('Game 1');
     links.failNext(new Error('Could not open https://howlongtobeat.com/?q=Game%201 in the browser: no browser'));
     await fireEvent.click(within(sheet).getByRole('link', { name: EN.gameSheet.searchHltb }));
+    expect((await screen.findByRole('alert')).textContent).toContain('no browser');
+  });
+});
+
+describe('Metascore beside the title', () => {
+  const tile = (sheet: HTMLElement) => within(sheet).getByLabelText<HTMLInputElement>(EN.fields.metascore);
+
+  it('shows the Metascore large, coloured as Metacritic does', async () => {
+    await renderPages([ListsPage], [storedGame(1, { metascore: createMetascore(88) }), storedGame(2, { metascore: createMetascore(42) })], ready);
+    const good = await openSheet('Game 1');
+    expect(tile(good).value).toBe('88');
+    expect(tile(good).dataset.tone).toBe('success');
+    await fireEvent.click(within(good).getByRole('button', { name: EN.common.cancel }));
+    const bad = await openSheet('Game 2');
+    expect(tile(bad).dataset.tone).toBe('danger');
+  });
+
+  it('is the field where the Metascore is typed, coloured as typed, and saved with the game', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.input(tile(sheet), { target: { value: '' } });
+    expect(tile(sheet).dataset.tone).toBe('none');
+    expect(tile(sheet).placeholder).toBe(EN.common.notSet);
+    await fireEvent.input(tile(sheet), { target: { value: '150' } });
+    expect(tile(sheet).dataset.tone).toBe('none');
+    await fireEvent.input(tile(sheet), { target: { value: '60' } });
+    expect(tile(sheet).dataset.tone).toBe('warning');
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(stored(deps, 1)).toMatchObject({ metascore: 60 }));
+  });
+
+  it('searches the title on Metacritic, in the browser', async () => {
+    const { links } = await renderPages([ListsPage], [storedGame(1, { metascore: createMetascore(88) })], ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.click(within(sheet).getByRole('link', { name: EN.gameSheet.searchMetacritic }));
+    expect(links.opened).toEqual(['https://www.metacritic.com/search/Game%201/?category=13']);
+  });
+
+  it('offers no Metacritic search without a title, and the field stays', async () => {
+    await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    await fireEvent.input(within(sheet).getByRole('textbox', { name: /Title/ }), { target: { value: '   ' } });
+    expect(within(sheet).queryByRole('link', { name: EN.gameSheet.searchMetacritic })).toBeNull();
+    expect(tile(sheet)).toBeTruthy();
+  });
+
+  it('encodes the title, so that it stays one search', () => {
+    expect(metacriticSearchUrl(' Ratchet & Clank: Rift Apart? ')).toBe(
+      'https://www.metacritic.com/search/Ratchet%20%26%20Clank%3A%20Rift%20Apart%3F/?category=13'
+    );
+  });
+
+  it('shows why the page could not be opened', async () => {
+    const { links } = await renderPages([ListsPage], collection(), ready);
+    const sheet = await openSheet('Game 1');
+    links.failNext(new Error('Could not open the Metacritic search in the browser: no browser'));
+    await fireEvent.click(within(sheet).getByRole('link', { name: EN.gameSheet.searchMetacritic }));
     expect((await screen.findByRole('alert')).textContent).toContain('no browser');
   });
 });
