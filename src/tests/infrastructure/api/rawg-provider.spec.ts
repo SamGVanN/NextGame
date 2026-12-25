@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { ProviderError } from '../../../application/errors/ProviderError';
-import { RAWG_GAMES_URL, RawgProvider } from '../../../infrastructure/api/rawg/RawgProvider';
+import { RAWG_GAMES_URL, RawgProvider, localToday } from '../../../infrastructure/api/rawg/RawgProvider';
 import { FakeHttp } from '../../fakes/FakeHttp';
 import { InMemorySettingsRepository } from '../../fakes/InMemorySettingsRepository';
 import { MemoryLogger } from '../../fakes/MemoryLogger';
@@ -14,10 +14,18 @@ import { fixture, recordedError } from '../../helpers/fixtures';
 
 const KEY = 'test-rawg-key/+&=42';
 
+/** The day of the tests: the recorded games are all released before it */
+const TODAY = '2026-12-25';
+
 function setup(key: string | null = KEY) {
   const http = new FakeHttp();
   const logger = new MemoryLogger();
-  const provider = new RawgProvider({ fetch: http.fetch, settings: new InMemorySettingsRepository({ rawgApiKey: key }), logger });
+  const provider = new RawgProvider({
+    fetch: http.fetch,
+    settings: new InMemorySettingsRepository({ rawgApiKey: key }),
+    logger,
+    today: () => TODAY,
+  });
   return { http, logger, provider };
 }
 
@@ -51,7 +59,7 @@ describe('RawgProvider', () => {
         coverUrl: null,
         bannerUrl: 'https://media.rawg.io/media/games/4cf/4cfc6b7f1850590a4634b08bfab308ab.jpg',
         releaseDate: '2017-02-23',
-        releaseState: null,
+        releaseState: 'released',
         platformNames: ['PC', 'Xbox One', 'PlayStation 4', 'Nintendo Switch', 'macOS', 'Linux'],
       },
       {
@@ -62,7 +70,7 @@ describe('RawgProvider', () => {
         coverUrl: null,
         bannerUrl: 'https://media.rawg.io/media/games/27c/27cd8b7dead05a870f8a514a9a1915ad.jpg',
         releaseDate: '2025-09-04',
-        releaseState: null,
+        releaseState: 'released',
         platformNames: ['PC', 'PlayStation 5', 'Xbox One', 'PlayStation 4', 'Xbox Series S/X', 'Nintendo Switch', 'macOS', 'Linux'],
       },
       {
@@ -73,7 +81,7 @@ describe('RawgProvider', () => {
         coverUrl: null,
         bannerUrl: 'https://media.rawg.io/media/screenshots/000/000eb16b1d4c99c7f9d215af989a333e.jpg',
         releaseDate: '2021-12-01',
-        releaseState: null,
+        releaseState: 'released',
         platformNames: ['PC'],
       },
     ]);
@@ -98,6 +106,22 @@ describe('RawgProvider', () => {
       releaseState: 'tba',
       platformNames: [],
     });
+  });
+
+  it('proposes the TBA state for a game whose release date is still to come', async () => {
+    const { http, provider } = setup();
+    http.replyJson(200, searchWithFirstGame({ tba: false, released: '2027-03-01' }));
+
+    expect((await provider.search('Hollow Knight'))[0]).toMatchObject({ releaseDate: '2027-03-01', releaseState: 'tba' });
+  });
+
+  it('takes the current day of this computer by default', async () => {
+    expect(localToday(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+    expect(localToday()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const http = new FakeHttp();
+    const provider = new RawgProvider({ fetch: http.fetch, settings: new InMemorySettingsRepository({ rawgApiKey: KEY }), logger: new MemoryLogger() });
+    http.replyJson(200, searchWithFirstGame({ tba: false, released: '9999-12-31' }));
+    expect((await provider.search('Hollow Knight'))[0]).toMatchObject({ releaseState: 'tba' });
   });
 
   it('accepts a game whose optional fields are absent', async () => {
