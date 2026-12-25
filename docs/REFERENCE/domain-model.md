@@ -252,8 +252,11 @@ Les signatures exactes vivent dans `src/domain/ports/` : le code fait foi pour l
   règle « saisie manuelle prioritaire » du Metascore dans l'Excel).
 - Une API ne vide jamais un champ : une valeur qu'elle ne connaît pas laisse le champ tel quel,
   même coché.
-- L'état de sortie n'est jamais vide : la valeur proposée (`tba` quand RAWG l'indique) ne
-  s'applique que si sa case est cochée. Le titre n'est jamais modifié par une API.
+- L'état de sortie n'est jamais vide : la valeur proposée ne s'applique que si sa case est
+  cochée. RAWG propose `tba` pour un jeu annoncé (`tba`) ou dont la date de sortie est à
+  venir, `released` une fois la date passée (issue #17, `proposeReleaseState`,
+  `src/domain/services/releaseState.service.ts`). `early_access` et `demo` ne se déduisent
+  pas d'une date : ils ne sont jamais proposés. Le titre n'est jamais modifié par une API.
 - Plateformes, sources et genres ne sont jamais remplis par une API : ils suivent la
   taxonomie de l'utilisateur.
 

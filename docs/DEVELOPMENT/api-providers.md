@@ -45,9 +45,10 @@ vers la recherche du site : voir [HowLongToBeat](#howlongtobeat).
   donne déjà tout ce qui sert : pas d'appel au détail d'un jeu.
 - La clé passe **dans l'URL**, pas dans un en-tête. RAWG la répète dans le champ `next` de ses
   réponses : le script d'enregistrement des fixtures la remplace.
-- Champs utilisés : `id`, `name`, `released`, `tba` (propose l'état de sortie `tba`),
-  `background_image` (la bannière), `metacritic`, et `platforms[].platform.name` pour
-  l'affichage seulement.
+- Champs utilisés : `id`, `name`, `released` et `tba` (l'état de sortie proposé : `tba`
+  si le jeu est annoncé ou si sa date est à venir, `released` sinon ; la date du jour est celle
+  de l'ordinateur), `background_image` (la bannière), `metacritic`, et
+  `platforms[].platform.name` pour l'affichage seulement.
 - Une réponse 401 ou 403 est une clé refusée (constaté : 401 « The API key is not found »).
 - La recherche est approximative : une phrase sans rapport renvoie quand même des jeux (essai
   du 2026-12-12 : 46 806 résultats). `search_exact=true` peut répondre vide, mais classe moins
@@ -106,6 +107,15 @@ Durées d'IGDB (`game_time_to_beats`), essayées le 2026-12-22 sur les 77 jeux d
 - écart médian avec HLTB de 12 à 19 % selon la durée, mais des valeurs absurdes quand peu de
   joueurs ont répondu (Baldur's Gate 3 : 5 650 h en 100 %, durée rapide plus longue que la
   normale pour Rayman Legends).
+
+## Metacritic
+
+**Pas d'API** : Metacritic n'en a pas de publique. Le Metascore vient de RAWG (`metacritic`).
+La tuile du Metascore, à côté du titre dans la fiche, ouvre dans le navigateur la recherche du
+titre parmi les jeux, `https://www.metacritic.com/search/<titre encodé>/?category=13` (issue
+#17) ; aucune donnée n'est lue par l'application. Le champ `metacritic_url` de RAWG n'est pas
+utilisé : il n'est que dans le détail d'un jeu, et vide pour 27 des 73 jeux essayés le
+2026-12-25.
 
 ## Remplissage en masse
 

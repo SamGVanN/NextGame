@@ -84,11 +84,12 @@ Une idée que le propriétaire n'a pas encore retenue n'est pas une exigence : e
 | JEU-03 | La fiche montre et modifie tous les champs d'un jeu ([domain-model.md](./REFERENCE/domain-model.md#entité-game)) : liste, plateforme, source, genres, modes de jeu, statut, état de sortie, Metascore, trois durées HowLongToBeat, note personnelle (0 à 10), temps passé, notes, jaquette, bannière, date de sortie, identifiants RAWG et IGDB. Seul un jeu possédé a une source. | ✅ |
 | JEU-04 | Seul le titre est obligatoire : un jeu s'ajoute vite et se détaille plus tard. Une plateforme manquante, ou la source manquante d'un jeu possédé, est signalée dans la fiche. | ✅ |
 | JEU-05 | La fiche montre la bannière en haut, la jaquette posée dessus. | ✅ |
-| JEU-06 | Pour un jeu terminé ou abandonné, la note et le temps passé viennent en premier dans la fiche. | ✅ |
+| JEU-06 | La note, le temps passé et les notes forment le verdict, qui ferme la fiche ; pour un jeu terminé ou abandonné, il vient en premier. Les notes y sont depuis l'[issue #17](https://github.com/SamGVanN/NextGame/issues/17). | ✅ |
 | JEU-07 | Les durées se saisissent à la main, en heures ; la fiche ouvre dans le navigateur la recherche du titre sur HowLongToBeat, qui n'a pas d'API utilisable. | ✅ |
 | JEU-08 | Un jeu se supprime depuis sa fiche, après une confirmation qui dit que c'est définitif. | ✅ |
 | JEU-09 | Une plateforme, une source ou un genre qui manque peut être créé depuis la fiche du jeu, au moment de le choisir. Origine : [LOG de la phase 09](./PLANS/09-recette/LOG.md#suites), retenu pour après la V1. | ⏳ |
 | JEU-10 | Le cadrage de la bannière se règle dans la fiche : l'utilisateur choisit la partie de l'image affichée en hauteur, à la souris ou au clavier, et peut la recentrer. Le réglage est gardé avec le jeu (sauvegardes et export compris) et revient au centre quand la bannière change. Origine : [issue #15](https://github.com/SamGVanN/NextGame/issues/15). Conception : [plan 14](./PLANS/14-banner-framing/PLAN.md). | ⏳ |
+| JEU-11 | Le Metascore est mis en avant à côté du titre, en grand et coloré comme sur Metacritic (vert à partir de 75, jaune à partir de 50, rouge en dessous) ; il ouvre dans le navigateur la recherche du titre sur Metacritic, qui montre les critiques. Identifiants et URLs des images sont regroupés dans « External data ». Origine : [issue #17](https://github.com/SamGVanN/NextGame/issues/17). | ✅ |
 
 ## CLS — Le classement
 
@@ -125,7 +126,7 @@ Une idée que le propriétaire n'a pas encore retenue n'est pas une exigence : e
 
 | ID | Exigence | Statut |
 |---|---|---|
-| MET-01 | Les métadonnées d'un jeu viennent de RAWG (Metascore, bannière, date et état de sortie, identifiant) et, en complément à la demande, d'IGDB (jaquette, bannière, date, identifiant). Les durées HowLongToBeat ne viennent d'aucune API (JEU-07). | ✅ |
+| MET-01 | Les métadonnées d'un jeu viennent de RAWG (Metascore, bannière, date et état de sortie, identifiant) et, en complément à la demande, d'IGDB (jaquette, bannière, date, identifiant). RAWG propose l'état de sortie TBA pour un jeu annoncé ou dont la date de sortie est à venir, et Released une fois la date passée ([issue #17](https://github.com/SamGVanN/NextGame/issues/17)). Les durées HowLongToBeat ne viennent d'aucune API (JEU-07). | ✅ |
 | MET-02 | Aucun résultat n'est pris au hasard : l'application ne choisit seule que si un seul résultat porte exactement le titre du jeu ; sinon l'utilisateur choisit dans la liste des résultats. | ✅ |
 | MET-03 | Avant d'appliquer un résultat, l'utilisateur voit chaque champ, sa valeur actuelle et la valeur proposée. Les champs vides sont remplis ; une valeur existante n'est remplacée que si l'utilisateur le demande, champ par champ. | ✅ |
 | MET-04 | Une API ne vide jamais un champ, ne modifie jamais le titre et ne remplit jamais plateforme, source ni genres, qui suivent le classement de l'utilisateur. Règles dans [domain-model.md](./REFERENCE/domain-model.md#règles-denrichissement-des-métadonnées). | ✅ |
