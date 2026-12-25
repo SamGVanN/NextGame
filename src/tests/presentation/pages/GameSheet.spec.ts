@@ -124,7 +124,7 @@ describe('Game sheet', () => {
     expect(stored(deps, 2)).toEqual(before);
   });
 
-  it('puts the rating and time played first once the game is finished, then moves it out of the ranked games', async () => {
+  it('brings the verdict up below the banner and the title once the game is finished, then moves it out of the ranked games', async () => {
     const { deps } = await renderPages([ListsPage], collection(), ready);
     const sheet = await openSheet('Game 2');
     const title = within(sheet).getByRole('textbox', { name: /Title/ });
@@ -132,7 +132,11 @@ describe('Game sheet', () => {
     expect(title.compareDocumentPosition(verdictBefore) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await fireEvent.change(within(sheet).getByLabelText(EN.fields.status), { target: { value: 'finished' } });
     const verdict = within(sheet).getByRole('region', { name: EN.gameSheet.sections.verdict });
-    expect(title.compareDocumentPosition(verdict) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    // Below the banner and the title, above the rest of the sheet
+    expect(title.compareDocumentPosition(verdict) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const game = within(sheet).getByRole('region', { name: EN.gameSheet.sections.game });
+    expect(verdict.compareDocumentPosition(game) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(sheet).getByTestId('banner-placeholder').compareDocumentPosition(verdict) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await fireEvent.input(within(verdict).getByLabelText(EN.fields.rating), { target: { value: '8.5' } });
     await fireEvent.input(within(verdict).getByLabelText(EN.fields.timePlayed), { target: { value: '40' } });
     await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));

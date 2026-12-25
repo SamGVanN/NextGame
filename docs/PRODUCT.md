@@ -84,7 +84,7 @@ Une idée que le propriétaire n'a pas encore retenue n'est pas une exigence : e
 | JEU-03 | La fiche montre et modifie tous les champs d'un jeu ([domain-model.md](./REFERENCE/domain-model.md#entité-game)) : liste, plateforme, source, genres, modes de jeu, statut, état de sortie, Metascore, trois durées HowLongToBeat, note personnelle (0 à 10), temps passé, notes, jaquette, bannière, date de sortie, identifiants RAWG et IGDB. Seul un jeu possédé a une source. | ✅ |
 | JEU-04 | Seul le titre est obligatoire : un jeu s'ajoute vite et se détaille plus tard. Une plateforme manquante, ou la source manquante d'un jeu possédé, est signalée dans la fiche. | ✅ |
 | JEU-05 | La fiche montre la bannière en haut, la jaquette posée dessus. | ✅ |
-| JEU-06 | La note, le temps passé et les notes forment le verdict, qui ferme la fiche ; pour un jeu terminé ou abandonné, il vient en premier. Les notes y sont depuis l'[issue #17](https://github.com/SamGVanN/NextGame/issues/17). | ✅ |
+| JEU-06 | La note, le temps passé et les notes forment le verdict, qui ferme la fiche ; pour un jeu terminé ou abandonné, il remonte juste sous la bannière et le titre. Les notes y sont depuis l'[issue #17](https://github.com/SamGVanN/NextGame/issues/17). | ✅ |
 | JEU-07 | Les durées se saisissent à la main, en heures ; la fiche ouvre dans le navigateur la recherche du titre sur HowLongToBeat, qui n'a pas d'API utilisable. | ✅ |
 | JEU-08 | Un jeu se supprime depuis sa fiche, après une confirmation qui dit que c'est définitif. | ✅ |
 | JEU-09 | Une plateforme, une source ou un genre qui manque peut être créé depuis la fiche du jeu, au moment de le choisir. Origine : [LOG de la phase 09](./PLANS/09-recette/LOG.md#suites), retenu pour après la V1. | ⏳ |

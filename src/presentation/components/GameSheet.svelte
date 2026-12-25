@@ -2,8 +2,8 @@
   GameSheet
   The sheet of a game, in a modal window: every field of domain-model.md. For a stored game it
   saves what changed, searches metadata and deletes the game; for a new one it adds it.
-  The verdict (rating, time played and notes) closes the sheet, and comes first once the game is
-  finished or abandoned. The banner runs across the top with the cover on it, the Metascore beside
+  The verdict (rating, time played and notes) closes the sheet, and comes up right below the banner
+  and the title once the game is finished or abandoned. The banner runs across the top with the cover on it, the Metascore beside
   the title; a platform, or the source of an owned game, still to fill in is pointed out. The
   durations come with a link to the HowLongToBeat search for the title, opened in the browser: the
   site has no API, the user copies the durations.
@@ -195,13 +195,6 @@
         void save();
       }}
     >
-      {#if finished}
-        <section aria-labelledby="verdict-title" class="flex flex-col gap-3 rounded-card border border-accent/30 bg-accent-soft p-3">
-          {@render heading('verdict-title', t.gameSheet.sections.verdict)}
-          {@render verdict()}
-        </section>
-      {/if}
-
       <section class="flex flex-col gap-4">
         <div>
           <GameBanner url={values.bannerUrl === '' ? null : values.bannerUrl} title={values.title} class="h-40 w-full" />
@@ -254,6 +247,14 @@
           />
         </div>
       </section>
+
+      <!-- Once the game is finished, the verdict comes right below the banner and the title -->
+      {#if finished}
+        <section aria-labelledby="verdict-title" class="flex flex-col gap-3 rounded-card border border-accent/30 bg-accent-soft p-3">
+          {@render heading('verdict-title', t.gameSheet.sections.verdict)}
+          {@render verdict()}
+        </section>
+      {/if}
 
       <section aria-labelledby="game-title" class={['grid grid-cols-2 gap-3', SECTION]}>
         <div class="col-span-2">{@render heading('game-title', t.gameSheet.sections.game)}</div>

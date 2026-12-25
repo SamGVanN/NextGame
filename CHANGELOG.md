@@ -23,7 +23,8 @@ Règles (détail dans le skill [update-changelog](.claude/skills/update-changelo
 ### Améliorations
 
 - Dans la fiche d'un jeu, *Your verdict* regroupe la note, le temps passé et les notes, en bas
-  de la fiche ; pour un jeu terminé ou abandonné, tout le groupe passe en haut.
+  de la fiche ; pour un jeu terminé ou abandonné, tout le groupe remonte juste sous la bannière
+  et le titre.
 - La section *Metadata* de la fiche devient *External data* : identifiants RAWG et IGDB, URLs
   des images et recherches RAWG et IGDB. La saisie du Metascore passe dans la section *Game*.
 - Un jeu cherché sur RAWG dont la date de sortie est à venir est proposé en *TBA*, et un jeu
