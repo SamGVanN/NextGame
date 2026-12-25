@@ -1,65 +1,68 @@
 <!--
   MetascoreTile
-  The Metascore of a game, large and coloured as Metacritic shows it, beside its title in the
-  sheet. It opens in the browser the Metacritic search for the title, where the reviews behind the
-  score are; a failure is shown in a toast. Without a title there is nothing to search: the tile
-  is not a link. A value out of range, typed but not saved yet, shows as no score.
+  The Metascore of a game, beside its title in the sheet: a large field, coloured as Metacritic
+  shows the score, where the Metascore is typed. Below it, a link opens in the browser the
+  Metacritic search for the title, where the reviews behind the score are; a failure is shown in a
+  toast. Without a title there is nothing to search: no link. A value out of range, typed but not
+  saved yet, is not coloured: the use cases refuse it.
 -->
 <script lang="ts">
   import { MAX_METASCORE, MIN_METASCORE } from '../../domain/constants';
   import { metascoreTone } from '$presentation/format/metascore';
   import { t } from '$presentation/i18n/locale';
   import { metacriticSearchUrl } from '$presentation/links';
-  import { getAppState } from '$presentation/stores/appState.svelte';
+  import ExternalLink from './ExternalLink.svelte';
 
   interface Props {
-    /** The Metascore as typed in the sheet */
+    /** The Metascore as typed in the sheet; bindable */
     score: number | null;
     /** The title as typed in the sheet */
     title: string;
   }
 
-  let { score, title }: Props = $props();
+  let { score = $bindable(), title }: Props = $props();
 
-  const { links, notifications } = getAppState();
+  const id = $props.id();
 
   const TONES = {
-    success: 'bg-success text-white',
-    warning: 'bg-warning text-white',
-    danger: 'bg-danger text-white',
+    none: 'border border-line bg-panel text-ink',
+    success: 'border border-success bg-success text-white',
+    warning: 'border border-warning bg-warning text-white',
+    danger: 'border border-danger bg-danger text-white',
   } as const;
 
-  const shown = $derived(
-    score !== null && Number.isInteger(score) && score >= MIN_METASCORE && score <= MAX_METASCORE ? score : null
-  );
-  const toneName = $derived(shown === null ? 'none' : metascoreTone(shown));
-  const tone = $derived(toneName === 'none' ? 'border border-line bg-surface text-ink-muted' : TONES[toneName]);
+  const valid = $derived(score !== null && Number.isInteger(score) && score >= MIN_METASCORE && score <= MAX_METASCORE);
+  const tone = $derived(valid && score !== null ? metascoreTone(score) : 'none');
   const href = $derived(title.trim() === '' ? null : metacriticSearchUrl(title));
-  const label = $derived(shown === null ? t.gameSheet.metascore.none : t.gameSheet.metascore.value(shown));
-  const TILE = 'flex h-14 w-14 items-center justify-center rounded-lg text-2xl font-bold tabular-nums shadow-sm';
 
-  function open(event: MouseEvent): void {
-    // The window does not open links: the browser does, through the opener
-    event.preventDefault();
-    if (href !== null) void notifications.attempt(() => links.open(href));
+  function handleInput(event: Event & { currentTarget: HTMLInputElement }): void {
+    const read = event.currentTarget.valueAsNumber;
+    score = Number.isFinite(read) ? read : null;
   }
 </script>
 
-<div class="flex shrink-0 flex-col items-center gap-1">
+<div class="flex shrink-0 flex-col items-center gap-0.5">
+  <input
+    {id}
+    type="number"
+    min={MIN_METASCORE}
+    max={MAX_METASCORE}
+    step="1"
+    inputmode="numeric"
+    placeholder={t.common.notSet}
+    value={score ?? ''}
+    oninput={handleInput}
+    data-testid="metascore-tile"
+    data-tone={tone}
+    class={[
+      'h-14 w-16 rounded-lg text-center text-2xl font-bold tabular-nums shadow-sm placeholder:text-ink-muted',
+      // No spin buttons: the tile shows the score, typed with the keyboard
+      '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+      TONES[tone],
+    ]}
+  />
+  <label for={id} class="text-[10px] font-semibold tracking-wider text-ink-muted uppercase">{t.fields.metascore}</label>
   {#if href !== null}
-    <a
-      {href}
-      onclick={open}
-      data-testid="metascore-tile"
-      data-tone={toneName}
-      aria-label={t.gameSheet.metascore.search(label)}
-      title={t.gameSheet.metascore.search(label)}
-      class={[TILE, tone, 'hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent']}
-    >
-      {shown ?? t.common.notSet}
-    </a>
-  {:else}
-    <div data-testid="metascore-tile" data-tone={toneName} role="img" aria-label={label} class={[TILE, tone]}>{shown ?? t.common.notSet}</div>
+    <span class="text-xs"><ExternalLink {href}>{t.gameSheet.searchMetacritic}</ExternalLink></span>
   {/if}
-  <span aria-hidden="true" class="text-[10px] font-semibold tracking-wider text-ink-muted uppercase">{t.fields.metascore}</span>
 </div>

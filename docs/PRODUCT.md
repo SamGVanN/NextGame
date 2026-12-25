@@ -89,7 +89,7 @@ Une idée que le propriétaire n'a pas encore retenue n'est pas une exigence : e
 | JEU-08 | Un jeu se supprime depuis sa fiche, après une confirmation qui dit que c'est définitif. | ✅ |
 | JEU-09 | Une plateforme, une source ou un genre qui manque peut être créé depuis la fiche du jeu, au moment de le choisir. Origine : [LOG de la phase 09](./PLANS/09-recette/LOG.md#suites), retenu pour après la V1. | ⏳ |
 | JEU-10 | Le cadrage de la bannière se règle dans la fiche : l'utilisateur choisit la partie de l'image affichée en hauteur, à la souris ou au clavier, et peut la recentrer. Le réglage est gardé avec le jeu (sauvegardes et export compris) et revient au centre quand la bannière change. Origine : [issue #15](https://github.com/SamGVanN/NextGame/issues/15). Conception : [plan 14](./PLANS/14-banner-framing/PLAN.md). | ⏳ |
-| JEU-11 | Le Metascore est mis en avant à côté du titre, en grand et coloré comme sur Metacritic (vert à partir de 75, jaune à partir de 50, rouge en dessous) ; il ouvre dans le navigateur la recherche du titre sur Metacritic, qui montre les critiques. Identifiants et URLs des images sont regroupés dans « External data ». Origine : [issue #17](https://github.com/SamGVanN/NextGame/issues/17). | ✅ |
+| JEU-11 | Le Metascore est mis en avant à côté du titre : il se lit et se saisit dans une grande case colorée comme sur Metacritic (vert à partir de 75, jaune à partir de 50, rouge en dessous). Un lien en dessous ouvre dans le navigateur la recherche du titre sur Metacritic, qui montre les critiques. Identifiants et URLs des images sont regroupés dans « External data ». Origine : [issue #17](https://github.com/SamGVanN/NextGame/issues/17). | ✅ |
 
 ## CLS — Le classement
 

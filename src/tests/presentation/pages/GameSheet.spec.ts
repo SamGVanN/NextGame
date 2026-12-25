@@ -159,7 +159,7 @@ describe('Game sheet', () => {
     expect(within(sheet).getAllByLabelText(EN.fields.notes)).toHaveLength(1);
   });
 
-  it('keeps the ids, the image URLs and the searches of RAWG and IGDB in the external data, the Metascore with the game', async () => {
+  it('keeps the ids, the image URLs and the searches of RAWG and IGDB in the external data, the Metascore beside the title', async () => {
     await renderPages([ListsPage], collection(), ready);
     const sheet = await openSheet('Game 1');
     const external = within(sheet).getByRole('region', { name: EN.gameSheet.sections.externalData });
@@ -167,9 +167,7 @@ describe('Game sheet', () => {
       expect(within(external).getByLabelText(label)).toBeTruthy();
     }
     expect(within(external).getByRole('button', { name: EN.metadata.searchRawg })).toBeTruthy();
-    expect(within(external).queryByLabelText(EN.fields.metascore)).toBeNull();
-    const game = within(sheet).getByRole('region', { name: EN.gameSheet.sections.game });
-    expect(within(game).getByLabelText(EN.fields.metascore)).toBeTruthy();
+    expect(within(sheet).getAllByLabelText(EN.fields.metascore)).toEqual([within(sheet).getByTestId('metascore-tile')]);
   });
 
   it('moves a game to the wish list and drops its source', async () => {
@@ -408,45 +406,45 @@ describe('Link to the HowLongToBeat search', () => {
 });
 
 describe('Metascore beside the title', () => {
-  const tile = (sheet: HTMLElement) => within(sheet).getByTestId('metascore-tile');
+  const tile = (sheet: HTMLElement) => within(sheet).getByLabelText<HTMLInputElement>(EN.fields.metascore);
 
   it('shows the Metascore large, coloured as Metacritic does', async () => {
     await renderPages([ListsPage], [storedGame(1, { metascore: createMetascore(88) }), storedGame(2, { metascore: createMetascore(42) })], ready);
     const good = await openSheet('Game 1');
-    expect(tile(good).textContent?.trim()).toBe('88');
+    expect(tile(good).value).toBe('88');
     expect(tile(good).dataset.tone).toBe('success');
     await fireEvent.click(within(good).getByRole('button', { name: EN.common.cancel }));
     const bad = await openSheet('Game 2');
     expect(tile(bad).dataset.tone).toBe('danger');
   });
 
-  it('follows the Metascore as typed, and shows no score for an unknown or impossible one', async () => {
-    await renderPages([ListsPage], collection(), ready);
+  it('is the field where the Metascore is typed, coloured as typed, and saved with the game', async () => {
+    const { deps } = await renderPages([ListsPage], collection(), ready);
     const sheet = await openSheet('Game 1');
-    const field = within(sheet).getByLabelText(EN.fields.metascore);
-    await fireEvent.input(field, { target: { value: '' } });
-    expect(tile(sheet).textContent?.trim()).toBe(EN.common.notSet);
+    await fireEvent.input(tile(sheet), { target: { value: '' } });
     expect(tile(sheet).dataset.tone).toBe('none');
-    await fireEvent.input(field, { target: { value: '60' } });
-    expect(tile(sheet).textContent?.trim()).toBe('60');
+    expect(tile(sheet).placeholder).toBe(EN.common.notSet);
+    await fireEvent.input(tile(sheet), { target: { value: '150' } });
+    expect(tile(sheet).dataset.tone).toBe('none');
+    await fireEvent.input(tile(sheet), { target: { value: '60' } });
     expect(tile(sheet).dataset.tone).toBe('warning');
-    await fireEvent.input(field, { target: { value: '150' } });
-    expect(tile(sheet).textContent?.trim()).toBe(EN.common.notSet);
+    await fireEvent.click(within(sheet).getByRole('button', { name: EN.common.save }));
+    await waitFor(() => expect(stored(deps, 1)).toMatchObject({ metascore: 60 }));
   });
 
   it('searches the title on Metacritic, in the browser', async () => {
     const { links } = await renderPages([ListsPage], [storedGame(1, { metascore: createMetascore(88) })], ready);
     const sheet = await openSheet('Game 1');
-    await fireEvent.click(within(sheet).getByRole('link', { name: EN.gameSheet.metascore.search(EN.gameSheet.metascore.value(88)) }));
+    await fireEvent.click(within(sheet).getByRole('link', { name: EN.gameSheet.searchMetacritic }));
     expect(links.opened).toEqual(['https://www.metacritic.com/search/Game%201/?category=13']);
   });
 
-  it('is not a link without a title', async () => {
+  it('offers no Metacritic search without a title, and the field stays', async () => {
     await renderPages([ListsPage], collection(), ready);
     const sheet = await openSheet('Game 1');
     await fireEvent.input(within(sheet).getByRole('textbox', { name: /Title/ }), { target: { value: '   ' } });
-    expect(tile(sheet).tagName).toBe('DIV');
-    expect(tile(sheet).getAttribute('role')).toBe('img');
+    expect(within(sheet).queryByRole('link', { name: EN.gameSheet.searchMetacritic })).toBeNull();
+    expect(tile(sheet)).toBeTruthy();
   });
 
   it('encodes the title, so that it stays one search', () => {
@@ -459,7 +457,7 @@ describe('Metascore beside the title', () => {
     const { links } = await renderPages([ListsPage], collection(), ready);
     const sheet = await openSheet('Game 1');
     links.failNext(new Error('Could not open the Metacritic search in the browser: no browser'));
-    await fireEvent.click(tile(sheet));
+    await fireEvent.click(within(sheet).getByRole('link', { name: EN.gameSheet.searchMetacritic }));
     expect((await screen.findByRole('alert')).textContent).toContain('no browser');
   });
 });

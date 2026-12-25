@@ -2,11 +2,11 @@
   GameSheet
   The sheet of a game, in a modal window: every field of domain-model.md. For a stored game it
   saves what changed, searches metadata and deletes the game; for a new one it adds it.
-  The verdict (rating, time played and notes) closes the sheet, and comes up right below the banner
-  and the title once the game is finished or abandoned. The banner runs across the top with the cover on it, the Metascore beside
-  the title; a platform, or the source of an owned game, still to fill in is pointed out. The
-  durations come with a link to the HowLongToBeat search for the title, opened in the browser: the
-  site has no API, the user copies the durations.
+  The verdict (rating, time played and notes) closes the sheet, and comes up right below the
+  banner and the title once the game is finished or abandoned. The banner runs across the top with
+  the cover on it, the Metascore field beside the title; a platform, or the source of an owned
+  game, still to fill in is pointed out. The durations come with a link to the HowLongToBeat search
+  for the title, opened in the browser: the site has no API, the user copies the durations.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -15,7 +15,7 @@
   import { GAME_MODES, isGameMode } from '../../domain/value-objects/GameMode';
   import { PLAY_STATUSES, isPlayStatus, isRankableStatus } from '../../domain/value-objects/PlayStatus';
   import { RELEASE_STATES, isReleaseState } from '../../domain/value-objects/ReleaseState';
-  import { MAX_METASCORE, MAX_PERSONAL_RATING, MIN_METASCORE, MIN_PERSONAL_RATING, PERSONAL_RATING_STEP } from '../../domain/constants';
+  import { MAX_PERSONAL_RATING, MIN_PERSONAL_RATING, PERSONAL_RATING_STEP } from '../../domain/constants';
   import {
     formFromGame,
     gameEdit,
@@ -212,7 +212,7 @@
                 </p>
               {/if}
             </div>
-            <MetascoreTile score={values.metascore} title={values.title} />
+            <MetascoreTile bind:score={values.metascore} title={values.title} />
           </div>
         </div>
         <div class="grid grid-cols-4 items-start gap-3">
@@ -267,18 +267,15 @@
             if (values !== null) values.gameModes = picked.filter(isGameMode);
           }}
         />
-        <div class="col-span-2 grid grid-cols-3 items-start gap-3">
-          <Select
-            label={t.fields.releaseState}
-            options={releaseOptions}
-            value={values.releaseState}
-            onchange={(value) => {
-              if (values !== null && value !== null && isReleaseState(value)) values.releaseState = value;
-            }}
-          />
-          <TextField label={t.fields.releaseDate} type="date" bind:value={values.releaseDate} />
-          <NumberField label={t.fields.metascore} bind:value={values.metascore} min={MIN_METASCORE} max={MAX_METASCORE} />
-        </div>
+        <Select
+          label={t.fields.releaseState}
+          options={releaseOptions}
+          value={values.releaseState}
+          onchange={(value) => {
+            if (values !== null && value !== null && isReleaseState(value)) values.releaseState = value;
+          }}
+        />
+        <TextField label={t.fields.releaseDate} type="date" bind:value={values.releaseDate} />
       </section>
 
       <section aria-labelledby="durations-title" class={['flex flex-col gap-3', SECTION]}>

@@ -102,8 +102,8 @@ interface Dictionary {
     addTitle: string;
     editTitle: (title: string) => string;
     sections: { game: string; verdict: string; durations: string; externalData: string };
-    /** The Metascore tile beside the title, which opens the Metacritic search for the title */
-    metascore: { value: (score: number) => string; none: string; search: (label: string) => string };
+    /** Below the Metascore, opens the Metacritic search for the title in the browser */
+    searchMetacritic: string;
     hoursUnit: string;
     durationsHint: string;
     /** Opens the HowLongToBeat search for the title in the browser */

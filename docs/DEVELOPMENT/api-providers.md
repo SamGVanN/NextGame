@@ -111,8 +111,8 @@ Durées d'IGDB (`game_time_to_beats`), essayées le 2026-12-22 sur les 77 jeux d
 ## Metacritic
 
 **Pas d'API** : Metacritic n'en a pas de publique. Le Metascore vient de RAWG (`metacritic`).
-La tuile du Metascore, à côté du titre dans la fiche, ouvre dans le navigateur la recherche du
-titre parmi les jeux, `https://www.metacritic.com/search/<titre encodé>/?category=13` (issue
+Le lien *Metacritic*, sous le Metascore à côté du titre dans la fiche, ouvre dans le navigateur
+la recherche du titre parmi les jeux, `https://www.metacritic.com/search/<titre encodé>/?category=13` (issue
 #17) ; aucune donnée n'est lue par l'application. Le champ `metacritic_url` de RAWG n'est pas
 utilisé : il n'est que dans le détail d'un jeu, et vide pour 27 des 73 jeux essayés le
 2026-12-25.
